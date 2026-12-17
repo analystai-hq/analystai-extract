@@ -2,9 +2,9 @@
 title: analystai-extract
 emoji: 📊
 colorFrom: blue
-colorTo: slate
+colorTo: gray
 sdk: gradio
-sdk_version: 5.29.0
+sdk_version: 5.50.0
 python_version: 3.11
 app_file: app.py
 pinned: false

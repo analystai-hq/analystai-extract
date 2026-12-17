@@ -489,3 +489,42 @@ def test_audit4_chunk_boundary_scale_currency_year_hyphen_and_per_share_hyphen()
     t_facts, _ = apply_table_spec_detailed(tbl, spec, domain=ExtractionDomain.FINANCE)
     assert len(t_facts) == 1
     assert t_facts[0].unit == "USD/share"
+
+
+def test_audit5_fable_sign_paren_scale_and_asymmetric_range_regressions() -> None:
+    # 1. Dropped accounting parens / unary minus across currency symbol: ($14.2), -$15 million, (15%)
+    page = "Loss was ($14.2) million, cash flow was -$15 million, and margin was (15%)."
+    traps = [
+        RawExtractionCandidate(category=FactCategory.FINANCIAL_METRIC, metric_or_field="loss", verbatim_quote="14.2", value_numeric=14.2),
+        RawExtractionCandidate(category=FactCategory.FINANCIAL_METRIC, metric_or_field="cf", verbatim_quote="$15 million", value_numeric=15.0, currency="USD", unit="USD million"),
+        RawExtractionCandidate(category=FactCategory.FINANCIAL_METRIC, metric_or_field="margin", verbatim_quote="15", value_numeric=15.0, unit="%"),
+    ]
+    facts, rejected = ground_candidates(traps, domain=ExtractionDomain.FINANCE, page_text=page, page_number=1)
+    assert len(facts) == 0 and len(rejected) == 3
+
+    # 2. Asymmetric spacing 'Revenue 120 -15% YoY': +15 rejected, -15 accepted
+    page_yoy = "Revenue 120 -15% YoY."
+    bad_pos = RawExtractionCandidate(category=FactCategory.FINANCIAL_METRIC, metric_or_field="yoy", verbatim_quote="Revenue 120 -15% YoY", value_numeric=15.0, unit="%")
+    good_neg = RawExtractionCandidate(category=FactCategory.FINANCIAL_METRIC, metric_or_field="yoy", verbatim_quote="Revenue 120 -15% YoY", value_numeric=-15.0, unit="%")
+    f_yoy, r_yoy = ground_candidates([bad_pos, good_neg], domain=ExtractionDomain.FINANCE, page_text=page_yoy, page_number=1)
+    assert len(f_yoy) == 1 and f_yoy[0].value_numeric == -15.0
+    assert len(r_yoy) == 1 and r_yoy[0].reason == RejectionReason.VALUE_QUOTE_MISMATCH
+
+    # 3. 'SGD 950 billion' with unit='SGD m' must be rejected as scale contradiction
+    bad_scale = RawExtractionCandidate(category=FactCategory.DEAL_TRANSACTION, metric_or_field="ev", verbatim_quote="SGD 950 billion", value_numeric=950.0, currency="SGD", unit="SGD m")
+    f_sc, r_sc = ground_candidates([bad_scale], domain=ExtractionDomain.MA, page_text="EV of SGD 950 billion.", page_number=1)
+    assert len(f_sc) == 0 and len(r_sc) == 1 and r_sc[0].reason == RejectionReason.VALUE_QUOTE_MISMATCH
+
+    # 4. Gemini client must send x-goog-api-key header, never ?key= in URL
+    root = Path(__file__).resolve().parents[1]
+    clients_src = (root / "src" / "ata_extract" / "clients.py").read_text(encoding="utf-8")
+    assert "?key=" not in clients_src
+    assert '"x-goog-api-key"' in clients_src
+
+    # 5. HF Space config uses allowed colorTo: gray, gradio 5.50.0, and iframe isolation
+    space_readme = (root / "hf_space" / "README.md").read_text(encoding="utf-8")
+    assert "colorTo: gray" in space_readme
+    assert "sdk_version: 5.50.0" in space_readme
+    app_src = (root / "hf_space" / "app.py").read_text(encoding="utf-8")
+    assert "<iframe srcdoc=" in app_src
+    assert "MAX_INPUT_CHARS" in app_src

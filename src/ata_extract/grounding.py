@@ -64,9 +64,10 @@ _NON_NEGATIVE_METRICS = frozenset(
 
 
 def _is_valid_match_boundary(haystack: str, needle: str, start: int, end: int) -> bool:
-    """Reject partial-token and partial-number substring matches (e.g. '5%' inside '15%' or '15%' inside '-15%')."""
+    """Reject partial-token, partial-number, and dropped-sign/paren matches (e.g. '14.2' in '($14.2)', '$15' in '-$15', '15' in '(15%)')."""
     first_ch = needle[0]
     last_ch = needle[-1]
+    needle_has_sign_or_paren = needle.lstrip().startswith(("-", "\u2212", "("))
 
     if start > 0:
         prev_ch = haystack[start - 1]
@@ -74,11 +75,25 @@ def _is_valid_match_boundary(haystack: str, needle: str, start: int, end: int) -
             # Never match inside a larger number ('5%' in '15%', '5' in '1.5', '15%' in '-15%', '500' in '1,500')
             if prev_ch.isdigit() or prev_ch in {"-", "\u2212", ",", "."}:
                 return False
-            # Never drop the opening accounting parenthesis of a negative number like '(15%)' -> '15%'
-            if prev_ch == "(" and end < len(haystack) and haystack[end] == ")":
-                return False
         elif first_ch.isalnum() and prev_ch.isalnum():
             return False
+
+        # Walk back over immediate currency symbols / spaces to catch '($14.2)' -> '14.2' or '-$15 million' -> '$15 million'
+        if not needle_has_sign_or_paren and (first_ch.isdigit() or first_ch in "$€£¥₫"):
+            scan = start - 1
+            while scan >= 0 and haystack[scan] in "$€£¥₫ \t":
+                scan -= 1
+            if scan >= 0 and haystack[scan] in {"-", "\u2212"}:
+                # Reject dropped unary minus (but allow range separator like '$450M-$475M' where a digit/unit precedes '-')
+                if scan == 0 or not haystack[scan - 1].isalnum():
+                    return False
+            if scan >= 0 and haystack[scan] == "(":
+                # Check if a matching ')' closes right after this number/unit (e.g. '($14.2)' or '(15%)')
+                rscan = end
+                while rscan < len(haystack) and haystack[rscan] in "%x \t":
+                    rscan += 1
+                if rscan < len(haystack) and haystack[rscan] == ")":
+                    return False
 
     if end < len(haystack):
         next_ch = haystack[end]
@@ -141,11 +156,16 @@ _SCALE_WORD_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("million", re.compile(r"\b(?:millions?|mn|mm)\b|(?<=\d)\s*(?:millions?|mn|mm|m)\b", re.IGNORECASE)),
     ("billion", re.compile(r"\b(?:billions?|bn)\b|(?<=\d)\s*(?:billions?|bn|b)\b", re.IGNORECASE)),
 )
+_UNIT_SCALE_WORD_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
+    ("thousand", re.compile(r"\b(?:thousands?|k)\b", re.IGNORECASE)),
+    ("million", re.compile(r"\b(?:millions?|mn|mm|m)\b", re.IGNORECASE)),
+    ("billion", re.compile(r"\b(?:billions?|bn|b)\b", re.IGNORECASE)),
+)
 
 
 _RANGE_HYPHEN_RE = re.compile(
     r"(?P<lhs>(?:FY)?\d[\d,]*(?:\.\d+)?(?:\s*(?:%|x|mn|mm|bn|millions?|billions?|thousands?|k|m|b))?)"
-    r"\s*[-–—]\s*"
+    r"(?P<pre_sp>\s*)[-–—](?P<post_sp>\s*)"
     r"(?P<rhs>(?:(?:USD|EUR|GBP|SGD|VND|US\$|S\$|[$€£¥₫])\s*)?\d)",
     re.IGNORECASE,
 )
@@ -154,8 +174,11 @@ _YEAR_PREFIX_RE = re.compile(r"^(?:FY)?(?:19|20)\d{2}$", re.IGNORECASE)
 
 def _replace_range_hyphen(match: re.Match[str]) -> str:
     lhs = match.group("lhs")
-    # Never treat 'FY2025 -15%' or '2025 -15%' as a numeric range (the '-' is the sign of -15%)
+    # Never treat 'FY2025 -15%' or '2025 -15%' as a numeric range
     if _YEAR_PREFIX_RE.fullmatch(lhs.strip()):
+        return match.group(0)
+    # Asymmetric spacing ('Revenue 120 -15% YoY'): space before '-' and NO space after '-' is a unary minus sign, not a range
+    if match.group("pre_sp") and not match.group("post_sp"):
         return match.group(0)
     return f"{lhs} to {match.group('rhs')}"
 
@@ -224,7 +247,7 @@ def _validate_value_against_quote(candidate: RawExtractionCandidate) -> tuple[Re
 
     if candidate.unit:
         quote_scales = _detect_explicit_scales(quote)
-        unit_scales = _detect_explicit_scales(candidate.unit)
+        unit_scales = {scale for scale, pattern in _UNIT_SCALE_WORD_PATTERNS if pattern.search(candidate.unit)}
         if quote_scales and unit_scales and quote_scales.isdisjoint(unit_scales):
             return (
                 RejectionReason.VALUE_QUOTE_MISMATCH,

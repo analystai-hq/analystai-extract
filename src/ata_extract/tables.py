@@ -582,7 +582,7 @@ async def extract_tables(
                     user_prompt=user_prompt,
                     max_validation_retries=max_validation_retries,
                 )
-            except (ExtractionClientError, ValidationError, json.JSONDecodeError, TimeoutError, OSError) as exc:
+            except (ExtractionClientError, ValidationError, json.JSONDecodeError, KeyError, TimeoutError, OSError) as exc:
                 return (
                     [],
                     [],

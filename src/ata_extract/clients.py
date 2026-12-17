@@ -232,7 +232,7 @@ class GeminiStructuredClient:
             f"{system_prompt}\n\n"
             f"Return ONLY valid JSON conforming strictly to this JSON Schema:\n{schema_hint}"
         )
-        url = f"{self._base_url}/{self.model_id}:generateContent?key={self._api_key}"
+        url = f"{self._base_url}/{self.model_id}:generateContent"
         payload: dict[str, Any] = {
             "system_instruction": {"parts": [{"text": full_system}]},
             "contents": [{"role": "user", "parts": [{"text": user_prompt}]}],
@@ -246,7 +246,7 @@ class GeminiStructuredClient:
             _post_json_sync,
             url,
             payload,
-            {"content-type": "application/json"},
+            {"content-type": "application/json", "x-goog-api-key": self._api_key},
             self._timeout_seconds,
             "Gemini",
         )

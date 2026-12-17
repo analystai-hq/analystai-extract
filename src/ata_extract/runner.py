@@ -27,8 +27,8 @@ T = TypeVar("T", bound=BaseModel)
 class StructuredModelClient(Protocol):
     """Provider-neutral async boundary for structured Pydantic extraction.
 
-    Applications can back this with `ata_ai.AIRouter` + `generate_structured`,
-    direct Gemini/OpenAI/OpenRouter SDKs, or a deterministic test fake.
+    Applications can back this with the built-in Anthropic/Gemini/OpenAI-compatible clients,
+    custom SDK wrappers, or a deterministic test fake.
     """
 
     model_id: str
@@ -202,7 +202,7 @@ async def extract_pages(
                         user_prompt=user_prompt,
                         max_validation_retries=max_validation_retries,
                     )
-                except (ExtractionClientError, ValidationError, json.JSONDecodeError, TimeoutError, OSError) as exc:
+                except (ExtractionClientError, ValidationError, json.JSONDecodeError, KeyError, TimeoutError, OSError) as exc:
                     return (
                         [],
                         [],
