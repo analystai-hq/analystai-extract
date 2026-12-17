@@ -1,0 +1,262 @@
+"""Async parallel and multi-pass structured extraction runner with explicit failure tracking."""
+
+from __future__ import annotations
+
+import asyncio
+import json
+from typing import Protocol, TypeVar
+
+from pydantic import BaseModel, ValidationError
+
+from .chunking import TextChunk, chunk_page_text
+from .contracts import (
+    ChunkFailure,
+    DomainPack,
+    ExtractionDomain,
+    ExtractionRun,
+    GroundedFact,
+    PageInput,
+    RawExtractionBatch,
+    RejectedCandidate,
+)
+from .grounding import ground_candidates, merge_grounded_facts
+
+T = TypeVar("T", bound=BaseModel)
+
+
+class StructuredModelClient(Protocol):
+    """Provider-neutral async boundary for structured Pydantic extraction.
+
+    Applications can back this with `ata_ai.AIRouter` + `generate_structured`,
+    direct Gemini/OpenAI/OpenRouter SDKs, or a deterministic test fake.
+    """
+
+    model_id: str
+
+    async def extract_structured(
+        self,
+        *,
+        system_prompt: str,
+        user_prompt: str,
+        schema: type[T],
+    ) -> T: ...
+
+
+class ExtractionClientError(RuntimeError):
+    """Raised by a StructuredModelClient on transport, rate-limit, or unrecoverable provider errors."""
+
+
+def build_system_prompt(packs: list[DomainPack], *, extra_instructions: str | None = None) -> str:
+    """Build one clean, cacheable system prompt from the selected domain packs and verified examples."""
+    if not packs:
+        raise ValueError("At least one DomainPack is required.")
+
+    sections: list[str] = [
+        "You are an institutional financial, private equity, M&A, real-asset, and real-estate data extractor.",
+        "Hard rules:",
+        "1. verbatim_quote MUST be copied character-for-character from the PASSAGE (never paraphrase, round, convert units, or stitch distant words).",
+        "2. ALWAYS set context_snippet to a unique 4 to 10 word verbatim phrase containing verbatim_quote for every numeric fact (CRITICAL when the same number appears twice on a page or in the same sentence, e.g. '95% in 2024' vs '95% in 2025' so each occurrence resolves uniquely).",
+        "3. Never average a printed range: use value_min and value_max and leave value_numeric null.",
+        "4. Only extract facts explicitly printed in the PASSAGE. Use PAGE_HEADER and PREVIOUS_TAIL only to inherit table column headers, currency/scale banners (e.g. '$ in millions'), or subject names.",
+        "5. Never extract numbers from rhetorical questions, hypotheticals, or empty boilerplate.",
+        "6. If a company refers to itself as 'we' or 'the Company', set stand_in and copy the defining sentence into stand_in_definition_quote.",
+    ]
+
+    for pack in packs:
+        metrics_list = ", ".join(pack.canonical_metrics)
+        sections.append(f"\n### Domain: {pack.title} ({pack.domain.value})\n{pack.instructions}\nCanonical metrics: {metrics_list}")
+
+    if extra_instructions:
+        sections.append(f"\n### Additional Caller Instructions\n{extra_instructions.strip()}")
+
+    example_blocks: list[str] = []
+    for pack in packs:
+        for idx, example in enumerate(pack.examples, start=1):
+            payload = RawExtractionBatch(extractions=list(example.extractions)).model_dump_json(exclude_none=True)
+            example_blocks.append(
+                f"Example ({pack.domain.value} #{idx}):\nPASSAGE:\n{example.text}\nOUTPUT JSON:\n{payload}"
+            )
+    if example_blocks:
+        sections.append("\n### Verified Few-Shot Examples\n" + "\n\n".join(example_blocks))
+
+    return "\n".join(sections)
+
+
+def build_chunk_user_prompt(chunk: TextChunk, *, pass_number: int = 1) -> str:
+    """Build the per-chunk user message carrying page headers and neighbor tail as context only."""
+    parts: list[str] = [f"Page {chunk.page_number}, Chunk {chunk.chunk_index + 1} (Pass {pass_number}):"]
+    if chunk.page_head_context:
+        parts.append(
+            "PAGE_HEADER (context only for slide title, unit/currency banner, and table columns; do NOT extract numbers from here):\n"
+            + chunk.page_head_context
+        )
+    if chunk.previous_tail_context:
+        parts.append(
+            "PREVIOUS_TAIL (context only for row/subject continuity; do NOT extract numbers from here):\n"
+            + chunk.previous_tail_context
+        )
+    parts.append("PASSAGE (extract verbatim facts ONLY from this text):\n" + chunk.text)
+    if pass_number > 1:
+        parts.append("Review carefully for any missed metrics, counterparties, dates, or footnotes in the PASSAGE.")
+    return "\n\n".join(parts)
+
+
+async def _run_chunk_with_retry(
+    client: StructuredModelClient,
+    *,
+    system_prompt: str,
+    user_prompt: str,
+    max_validation_retries: int,
+) -> tuple[RawExtractionBatch, int]:
+    """Call structured client with bounded validation-error retry feeding exact Pydantic errors back."""
+    prompt = user_prompt
+    retries = 0
+    for attempt in range(max_validation_retries + 1):
+        try:
+            batch = await client.extract_structured(
+                system_prompt=system_prompt,
+                user_prompt=prompt,
+                schema=RawExtractionBatch,
+            )
+            return batch, retries
+        except (ValidationError, json.JSONDecodeError) as exc:
+            if attempt >= max_validation_retries:
+                raise
+            retries += 1
+            prompt = (
+                f"{user_prompt}\n\n"
+                f"Your previous JSON failed schema validation with error:\n{exc}\n"
+                "Return valid JSON matching RawExtractionBatch strictly."
+            )
+    raise RuntimeError("Unreachable retry loop exit")
+
+
+async def extract_pages(
+    pages: list[PageInput],
+    *,
+    client: StructuredModelClient,
+    packs: list[DomainPack],
+    document_id: str | None = None,
+    max_char_buffer: int = 1_200,
+    page_head_chars: int = 400,
+    previous_tail_chars: int = 300,
+    min_page_chars: int = 80,
+    max_concurrency: int = 8,
+    extraction_passes: int = 1,
+    max_validation_retries: int = 1,
+    extra_instructions: str | None = None,
+    semaphore: asyncio.Semaphore | None = None,
+) -> ExtractionRun:
+    """Run strict, source-grounded extraction across document pages in parallel.
+
+    Never silently swallows chunk failures: any failed chunk is recorded in `run.chunk_failures`
+    and sets `run.is_partial == True`.
+    """
+    if not packs:
+        raise ValueError("At least one DomainPack is required.")
+    if extraction_passes < 1:
+        raise ValueError("extraction_passes must be >= 1")
+    if max_concurrency < 1:
+        raise ValueError("max_concurrency must be >= 1")
+
+    primary_domain: ExtractionDomain = packs[0].domain
+    system_prompt = build_system_prompt(packs, extra_instructions=extra_instructions)
+    sem = semaphore if semaphore is not None else asyncio.Semaphore(max_concurrency)
+
+    pages_skipped = 0
+    active_pages: list[tuple[PageInput, list[TextChunk]]] = []
+    for page in pages:
+        if len(page.text.strip()) < min_page_chars:
+            pages_skipped += 1
+            continue
+        chunks = chunk_page_text(
+            page.text,
+            page_number=page.page_number,
+            max_char_buffer=max_char_buffer,
+            page_head_chars=page_head_chars,
+            previous_tail_chars=previous_tail_chars,
+        )
+        if not chunks:
+            pages_skipped += 1
+            continue
+        active_pages.append((page, chunks))
+
+    all_pass_facts: list[list[GroundedFact]] = []
+    all_rejected: list[RejectedCandidate] = []
+    all_failures: list[ChunkFailure] = []
+    chunks_processed = 0
+    retries_used = 0
+
+    for pass_num in range(1, extraction_passes + 1):
+        pass_facts: list[GroundedFact] = []
+
+        async def _process_one(
+            page: PageInput, chunk: TextChunk, current_pass: int
+        ) -> tuple[list[GroundedFact], list[RejectedCandidate], ChunkFailure | None, int]:
+            user_prompt = build_chunk_user_prompt(chunk, pass_number=current_pass)
+            async with sem:
+                try:
+                    batch, retries = await _run_chunk_with_retry(
+                        client,
+                        system_prompt=system_prompt,
+                        user_prompt=user_prompt,
+                        max_validation_retries=max_validation_retries,
+                    )
+                except (ExtractionClientError, ValidationError, json.JSONDecodeError, TimeoutError, OSError) as exc:
+                    return (
+                        [],
+                        [],
+                        ChunkFailure(
+                            page_number=page.page_number,
+                            chunk_index=chunk.chunk_index,
+                            error_type=type(exc).__name__,
+                            message=str(exc),
+                        ),
+                        0,
+                    )
+
+            grounded, rejected = ground_candidates(
+                batch.extractions,
+                domain=primary_domain,
+                page_text=page.text,
+                page_number=page.page_number,
+                chunk=chunk,
+                document_id=document_id,
+                source_label=page.source_label,
+            )
+            return grounded, rejected, None, retries
+
+        tasks = [
+            _process_one(page, chunk, pass_num)
+            for page, chunks in active_pages
+            for chunk in chunks
+        ]
+        results = await asyncio.gather(*tasks)
+        for grounded, rejected, failure, retries in results:
+            chunks_processed += 1
+            retries_used += retries
+            pass_facts.extend(grounded)
+            all_rejected.extend(rejected)
+            if failure is not None:
+                all_failures.append(failure)
+
+        all_pass_facts.append(pass_facts)
+
+    merged_facts = merge_grounded_facts(all_pass_facts)
+    failed_pages = {f.page_number for f in all_failures}
+    pages_read = sum(1 for page, _ in active_pages if page.page_number not in failed_pages)
+
+    return ExtractionRun(
+        document_id=document_id,
+        domains=tuple(p.domain for p in packs),
+        facts=tuple(merged_facts),
+        rejected=tuple(all_rejected),
+        chunk_failures=tuple(all_failures),
+        pages_total=len(pages),
+        pages_read=pages_read,
+        pages_skipped=pages_skipped,
+        chunks_processed=chunks_processed,
+        retries_used=retries_used,
+        model_id=getattr(client, "model_id", None),
+        metadata={"extraction_passes": extraction_passes, "max_char_buffer": max_char_buffer},
+    )

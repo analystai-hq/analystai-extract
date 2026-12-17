@@ -1,0 +1,515 @@
+"""Strict verbatim source grounding, financial sanity checks, and multi-pass span merging."""
+
+from __future__ import annotations
+
+import math
+import re
+
+from .chunking import TextChunk
+from .contracts import (
+    ExtractionDomain,
+    FactCategory,
+    GroundedFact,
+    GroundingMethod,
+    RawExtractionCandidate,
+    RejectedCandidate,
+    RejectionReason,
+    SourceSpan,
+)
+
+_CATEGORY_TO_DOMAIN: dict[FactCategory, ExtractionDomain] = {
+    FactCategory.FINANCIAL_METRIC: ExtractionDomain.FINANCE,
+    FactCategory.DEAL_TRANSACTION: ExtractionDomain.MA,
+    FactCategory.PE_FUND_OR_LP: ExtractionDomain.PRIVATE_EQUITY,
+    FactCategory.REAL_ASSET_METRIC: ExtractionDomain.REAL_ASSETS,
+    FactCategory.REAL_ESTATE_METRIC: ExtractionDomain.REAL_ESTATE,
+}
+
+_PERCENT_UNITS = frozenset({"%", "pct", "percent", "percentage"})
+_BOUNDED_ZERO_TO_HUNDRED_METRICS = frozenset(
+    {
+        "occupancy_rate",
+        "vacancy_rate",
+        "stake_pct",
+        "allocation_actual_pct",
+        "allocation_target_pct",
+        "ownership_pct",
+        "ltv_ratio",
+    }
+)
+_NON_NEGATIVE_METRICS = frozenset(
+    {
+        "aum",
+        "dry_powder",
+        "fund_size",
+        "target_fund_size",
+        "hard_cap",
+        "commitment_amount",
+        "purchase_price",
+        "enterprise_value",
+        "equity_value",
+        "land_area",
+        "gfa",
+        "nla",
+        "it_load_mw",
+        "power_capacity_mw",
+        "rent",
+        "land_lease_rate",
+        "colocation_rent_kw",
+        "revenue",
+        "wale_years",
+        "remaining_lease_years",
+    }
+)
+
+
+def _is_valid_match_boundary(haystack: str, needle: str, start: int, end: int) -> bool:
+    """Reject partial-token and partial-number substring matches (e.g. '5%' inside '15%' or '15%' inside '-15%')."""
+    first_ch = needle[0]
+    last_ch = needle[-1]
+
+    if start > 0:
+        prev_ch = haystack[start - 1]
+        if first_ch.isdigit():
+            # Never match inside a larger number ('5%' in '15%', '5' in '1.5', '15%' in '-15%', '500' in '1,500')
+            if prev_ch.isdigit() or prev_ch in {"-", "\u2212", ",", "."}:
+                return False
+            # Never drop the opening accounting parenthesis of a negative number like '(15%)' -> '15%'
+            if prev_ch == "(" and end < len(haystack) and haystack[end] == ")":
+                return False
+        elif first_ch.isalnum() and prev_ch.isalnum():
+            return False
+
+    if end < len(haystack):
+        next_ch = haystack[end]
+        if last_ch.isdigit():
+            # Never truncate a larger number ('12' in '120', '12' in '12.5', '12' in '12,000')
+            if next_ch.isdigit():
+                return False
+            if next_ch in {".", ","} and end + 1 < len(haystack) and haystack[end + 1].isdigit():
+                return False
+        elif last_ch.isalnum() and next_ch.isalnum():
+            return False
+
+    return True
+
+
+def _find_all_occurrences(haystack: str, needle: str) -> list[int]:
+    """Return every token-boundary-valid start index where `needle` appears verbatim in `haystack`."""
+    if not needle:
+        return []
+    positions: list[int] = []
+    start = 0
+    n_len = len(needle)
+    while True:
+        idx = haystack.find(needle, start)
+        if idx == -1:
+            break
+        if _is_valid_match_boundary(haystack, needle, idx, idx + n_len):
+            positions.append(idx)
+        start = idx + 1
+    return positions
+
+
+_QUOTE_NUMBER_RE = re.compile(
+    r"(?P<paren_open>\()?\s*"
+    r"(?P<sign>[-+\u2212])?\s*"
+    r"(?:(?:USD|EUR|GBP|SGD|VND|AUD|CAD|CHF|JPY|CNY|HKD|US\$|S\$|[$€£¥₫])\s*)?"
+    r"(?P<digits>(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?)"
+    r"(?:\s*(?:%|x|million|millions|billion|billions|thousand|thousands|mn|mm|bn|m|b|k))?"
+    r"\s*(?P<paren_close>\))?",
+    re.IGNORECASE,
+)
+_NEGATIVE_CUE_RE = re.compile(
+    r"\b(?:loss|losses|deficit|deficits|negative|decrease|decreased|declined|decline|down|fell|drop|dropped|outflow|outflows)\b",
+    re.IGNORECASE,
+)
+_EXPLICIT_CURRENCY_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
+    ("USD", re.compile(r"\bUSD\b|(?<![A-Z])US\$", re.IGNORECASE)),
+    ("SGD", re.compile(r"\bSGD\b|(?<![A-Z])S\$", re.IGNORECASE)),
+    ("EUR", re.compile(r"\bEUR\b|€", re.IGNORECASE)),
+    ("GBP", re.compile(r"\bGBP\b|£", re.IGNORECASE)),
+    ("VND", re.compile(r"\bVND\b|₫", re.IGNORECASE)),
+    ("JPY", re.compile(r"\bJPY\b|¥", re.IGNORECASE)),
+    ("AUD", re.compile(r"\bAUD\b|(?<![A-Z])A\$", re.IGNORECASE)),
+    ("CAD", re.compile(r"\bCAD\b|(?<![A-Z])C\$", re.IGNORECASE)),
+    ("HKD", re.compile(r"\bHKD\b|(?<![A-Z])HK\$", re.IGNORECASE)),
+    ("CHF", re.compile(r"\bCHF\b", re.IGNORECASE)),
+)
+_SCALE_WORD_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
+    ("thousand", re.compile(r"\b(?:thousands?)\b|(?<=\d)\s*(?:thousands?|k)\b", re.IGNORECASE)),
+    ("million", re.compile(r"\b(?:millions?|mn|mm)\b|(?<=\d)\s*(?:millions?|mn|mm|m)\b", re.IGNORECASE)),
+    ("billion", re.compile(r"\b(?:billions?|bn)\b|(?<=\d)\s*(?:billions?|bn|b)\b", re.IGNORECASE)),
+)
+
+
+_RANGE_HYPHEN_RE = re.compile(
+    r"(?P<lhs>(?:FY)?\d[\d,]*(?:\.\d+)?(?:\s*(?:%|x|mn|mm|bn|millions?|billions?|thousands?|k|m|b))?)"
+    r"\s*[-–—]\s*"
+    r"(?P<rhs>(?:(?:USD|EUR|GBP|SGD|VND|US\$|S\$|[$€£¥₫])\s*)?\d)",
+    re.IGNORECASE,
+)
+_YEAR_PREFIX_RE = re.compile(r"^(?:FY)?(?:19|20)\d{2}$", re.IGNORECASE)
+
+
+def _replace_range_hyphen(match: re.Match[str]) -> str:
+    lhs = match.group("lhs")
+    # Never treat 'FY2025 -15%' or '2025 -15%' as a numeric range (the '-' is the sign of -15%)
+    if _YEAR_PREFIX_RE.fullmatch(lhs.strip()):
+        return match.group(0)
+    return f"{lhs} to {match.group('rhs')}"
+
+
+def _extract_quote_numbers(quote: str) -> tuple[list[float], bool]:
+    """Return signed numbers printed in `quote` plus whether a negative cue word is present."""
+    normalized = quote.replace("\u2212", "-")
+    normalized = _RANGE_HYPHEN_RE.sub(_replace_range_hyphen, normalized)
+    has_negative_cue = bool(_NEGATIVE_CUE_RE.search(normalized))
+    numbers: list[float] = []
+    for match in _QUOTE_NUMBER_RE.finditer(normalized):
+        digits = match.group("digits")
+        val = float(digits.replace(",", ""))
+        is_paren_neg = bool(match.group("paren_open") and match.group("paren_close"))
+        is_sign_neg = match.group("sign") == "-"
+        if is_paren_neg or is_sign_neg:
+            val = -abs(val)
+        numbers.append(val)
+    return numbers, has_negative_cue
+
+
+def _detect_explicit_currencies(text: str) -> set[str]:
+    return {code for code, pattern in _EXPLICIT_CURRENCY_PATTERNS if pattern.search(text)}
+
+
+def _detect_explicit_scales(text: str) -> set[str]:
+    return {scale for scale, pattern in _SCALE_WORD_PATTERNS if pattern.search(text)}
+
+
+def _number_matches_quote(value: float, quote_numbers: list[float], *, has_negative_cue: bool) -> bool:
+    for qnum in quote_numbers:
+        if math.isclose(value, qnum, rel_tol=1e-6, abs_tol=1e-9):
+            return True
+        # Allow negative value when the quote prints a positive magnitude paired with an explicit negative cue (e.g. "net loss of USD 10 million").
+        if has_negative_cue and qnum > 0 and value < 0 and math.isclose(abs(value), qnum, rel_tol=1e-6, abs_tol=1e-9):
+            return True
+    return False
+
+
+def _validate_value_against_quote(candidate: RawExtractionCandidate) -> tuple[RejectionReason, str] | None:
+    """Ensure structured numeric fields, sign, currency, and scale do not contradict `verbatim_quote`."""
+    quote = candidate.verbatim_quote
+    values = [v for v in (candidate.value_numeric, candidate.value_min, candidate.value_max) if v is not None]
+    if values:
+        quote_numbers, has_negative_cue = _extract_quote_numbers(quote)
+        if not quote_numbers:
+            return (
+                RejectionReason.VALUE_QUOTE_MISMATCH,
+                f"Candidate supplied numeric value(s) {values} but verbatim_quote {quote!r} contains no parsed number.",
+            )
+        for val in values:
+            if not _number_matches_quote(val, quote_numbers, has_negative_cue=has_negative_cue):
+                return (
+                    RejectionReason.VALUE_QUOTE_MISMATCH,
+                    f"Candidate value {val} does not match signed number(s) {quote_numbers} in verbatim_quote {quote!r}.",
+                )
+
+    if candidate.currency:
+        cand_curr = candidate.currency.strip().upper()
+        quote_currs = _detect_explicit_currencies(quote)
+        if quote_currs and cand_curr not in quote_currs:
+            return (
+                RejectionReason.VALUE_QUOTE_MISMATCH,
+                f"Candidate currency {cand_curr!r} conflicts with explicit currency {sorted(quote_currs)} in verbatim_quote {quote!r}.",
+            )
+
+    if candidate.unit:
+        quote_scales = _detect_explicit_scales(quote)
+        unit_scales = _detect_explicit_scales(candidate.unit)
+        if quote_scales and unit_scales and quote_scales.isdisjoint(unit_scales):
+            return (
+                RejectionReason.VALUE_QUOTE_MISMATCH,
+                f"Candidate unit scale {sorted(unit_scales)} conflicts with quote scale {sorted(quote_scales)} in {quote!r}.",
+            )
+
+    return None
+
+
+def _sanity_check_candidate(candidate: RawExtractionCandidate) -> tuple[RejectionReason, str] | None:
+    """Catch impossible financial magnitudes, invalid ranges, and undefined stand-ins."""
+    if (candidate.stand_in is not None) != (candidate.stand_in_definition_quote is not None):
+        return (
+            RejectionReason.MISSING_STAND_IN_DEFINITION,
+            "stand_in and stand_in_definition_quote must be provided together.",
+        )
+
+    if candidate.value_min is not None and candidate.value_max is not None:
+        if candidate.value_min > candidate.value_max:
+            return (
+                RejectionReason.RANGE_AVERAGED_OR_INVALID,
+                f"value_min ({candidate.value_min}) exceeds value_max ({candidate.value_max}).",
+            )
+        if candidate.value_numeric is not None:
+            return (
+                RejectionReason.RANGE_AVERAGED_OR_INVALID,
+                "Range extraction must not also set value_numeric (never average a range).",
+            )
+
+    metric_key = candidate.metric_or_field.strip().lower()
+    unit_key = (candidate.unit or "").strip().lower()
+    values = [v for v in (candidate.value_numeric, candidate.value_min, candidate.value_max) if v is not None]
+
+    for val in values:
+        if metric_key in _NON_NEGATIVE_METRICS and val < 0:
+            return (
+                RejectionReason.IMPOSSIBLE_MAGNITUDE,
+                f"Metric {metric_key!r} cannot be negative ({val}).",
+            )
+        if (
+            metric_key in _BOUNDED_ZERO_TO_HUNDRED_METRICS
+            and (unit_key in _PERCENT_UNITS or unit_key == "")
+            and (val < 0 or val > 100)
+        ):
+            return (
+                RejectionReason.IMPOSSIBLE_MAGNITUDE,
+                f"Share/rate metric {metric_key!r} out of [0, 100] bounds ({val}).",
+            )
+
+    return _validate_value_against_quote(candidate)
+
+
+def locate_verbatim_span(
+    candidate: RawExtractionCandidate,
+    *,
+    page_text: str,
+    page_number: int,
+    chunk: TextChunk | None = None,
+    document_id: str | None = None,
+    source_label: str | None = None,
+) -> tuple[SourceSpan | None, RejectionReason | None, str | None]:
+    """Locate `candidate.verbatim_quote` strictly character-for-character inside `page_text`.
+
+    Resolution order (strict verbatim only, zero fuzzy guessing):
+    1. If `context_snippet` is provided, occurs verbatim once in the search scope, and contains
+       `verbatim_quote` once, anchor to that exact position (handles duplicate numbers like '64%').
+    2. If `chunk` is provided and `verbatim_quote` appears exactly once inside the chunk, anchor there.
+    3. If `verbatim_quote` appears exactly once on the full page, anchor there.
+    4. Otherwise reject explicitly as QUOTE_NOT_FOUND or AMBIGUOUS_DUPLICATE_QUOTE.
+    """
+    quote = candidate.verbatim_quote
+    if not quote or not quote.strip():
+        return None, RejectionReason.EMPTY_QUOTE, "verbatim_quote is empty."
+
+    # 1. Context-snippet disambiguation (first inside chunk, then full page)
+    if candidate.context_snippet and quote in candidate.context_snippet:
+        snippet = candidate.context_snippet
+        if chunk is not None:
+            chunk_snippet_hits = _find_all_occurrences(chunk.text, snippet)
+            if len(chunk_snippet_hits) == 1 and snippet.count(quote) == 1:
+                rel_start = chunk_snippet_hits[0] + snippet.index(quote)
+                abs_start = chunk.char_start + rel_start
+                abs_end = abs_start + len(quote)
+                if page_text[abs_start:abs_end] == quote and _is_valid_match_boundary(page_text, quote, abs_start, abs_end):
+                    return (
+                        SourceSpan(
+                            page_number=page_number,
+                            char_start=abs_start,
+                            char_end=abs_end,
+                            verbatim_quote=quote,
+                            grounding_method=GroundingMethod.CONTEXT_DISAMBIGUATED,
+                            document_id=document_id,
+                            source_label=source_label,
+                        ),
+                        None,
+                        None,
+                    )
+
+        page_snippet_hits = _find_all_occurrences(page_text, snippet)
+        if len(page_snippet_hits) == 1 and snippet.count(quote) == 1:
+            abs_start = page_snippet_hits[0] + snippet.index(quote)
+            abs_end = abs_start + len(quote)
+            if page_text[abs_start:abs_end] == quote and _is_valid_match_boundary(page_text, quote, abs_start, abs_end):
+                return (
+                    SourceSpan(
+                        page_number=page_number,
+                        char_start=abs_start,
+                        char_end=abs_end,
+                        verbatim_quote=quote,
+                        grounding_method=GroundingMethod.CONTEXT_DISAMBIGUATED,
+                        document_id=document_id,
+                        source_label=source_label,
+                    ),
+                    None,
+                    None,
+                )
+
+    # 2. Unique exact match within the chunk that was actually read (never fall back outside chunk)
+    if chunk is not None:
+        chunk_hits = [
+            pos
+            for pos in _find_all_occurrences(chunk.text, quote)
+            if _is_valid_match_boundary(page_text, quote, chunk.char_start + pos, chunk.char_start + pos + len(quote))
+        ]
+        if len(chunk_hits) == 1:
+            abs_start = chunk.char_start + chunk_hits[0]
+            abs_end = abs_start + len(quote)
+            if page_text[abs_start:abs_end] == quote:
+                return (
+                    SourceSpan(
+                        page_number=page_number,
+                        char_start=abs_start,
+                        char_end=abs_end,
+                        verbatim_quote=quote,
+                        grounding_method=GroundingMethod.CHUNK_EXACT,
+                        document_id=document_id,
+                        source_label=source_label,
+                    ),
+                    None,
+                    None,
+                )
+        if len(chunk_hits) == 0:
+            return None, RejectionReason.QUOTE_NOT_FOUND, f"Quote not found verbatim inside chunk on page {page_number}."
+        return (
+            None,
+            RejectionReason.AMBIGUOUS_DUPLICATE_QUOTE,
+            f"Quote appeared {len(chunk_hits)} times inside chunk on page {page_number} without a unique context_snippet.",
+        )
+
+    # 3. Unique exact match on the full page
+    page_hits = _find_all_occurrences(page_text, quote)
+    if len(page_hits) == 1:
+        abs_start = page_hits[0]
+        abs_end = abs_start + len(quote)
+        return (
+            SourceSpan(
+                page_number=page_number,
+                char_start=abs_start,
+                char_end=abs_end,
+                verbatim_quote=quote,
+                grounding_method=GroundingMethod.UNIQUE_EXACT,
+                document_id=document_id,
+                source_label=source_label,
+            ),
+            None,
+            None,
+        )
+
+    if len(page_hits) == 0:
+        return None, RejectionReason.QUOTE_NOT_FOUND, f"Quote not found verbatim on page {page_number}."
+
+    return (
+        None,
+        RejectionReason.AMBIGUOUS_DUPLICATE_QUOTE,
+        f"Quote appeared {len(page_hits)} times on page {page_number} without a unique context_snippet.",
+    )
+
+
+def ground_candidates(
+    candidates: list[RawExtractionCandidate],
+    *,
+    domain: ExtractionDomain,
+    page_text: str,
+    page_number: int,
+    chunk: TextChunk | None = None,
+    document_id: str | None = None,
+    source_label: str | None = None,
+) -> tuple[list[GroundedFact], list[RejectedCandidate]]:
+    """Validate and strictly ground raw LLM candidates against `page_text`."""
+    grounded: list[GroundedFact] = []
+    rejected: list[RejectedCandidate] = []
+
+    for candidate in candidates:
+        sanity_error = _sanity_check_candidate(candidate)
+        if sanity_error is not None:
+            reason, detail = sanity_error
+            rejected.append(
+                RejectedCandidate(
+                    page_number=page_number,
+                    metric_or_field=candidate.metric_or_field,
+                    verbatim_quote=candidate.verbatim_quote,
+                    reason=reason,
+                    detail=detail,
+                )
+            )
+            continue
+
+        # Also verify stand_in_definition_quote exists verbatim on the page if provided
+        if candidate.stand_in_definition_quote and candidate.stand_in_definition_quote not in page_text:
+            rejected.append(
+                RejectedCandidate(
+                    page_number=page_number,
+                    metric_or_field=candidate.metric_or_field,
+                    verbatim_quote=candidate.verbatim_quote,
+                    reason=RejectionReason.QUOTE_NOT_FOUND,
+                    detail="stand_in_definition_quote not found verbatim on page.",
+                )
+            )
+            continue
+
+        span, locate_reason, locate_detail = locate_verbatim_span(
+            candidate,
+            page_text=page_text,
+            page_number=page_number,
+            chunk=chunk,
+            document_id=document_id,
+            source_label=source_label,
+        )
+        if span is None or locate_reason is not None:
+            rejected.append(
+                RejectedCandidate(
+                    page_number=page_number,
+                    metric_or_field=candidate.metric_or_field,
+                    verbatim_quote=candidate.verbatim_quote,
+                    reason=locate_reason or RejectionReason.QUOTE_NOT_FOUND,
+                    detail=locate_detail,
+                )
+            )
+            continue
+
+        resolved_domain = _CATEGORY_TO_DOMAIN.get(candidate.category, domain)
+        grounded.append(
+            GroundedFact(
+                domain=resolved_domain,
+                category=candidate.category,
+                metric_or_field=candidate.metric_or_field,
+                source=span,
+                subject=candidate.subject,
+                value_numeric=candidate.value_numeric,
+                value_min=candidate.value_min,
+                value_max=candidate.value_max,
+                unit=candidate.unit,
+                currency=candidate.currency,
+                period=candidate.period,
+                qualifier=candidate.qualifier,
+                geography=candidate.geography,
+                party_name=candidate.party_name,
+                party_role=candidate.party_role,
+                role_as_published=candidate.role_as_published,
+                stand_in=candidate.stand_in,
+                stand_in_definition_quote=candidate.stand_in_definition_quote,
+                attributes=dict(candidate.attributes),
+            )
+        )
+
+    return grounded, rejected
+
+
+def merge_grounded_facts(passes: list[list[GroundedFact]]) -> list[GroundedFact]:
+    """Merge multi-pass grounded facts: keep earlier passes on duplicate (doc, page, span, metric) hits."""
+    merged: list[GroundedFact] = []
+    seen_keys: set[tuple[str | None, int, int, int, str, str | None]] = set()
+    for pass_facts in passes:
+        for fact in pass_facts:
+            key = (
+                fact.source.document_id,
+                fact.source.page_number,
+                fact.source.char_start,
+                fact.source.char_end,
+                fact.metric_or_field.lower(),
+                (fact.party_name or "").lower() or None,
+            )
+            if key in seen_keys:
+                continue
+            seen_keys.add(key)
+            merged.append(fact)
+    merged.sort(key=lambda f: (f.source.page_number, f.source.char_start, f.source.char_end))
+    return merged
