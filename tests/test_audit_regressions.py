@@ -388,7 +388,7 @@ async def test_audit2_http_exception_on_one_page_does_not_kill_whole_document() 
         PageInput(page_number=1, text="Page 1 reported annual revenue of USD 100 million in FY2025 with strong operating cash flow across all regions."),
         PageInput(page_number=2, text="Page 2 reported annual revenue of USD 500 million in FY2025 with strong operating cash flow across all regions."),
     ]
-    with patch("ata_extract.clients.urllib.request.urlopen", side_effect=_flaky_urlopen), patch("ata_extract.clients.time.sleep"):
+    with patch("ata_extract.clients._NO_REDIRECT_OPENER.open", side_effect=_flaky_urlopen), patch("ata_extract.clients.time.sleep"):
         run = await extract_pages(
             pages,
             client=oa_client,
@@ -528,3 +528,36 @@ def test_audit5_fable_sign_paren_scale_and_asymmetric_range_regressions() -> Non
     app_src = (root / "hf_space" / "app.py").read_text(encoding="utf-8")
     assert "<iframe srcdoc=" in app_src
     assert "MAX_INPUT_CHARS" in app_src
+
+
+def test_audit6_security_redos_redirect_key_newline_ssrf_and_model_path() -> None:
+    import time
+
+    from analystai_extract import strip_json_fence
+
+    # 1. ReDoS immunity on all previously vulnerable inputs (must finish in < 0.1s total)
+    t0 = time.perf_counter()
+    assert parse_table_cell_number("$" + " " * 500 + "x") == (None, None, None)
+    assert parse_table_cell_number("1" + " " * 500 + "-" + " " * 500 + "!") == (None, None, None)
+    assert parse_table_cell_number("*" * 50_000 + "a") == (None, None, None)
+    assert strip_json_fence("```" + "\n" * 50_000 + "x").startswith("```")
+    bad_quote = "x" + " " * 2_000 + "x"
+    c = RawExtractionCandidate(category=FactCategory.FINANCIAL_METRIC, metric_or_field="rev", verbatim_quote=bad_quote, value_numeric=1.0)
+    ground_candidates([c], domain=ExtractionDomain.FINANCE, page_text=bad_quote, page_number=1)
+    assert time.perf_counter() - t0 < 0.25
+
+    # 2. Control characters / newlines in API key rejected WITHOUT echoing the key
+    with pytest.raises(ValueError) as exc_info:
+        OpenAICompatibleStructuredClient(api_key="sk-SE\nCRET-123", model_id="gpt-4.1-mini")
+    assert "sk-SE" not in str(exc_info.value)
+    assert "CRET-123" not in str(exc_info.value)
+
+    # 3. file:// and non-localhost http:// base_url rejected
+    with pytest.raises(ValueError, match="https://"):
+        OpenAICompatibleStructuredClient(api_key="sk-valid", model_id="m", base_url="file:///etc/passwd")
+    with pytest.raises(ValueError, match="https://"):
+        OpenAICompatibleStructuredClient(api_key="sk-valid", model_id="m", base_url="http://example.com/v1")
+
+    # 4. Gemini model_id path traversal rejected
+    with pytest.raises(ValueError, match="model_id"):
+        GeminiStructuredClient(api_key="gk-valid", model_id="../../v1beta/files?x=")

@@ -28,18 +28,84 @@ from .runner import ExtractionClientError
 
 logger = logging.getLogger(__name__)
 _RETRY_AFTER_NUM_RE = re.compile(r"^\d+(?:\.\d+)?$")
+_GEMINI_MODEL_ID_RE = re.compile(r"^[A-Za-z0-9._-]+$")
+_LOCAL_HTTP_HOSTS = frozenset({"localhost", "127.0.0.1", "::1"})
+_MAX_ERROR_BODY_CHARS = 500
 
-T = TypeVar("T", bound=BaseModel)
 
-_JSON_FENCE_RE = re.compile(r"^```(?:json)?\s*\n?(?P<body>.*?)\n?```$", re.IGNORECASE | re.DOTALL)
+class _NoRedirectHandler(urllib.request.HTTPRedirectHandler):
+    """Refuse all HTTP redirects so API keys are never forwarded to another host."""
+
+    def redirect_request(self, req: Any, fp: Any, code: int, msg: str, headers: Any, newurl: str) -> None:
+        raise ExtractionClientError(f"Refusing HTTP {code} redirect to protect API credentials.")
+
+
+_NO_REDIRECT_OPENER = urllib.request.build_opener(_NoRedirectHandler)
+
+
+def _validate_api_key(api_key: str, label: str) -> str:
+    """Validate API key without ever echoing the secret into exception messages."""
+    key = api_key.strip()
+    if not key:
+        raise ValueError(f"{label} api_key must be non-empty.")
+    if any(ord(ch) < 32 or ord(ch) == 127 for ch in key):
+        raise ValueError(f"{label} api_key contains invalid control or newline characters.")
+    return key
+
+
+def _validate_base_url(base_url: str, label: str) -> str:
+    """Allow https:// URLs (and http:// strictly for localhost/loopback dev servers); reject file:// and other schemes."""
+    parsed = urllib.parse.urlparse(base_url.strip())
+    scheme = parsed.scheme.lower()
+    host = (parsed.hostname or "").lower()
+    if scheme == "https" and host:
+        return base_url.strip()
+    if scheme == "http" and host in _LOCAL_HTTP_HOSTS:
+        return base_url.strip()
+    raise ValueError(f"{label} base_url must use https:// (or http:// on localhost/127.0.0.1); got scheme {scheme!r}.")
+
+
+def _safe_int(val: Any) -> int:
+    if isinstance(val, bool) or val is None:
+        return 0
+    if isinstance(val, int):
+        return val
+    if isinstance(val, float):
+        return int(val)
+    if isinstance(val, str) and val.strip().isdigit():
+        return int(val.strip())
+    return 0
+
+
+def _sanitize_error_body(raw_body: str, secrets: tuple[str, ...] = ()) -> str:
+    cleaned = raw_body
+    for secret in secrets:
+        if secret:
+            cleaned = cleaned.replace(secret, "[REDACTED]")
+    if len(cleaned) > _MAX_ERROR_BODY_CHARS:
+        return cleaned[:_MAX_ERROR_BODY_CHARS] + "...[truncated]"  # truncation-ok: cap untrusted upstream error body size
+    return cleaned
 
 
 def strip_json_fence(raw_text: str) -> str:
-    """Strip an outer markdown ```json ... ``` fence if a model wraps its JSON response."""
+    """Strip an outer markdown ```json ... ``` fence in O(n) without regex backtracking."""
     stripped = raw_text.strip()
-    match = _JSON_FENCE_RE.match(stripped)
-    return match.group("body").strip() if match else stripped
+    if not stripped.startswith("```"):
+        return stripped
+    first_nl = stripped.find("\n")
+    if first_nl == -1:
+        return stripped
+    header = stripped[3:first_nl].strip().lower()
+    if header not in {"", "json"}:
+        return stripped
+    body = stripped[first_nl + 1 :]
+    if body.rstrip().endswith("```"):
+        end_idx = body.rfind("```")
+        return body[:end_idx].strip()
+    return stripped
 
+
+T = TypeVar("T", bound=BaseModel)
 
 _RETRYABLE_HTTP_STATUSES = frozenset({429, 500, 502, 503, 504})
 
@@ -71,16 +137,22 @@ def _post_json_sync(
     provider_label: str,
     max_retries: int = 2,
     max_retry_budget_seconds: float = 60.0,
+    redact_secrets: tuple[str, ...] = (),
 ) -> dict[str, Any]:
     body = json.dumps(payload).encode("utf-8")
     slept_total = 0.0
     for attempt in range(max_retries + 1):
         req = urllib.request.Request(url, data=body, headers=headers, method="POST")
         try:
-            with urllib.request.urlopen(req, timeout=timeout_seconds) as resp:
-                return json.loads(resp.read().decode("utf-8"))
+            with _NO_REDIRECT_OPENER.open(req, timeout=timeout_seconds) as resp:
+                parsed = json.loads(resp.read().decode("utf-8"))
+                if not isinstance(parsed, dict):
+                    raise ExtractionClientError(
+                        f"{provider_label} returned non-object JSON ({type(parsed).__name__})."
+                    )
+                return parsed
         except urllib.error.HTTPError as exc:
-            err_body = exc.read().decode("utf-8", errors="replace")
+            err_body = _sanitize_error_body(exc.read().decode("utf-8", errors="replace"), redact_secrets)
             if exc.code in _RETRYABLE_HTTP_STATUSES and attempt < max_retries:
                 retry_after = exc.headers.get("Retry-After") if exc.headers else None
                 server_delay = _parse_retry_after_seconds(retry_after)
@@ -102,11 +174,15 @@ def _post_json_sync(
                 base = 1.5 * (2**attempt)
                 delay = random.uniform(0.5 * base, base)
                 if slept_total + delay > max_retry_budget_seconds:
-                    raise ExtractionClientError(f"{provider_label} network error: {exc}") from exc
+                    raise ExtractionClientError(
+                        f"{provider_label} network error: {_sanitize_error_body(str(exc), redact_secrets)}"
+                    ) from exc
                 time.sleep(delay)
                 slept_total += delay
                 continue
-            raise ExtractionClientError(f"{provider_label} network error: {exc}") from exc
+            raise ExtractionClientError(
+                f"{provider_label} network error: {_sanitize_error_body(str(exc), redact_secrets)}"
+            ) from exc
     raise ExtractionClientError(f"{provider_label}: exhausted retries")
 
 
@@ -122,13 +198,11 @@ class AnthropicStructuredClient:
         timeout_seconds: float = 90.0,
         base_url: str = "https://api.anthropic.com/v1/messages",
     ) -> None:
-        if not api_key.strip():
-            raise ValueError("Anthropic api_key must be non-empty.")
-        self._api_key = api_key.strip()
+        self._api_key = _validate_api_key(api_key, "Anthropic")
         self.model_id = model_id
         self._max_tokens = max_tokens
         self._timeout_seconds = timeout_seconds
-        self._base_url = base_url
+        self._base_url = _validate_base_url(base_url, "Anthropic")
         self.input_tokens_total = 0
         self.output_tokens_total = 0
         self.cache_read_tokens_total = 0
@@ -174,11 +248,15 @@ class AnthropicStructuredClient:
             },
             self._timeout_seconds,
             "Anthropic",
+            2,
+            60.0,
+            (self._api_key,),
         )
-        usage = data.get("usage") or {}
-        self.input_tokens_total += int(usage.get("input_tokens") or 0)
-        self.output_tokens_total += int(usage.get("output_tokens") or 0)
-        self.cache_read_tokens_total += int(usage.get("cache_read_input_tokens") or 0)
+        raw_usage = data.get("usage")
+        usage: dict[str, Any] = raw_usage if isinstance(raw_usage, dict) else {}
+        self.input_tokens_total += _safe_int(usage.get("input_tokens"))
+        self.output_tokens_total += _safe_int(usage.get("output_tokens"))
+        self.cache_read_tokens_total += _safe_int(usage.get("cache_read_input_tokens"))
         self.calls_count += 1
 
         stop_reason = data.get("stop_reason")
@@ -208,13 +286,14 @@ class GeminiStructuredClient:
         timeout_seconds: float = 90.0,
         base_url: str = "https://generativelanguage.googleapis.com/v1beta/models",
     ) -> None:
-        if not api_key.strip():
-            raise ValueError("Gemini api_key must be non-empty.")
-        self._api_key = api_key.strip()
-        self.model_id = model_id
+        self._api_key = _validate_api_key(api_key, "Gemini")
+        clean_model = model_id.strip()
+        if not _GEMINI_MODEL_ID_RE.fullmatch(clean_model):
+            raise ValueError("Gemini model_id may contain only letters, digits, '.', '_' and '-'.")
+        self.model_id = clean_model
         self._max_output_tokens = max_output_tokens
         self._timeout_seconds = timeout_seconds
-        self._base_url = base_url.rstrip("/")
+        self._base_url = _validate_base_url(base_url, "Gemini").rstrip("/")
         self.input_tokens_total = 0
         self.output_tokens_total = 0
         self.cache_read_tokens_total = 0
@@ -249,11 +328,15 @@ class GeminiStructuredClient:
             {"content-type": "application/json", "x-goog-api-key": self._api_key},
             self._timeout_seconds,
             "Gemini",
+            2,
+            60.0,
+            (self._api_key,),
         )
-        usage = data.get("usageMetadata") or {}
-        self.input_tokens_total += int(usage.get("promptTokenCount") or 0)
-        self.output_tokens_total += int(usage.get("candidatesTokenCount") or 0)
-        self.cache_read_tokens_total += int(usage.get("cachedContentTokenCount") or 0)
+        raw_usage = data.get("usageMetadata")
+        usage: dict[str, Any] = raw_usage if isinstance(raw_usage, dict) else {}
+        self.input_tokens_total += _safe_int(usage.get("promptTokenCount"))
+        self.output_tokens_total += _safe_int(usage.get("candidatesTokenCount"))
+        self.cache_read_tokens_total += _safe_int(usage.get("cachedContentTokenCount"))
         self.calls_count += 1
 
         candidates = data.get("candidates") or []
@@ -291,11 +374,9 @@ class OpenAICompatibleStructuredClient:
         disable_reasoning: bool = False,
         extra_headers: dict[str, str] | None = None,
     ) -> None:
-        if not api_key.strip():
-            raise ValueError("api_key must be non-empty.")
-        self._api_key = api_key.strip()
+        self._api_key = _validate_api_key(api_key, "OpenAICompatible")
         self.model_id = model_id
-        self._base_url = base_url
+        self._base_url = _validate_base_url(base_url, "OpenAICompatible")
         self._max_tokens = max_tokens
         self._timeout_seconds = timeout_seconds
         self._use_json_object_format = use_json_object_format
@@ -355,12 +436,17 @@ class OpenAICompatibleStructuredClient:
             headers,
             self._timeout_seconds,
             f"OpenAICompatible({self.model_id})",
+            2,
+            60.0,
+            (self._api_key,),
         )
-        usage = data.get("usage") or {}
-        self.input_tokens_total += int(usage.get("prompt_tokens") or 0)
-        self.output_tokens_total += int(usage.get("completion_tokens") or 0)
-        prompt_details = usage.get("prompt_tokens_details") or {}
-        self.cache_read_tokens_total += int(prompt_details.get("cached_tokens") or 0)
+        raw_usage = data.get("usage")
+        usage: dict[str, Any] = raw_usage if isinstance(raw_usage, dict) else {}
+        self.input_tokens_total += _safe_int(usage.get("prompt_tokens"))
+        self.output_tokens_total += _safe_int(usage.get("completion_tokens"))
+        raw_details = usage.get("prompt_tokens_details")
+        prompt_details: dict[str, Any] = raw_details if isinstance(raw_details, dict) else {}
+        self.cache_read_tokens_total += _safe_int(prompt_details.get("cached_tokens"))
         self.calls_count += 1
 
         choices = data.get("choices") or []

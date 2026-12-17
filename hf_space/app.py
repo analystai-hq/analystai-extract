@@ -89,7 +89,7 @@ def _wrap_isolated_iframe(audit_html: str) -> str:
     return (
         f'<iframe srcdoc="{escaped}" '
         'style="width:100%;min-height:420px;border:1px solid #cbd5e1;border-radius:8px;background:#ffffff;" '
-        'sandbox="allow-same-origin"></iframe>'
+        'sandbox=""></iframe>'
     )
 
 

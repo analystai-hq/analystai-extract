@@ -1,6 +1,7 @@
 """Public top-level namespace for `analystai-extract`."""
 
 from ata_extract import (
+    __version__,
     FINANCE_PACK,
     MA_PACK,
     PRIVATE_EQUITY_PACK,
@@ -56,6 +57,7 @@ from ata_extract import (
 )
 
 __all__ = [
+    "__version__",
     "FINANCE_PACK",
     "MA_PACK",
     "PRIVATE_EQUITY_PACK",

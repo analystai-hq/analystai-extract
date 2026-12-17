@@ -31,21 +31,22 @@ from .runner import ExtractionClientError
 T = TypeVar("T", bound=BaseModel)
 
 _EMPTY_CELL_VALUES = frozenset({"", "-", "--", "—", "–", "n/a", "na", "n.a.", "tbd", "nm", "n.m.", "nil"})
-_FOOTNOTE_PAREN_SUFFIX_RE = re.compile(r"(?<=\d)\s*\(\d{1,2}\)\s*$")
-_FOOTNOTE_SYMBOL_SUFFIX_RE = re.compile(r"\s*[*†‡§#]+\s*$")
+_MAX_NUMERIC_CELL_CHARS = 128
+_FOOTNOTE_PAREN_SUFFIX_RE = re.compile(r"(?<=\d) ?\(\d{1,2}\)$")
 _STRICT_NUM = r"(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?"
 _SCALE_TOKEN = r"(?:%|x|millions?|billions?|thousands?|mn|mm|bn|m|b|k)"
+_CURRENCY_PREFIX = r"(?:(?:USD|EUR|GBP|SGD|VND|US\$|S\$|[$€£¥₫]) ?)"
 _RANGE_RE = re.compile(
-    rf"^\s*(?:(?:USD|EUR|GBP|SGD|VND|US\$|S\$|[$€£¥₫])\s*)?(?P<low>-?{_STRICT_NUM})\s*(?P<low_scale>{_SCALE_TOKEN})?"
-    rf"\s*(?:-|to|–|—)\s*"
-    rf"(?:(?:USD|EUR|GBP|SGD|VND|US\$|S\$|[$€£¥₫])\s*)?(?P<high>-?{_STRICT_NUM})\s*(?P<high_scale>{_SCALE_TOKEN})?\s*$",
+    rf"^(?:{_CURRENCY_PREFIX})?(?P<low>-?{_STRICT_NUM}) ?(?P<low_scale>{_SCALE_TOKEN})?"
+    rf" ?(?:-|to|–|—) ?"
+    rf"(?:{_CURRENCY_PREFIX})?(?P<high>-?{_STRICT_NUM}) ?(?P<high_scale>{_SCALE_TOKEN})?$",
     re.IGNORECASE,
 )
 _NUMBER_RE = re.compile(
-    rf"^\s*(?:(?:USD|EUR|GBP|SGD|VND|S\$|US\$|[$€£¥₫])\s*)?(\()?\s*([-+])?\s*"
-    rf"(?:USD|EUR|GBP|SGD|VND|S\$|US\$|[$€£¥₫])?\s*({_STRICT_NUM})\s*"
-    r"(\))?\s*(?:%|x|million|millions|billion|billions|thousand|thousands|mn|mm|bn|m|b|k|ha|sqm|mw|gw|years?|yrs?|"
-    r"(?:/(?:sqm|sq\.?\s*ft|sf|kw|mw|ha|mo|month|yr|year|lease\s*term))+)?\s*(\))?\s*$",
+    rf"^(?:{_CURRENCY_PREFIX})?(\()? ?([-+])? ?"
+    rf"(?:{_CURRENCY_PREFIX})?({_STRICT_NUM}) ?"
+    r"(\))? ?(?:%|x|million|millions|billion|billions|thousand|thousands|mn|mm|bn|m|b|k|ha|sqm|mw|gw|years?|yrs?|"
+    r"(?:/(?:sqm|sq\.? ?ft|sf|kw|mw|ha|mo|month|yr|year|lease ?term))+)? ?(\))?$",
     re.IGNORECASE,
 )
 _CELL_CURRENCY_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
@@ -286,11 +287,11 @@ def parse_table_cell_number(raw_cell: str) -> tuple[float | None, float | None, 
     strict thousands commas '1,200.5' (rejecting malformed '1,2,3'), suffixes ('%', 'x', 'M', 'ha', 'MW'),
     and compatible-scale ranges ('60-65%'). Rejects incompatible range scales ('1m-2bn'). Never guesses.
     """
-    cleaned = raw_cell.strip().replace("\u2212", "-")
-    if cleaned.lower() in _EMPTY_CELL_VALUES:
+    cleaned = " ".join(raw_cell.replace("\u2212", "-").split())
+    if not cleaned or len(cleaned) > _MAX_NUMERIC_CELL_CHARS or cleaned.lower() in _EMPTY_CELL_VALUES:
         return None, None, None
-    # Strip trailing symbol footnotes ('*', '†') and numeric footnotes like '1,200 (1)' without stripping accounting parens like 'USD (12)' or '(9,819)'
-    cleaned = _FOOTNOTE_SYMBOL_SUFFIX_RE.sub("", cleaned).strip()
+    # Strip trailing symbol footnotes ('*', '†') in O(n) and numeric footnotes like '1,200 (1)' without stripping 'USD (12)'
+    cleaned = cleaned.rstrip(" \t*†‡§#")
     cleaned = _FOOTNOTE_PAREN_SUFFIX_RE.sub("", cleaned).strip()
 
     range_match = _RANGE_RE.match(cleaned)

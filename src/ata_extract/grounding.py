@@ -127,12 +127,12 @@ def _find_all_occurrences(haystack: str, needle: str) -> list[int]:
 
 
 _QUOTE_NUMBER_RE = re.compile(
-    r"(?P<paren_open>\()?\s*"
-    r"(?P<sign>[-+\u2212])?\s*"
-    r"(?:(?:USD|EUR|GBP|SGD|VND|AUD|CAD|CHF|JPY|CNY|HKD|US\$|S\$|[$€£¥₫])\s*)?"
+    r"(?P<paren_open>\()?"
+    r"(?P<sign>[-+\u2212])?"
+    r"(?:(?:USD|EUR|GBP|SGD|VND|AUD|CAD|CHF|JPY|CNY|HKD|US\$|S\$|[$€£¥₫]) ?)?"
     r"(?P<digits>(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?)"
-    r"(?:\s*(?:%|x|million|millions|billion|billions|thousand|thousands|mn|mm|bn|m|b|k))?"
-    r"\s*(?P<paren_close>\))?",
+    r"(?: ?(?:%|x|million|millions|billion|billions|thousand|thousands|mn|mm|bn|m|b|k))?"
+    r"(?P<paren_close>\))?",
     re.IGNORECASE,
 )
 _NEGATIVE_CUE_RE = re.compile(
@@ -164,9 +164,9 @@ _UNIT_SCALE_WORD_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
 
 
 _RANGE_HYPHEN_RE = re.compile(
-    r"(?P<lhs>(?:FY)?\d[\d,]*(?:\.\d+)?(?:\s*(?:%|x|mn|mm|bn|millions?|billions?|thousands?|k|m|b))?)"
-    r"(?P<pre_sp>\s*)[-–—](?P<post_sp>\s*)"
-    r"(?P<rhs>(?:(?:USD|EUR|GBP|SGD|VND|US\$|S\$|[$€£¥₫])\s*)?\d)",
+    r"(?P<lhs>(?:FY)?\d{1,15}(?:,\d{3}){0,5}(?:\.\d{1,6})?(?: ?(?:%|x|mn|mm|bn|millions?|billions?|thousands?|k|m|b))?)"
+    r"(?P<pre_sp> ?)[-–—](?P<post_sp> ?)"
+    r"(?P<rhs>(?:(?:USD|EUR|GBP|SGD|VND|US\$|S\$|[$€£¥₫]) ?)?\d)",
     re.IGNORECASE,
 )
 _YEAR_PREFIX_RE = re.compile(r"^(?:FY)?(?:19|20)\d{2}$", re.IGNORECASE)
@@ -185,7 +185,8 @@ def _replace_range_hyphen(match: re.Match[str]) -> str:
 
 def _extract_quote_numbers(quote: str) -> tuple[list[float], bool]:
     """Return signed numbers printed in `quote` plus whether a negative cue word is present."""
-    normalized = quote.replace("\u2212", "-")
+    # Collapse whitespace runs in O(n) to guarantee linear-time regex evaluation on arbitrary inputs
+    normalized = " ".join(quote.replace("\u2212", "-").split())
     normalized = _RANGE_HYPHEN_RE.sub(_replace_range_hyphen, normalized)
     has_negative_cue = bool(_NEGATIVE_CUE_RE.search(normalized))
     numbers: list[float] = []
