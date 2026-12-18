@@ -39,7 +39,7 @@ See [`benchmarks/PUBLIC_BENCHMARKS_SUMMARY.md`](benchmarks/PUBLIC_BENCHMARKS_SUM
 ## Quickstart
 
 ```bash
-pip install git+https://github.com/analystai-hq/analystai-extract.git
+pip install analystai-extract
 ```
 
 ### 1. Narrative prose extraction (`extract_pages`)
