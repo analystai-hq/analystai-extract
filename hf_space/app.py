@@ -199,7 +199,10 @@ def run_demo(text: str, provider: str, model_id: str, api_key: str, selected_dom
 
     domains = [
         ExtractionDomain(d)
-        for d in (selected_domains or ["finance", "ma", "private_equity", "real_assets", "real_estate"])
+        for d in (
+            selected_domains
+            or ["finance", "private_equity", "institutional_lp", "ma", "real_assets", "real_estate"]
+        )
     ]
     page = PageInput(page_number=1, source_label="Input Passage", text=cleaned_text)
     run = asyncio.run(
@@ -257,7 +260,10 @@ def run_table_demo(
 
     domains = [
         ExtractionDomain(d)
-        for d in (selected_domains or ["finance", "ma", "private_equity", "real_assets", "real_estate"])
+        for d in (
+            selected_domains
+            or ["finance", "private_equity", "institutional_lp", "ma", "real_assets", "real_estate"]
+        )
     ]
     table = TableInput(
         page_number=1,
@@ -315,8 +321,8 @@ with gr.Blocks(title="analystai-extract: Grounded Financial Extraction") as demo
         model_tb = gr.Textbox(value=PROVIDER_DEFAULT_MODELS["Anthropic"], label="Model ID")
         key_tb = gr.Textbox(type="password", label="API Key (BYOK)")
     domains_cb = gr.CheckboxGroup(
-        choices=["finance", "private_equity", "ma", "real_assets", "real_estate"],
-        value=["finance", "private_equity", "ma", "real_assets", "real_estate"],
+        choices=["finance", "private_equity", "institutional_lp", "ma", "real_assets", "real_estate"],
+        value=["finance", "private_equity", "institutional_lp", "ma", "real_assets", "real_estate"],
         label="Domain Packs",
     )
 

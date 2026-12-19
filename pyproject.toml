@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "analystai-extract"
-version = "0.1.2"
+version = "0.2.0"
 description = "Strict, source-grounded financial, PE, M&A, real-asset, and real-estate extraction engine (prose + deterministic tables)."
 readme = "README.md"
 license = "Apache-2.0"
