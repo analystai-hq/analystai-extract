@@ -13,13 +13,14 @@ class ExtractionDomain(StrEnum):
 
     FINANCE = "finance"
     PRIVATE_EQUITY = "private_equity"
+    INSTITUTIONAL_LP = "institutional_lp"
     MA = "ma"
     REAL_ASSETS = "real_assets"
     REAL_ESTATE = "real_estate"
 
 
 class FactCategory(StrEnum):
-    """High-level fact family across finance, PE, M&A, real assets, and real estate."""
+    """High-level fact family across finance, PE, LP intelligence, M&A, real assets, and real estate."""
 
     FINANCIAL_METRIC = "financial_metric"
     DEAL_TRANSACTION = "deal_transaction"
@@ -27,6 +28,10 @@ class FactCategory(StrEnum):
     REAL_ASSET_METRIC = "real_asset_metric"
     REAL_ESTATE_METRIC = "real_estate_metric"
     COUNTERPARTY_ROLE = "counterparty_role"
+    PERSON_LEADERSHIP = "person_leadership"
+    STRATEGY_MANDATE = "strategy_mandate"
+    INVESTMENT_FEATURE = "investment_feature"
+    NEWS_EVENT = "news_event"
     TIMELINE_MILESTONE = "timeline_milestone"
     TENURE_REGULATORY = "tenure_regulatory"
 
@@ -162,7 +167,7 @@ class GroundedFact(BaseModel):
 
     model_config = ConfigDict(frozen=True, extra="forbid")
 
-    domain: ExtractionDomain
+    domain: ExtractionDomain | str
     category: FactCategory
     metric_or_field: str = Field(min_length=1)
     source: SourceSpan
@@ -215,15 +220,25 @@ class FewShotExample(BaseModel):
 
 
 class DomainPack(BaseModel):
-    """Self-contained domain specification: instructions, canonical metrics, and verified examples."""
+    """Self-contained domain specification: instructions, canonical metrics, and verified examples.
+
+    Callers may pass either a built-in `ExtractionDomain` or any non-empty custom domain string
+    (e.g. `domain="legal_dd"` or `domain="healthcare_trials"`) without modifying core enums.
+    """
 
     model_config = ConfigDict(frozen=True, extra="forbid")
 
-    domain: ExtractionDomain
+    domain: ExtractionDomain | str = Field(min_length=1)
     title: str
     instructions: str
     canonical_metrics: tuple[str, ...]
     examples: tuple[FewShotExample, ...]
+
+    @model_validator(mode="after")
+    def _non_blank_domain(self) -> DomainPack:
+        if not str(self.domain).strip():
+            raise ValueError("DomainPack.domain must be a non-empty string.")
+        return self
 
 
 class ChunkFailure(BaseModel):
@@ -243,7 +258,7 @@ class ExtractionRun(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid", protected_namespaces=())
 
     document_id: str | None = None
-    domains: tuple[ExtractionDomain, ...]
+    domains: tuple[ExtractionDomain | str, ...]
     facts: tuple[GroundedFact, ...] = ()
     rejected: tuple[RejectedCandidate, ...] = ()
     chunk_failures: tuple[ChunkFailure, ...] = ()

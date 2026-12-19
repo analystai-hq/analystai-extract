@@ -64,7 +64,7 @@ def build_system_prompt(packs: list[DomainPack], *, extra_instructions: str | No
 
     for pack in packs:
         metrics_list = ", ".join(pack.canonical_metrics)
-        sections.append(f"\n### Domain: {pack.title} ({pack.domain.value})\n{pack.instructions}\nCanonical metrics: {metrics_list}")
+        sections.append(f"\n### Domain: {pack.title} ({pack.domain!s})\n{pack.instructions}\nCanonical metrics: {metrics_list}")
 
     if extra_instructions:
         sections.append(f"\n### Additional Caller Instructions\n{extra_instructions.strip()}")
@@ -74,7 +74,7 @@ def build_system_prompt(packs: list[DomainPack], *, extra_instructions: str | No
         for idx, example in enumerate(pack.examples, start=1):
             payload = RawExtractionBatch(extractions=list(example.extractions)).model_dump_json(exclude_none=True)
             example_blocks.append(
-                f"Example ({pack.domain.value} #{idx}):\nPASSAGE:\n{example.text}\nOUTPUT JSON:\n{payload}"
+                f"Example ({pack.domain!s} #{idx}):\nPASSAGE:\n{example.text}\nOUTPUT JSON:\n{payload}"
             )
     if example_blocks:
         sections.append("\n### Verified Few-Shot Examples\n" + "\n\n".join(example_blocks))
@@ -159,7 +159,7 @@ async def extract_pages(
     if max_concurrency < 1:
         raise ValueError("max_concurrency must be >= 1")
 
-    primary_domain: ExtractionDomain = packs[0].domain
+    primary_domain: ExtractionDomain | str = packs[0].domain
     system_prompt = build_system_prompt(packs, extra_instructions=extra_instructions)
     sem = semaphore if semaphore is not None else asyncio.Semaphore(max_concurrency)
 

@@ -72,7 +72,7 @@ def render_audit_html(run: ExtractionRun, pages: list[PageInput]) -> str:
         )
 
     doc_title = html.escape(run.document_id or "Extraction Audit")
-    domains = html.escape(", ".join(d.value for d in run.domains))
+    domains = html.escape(", ".join(str(d) for d in run.domains))
     return (
         "<!doctype html><html><head><meta charset='utf-8'>"
         f"<title>{doc_title}</title>"

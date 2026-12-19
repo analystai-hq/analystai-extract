@@ -83,10 +83,9 @@ def _is_valid_match_boundary(haystack: str, needle: str, start: int, end: int) -
             scan = start - 1
             while scan >= 0 and haystack[scan] in "$€£¥₫ \t":
                 scan -= 1
-            if scan >= 0 and haystack[scan] in {"-", "\u2212"}:
+            if scan >= 0 and haystack[scan] in {"-", "\u2212"} and (scan == 0 or not haystack[scan - 1].isalnum()):
                 # Reject dropped unary minus (but allow range separator like '$450M-$475M' where a digit/unit precedes '-')
-                if scan == 0 or not haystack[scan - 1].isalnum():
-                    return False
+                return False
             if scan >= 0 and haystack[scan] == "(":
                 # Check if a matching ')' closes right after this number/unit (e.g. '($14.2)' or '(15%)')
                 rscan = end
@@ -430,7 +429,7 @@ def locate_verbatim_span(
 def ground_candidates(
     candidates: list[RawExtractionCandidate],
     *,
-    domain: ExtractionDomain,
+    domain: ExtractionDomain | str,
     page_text: str,
     page_number: int,
     chunk: TextChunk | None = None,
@@ -489,7 +488,11 @@ def ground_candidates(
             )
             continue
 
-        resolved_domain = _CATEGORY_TO_DOMAIN.get(candidate.category, domain)
+        resolved_domain: ExtractionDomain | str = (
+            _CATEGORY_TO_DOMAIN.get(candidate.category, domain)
+            if isinstance(domain, ExtractionDomain) and domain != ExtractionDomain.INSTITUTIONAL_LP
+            else domain
+        )
         grounded.append(
             GroundedFact(
                 domain=resolved_domain,

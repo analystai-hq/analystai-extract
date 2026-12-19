@@ -1,8 +1,8 @@
 """Public top-level namespace for `analystai-extract`."""
 
 from ata_extract import (
-    __version__,
     FINANCE_PACK,
+    INSTITUTIONAL_LP_PACK,
     MA_PACK,
     PRIVATE_EQUITY_PACK,
     REAL_ASSETS_PACK,
@@ -37,6 +37,7 @@ from ata_extract import (
     TableSemanticSpec,
     TextChunk,
     ValueQualifier,
+    __version__,
     apply_table_spec,
     apply_table_spec_detailed,
     build_chunk_user_prompt,
@@ -57,8 +58,8 @@ from ata_extract import (
 )
 
 __all__ = [
-    "__version__",
     "FINANCE_PACK",
+    "INSTITUTIONAL_LP_PACK",
     "MA_PACK",
     "PRIVATE_EQUITY_PACK",
     "REAL_ASSETS_PACK",
@@ -93,6 +94,7 @@ __all__ = [
     "TableSemanticSpec",
     "TextChunk",
     "ValueQualifier",
+    "__version__",
     "apply_table_spec",
     "apply_table_spec_detailed",
     "build_chunk_user_prompt",

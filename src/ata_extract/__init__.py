@@ -29,6 +29,7 @@ from .contracts import (
 )
 from .domains import (
     FINANCE_PACK,
+    INSTITUTIONAL_LP_PACK,
     MA_PACK,
     PRIVATE_EQUITY_PACK,
     REAL_ASSETS_PACK,
@@ -64,6 +65,7 @@ from .viewer import render_audit_html
 
 __all__ = [
     "FINANCE_PACK",
+    "INSTITUTIONAL_LP_PACK",
     "MA_PACK",
     "PRIVATE_EQUITY_PACK",
     "REAL_ASSETS_PACK",

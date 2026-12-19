@@ -173,9 +173,12 @@ openrouter_client = OpenAICompatibleStructuredClient(
 
 - `ExtractionDomain.FINANCE`: corporate financial statements, SEC 10-K/10-Q, margins, leverage, cash flow.
 - `ExtractionDomain.PRIVATE_EQUITY`: LP commitments, AUM, TVPI, DPI, RVPI, Net/Gross IRR, vintage, hard cap.
+- `ExtractionDomain.INSTITUTIONAL_LP`: qualitative & quantitative LP intelligence (`person`, `strategy`, `mandate`, `investment_feature`, `news_event`, `fund_family`, `aum`, `commitment`, `asset_allocation`, `performance`) with `owner`, `date`, `reader_scope`, and `scope_subject` attributes.
 - `ExtractionDomain.MA`: buyer/seller/target/advisors, EV, equity value, stake %, multiples, closing timeline.
 - `ExtractionDomain.REAL_ASSETS`: data centers (IT load MW, PUE, colocation rent), power/renewables, infrastructure.
 - `ExtractionDomain.REAL_ESTATE`: industrial parks, logistics, occupancy, WALE, NLA/GFA, rent/sqm/month, cap rate.
+
+You can also pass any custom `DomainPack(domain="your_domain", ...)` directly to `extract_pages()` or `extract_tables()` without modifying core enums.
 
 ## Interactive Demo
 

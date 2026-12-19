@@ -214,7 +214,7 @@ class TableGroundedFact(BaseModel):
 
     model_config = ConfigDict(frozen=True, extra="forbid")
 
-    domain: ExtractionDomain
+    domain: ExtractionDomain | str
     category: FactCategory
     metric_or_field: str
     cell: TableCellRef
@@ -264,7 +264,7 @@ class TableExtractionRun(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid", protected_namespaces=())
 
     document_id: str | None = None
-    domains: tuple[ExtractionDomain, ...]
+    domains: tuple[ExtractionDomain | str, ...]
     facts: tuple[TableGroundedFact, ...] = ()
     rejected_cells: tuple[TableRejectedCell, ...] = ()
     specs: tuple[TableSemanticSpec, ...] = ()
@@ -331,7 +331,7 @@ def apply_table_spec_detailed(
     table: TableInput,
     spec: TableSemanticSpec,
     *,
-    domain: ExtractionDomain,
+    domain: ExtractionDomain | str,
     document_id: str | None = None,
 ) -> tuple[list[TableGroundedFact], list[TableRejectedCell]]:
     """Deterministically copy every row/cell from `table` using `spec` and record rejected cells."""
@@ -474,7 +474,7 @@ def apply_table_spec(
     table: TableInput,
     spec: TableSemanticSpec,
     *,
-    domain: ExtractionDomain,
+    domain: ExtractionDomain | str,
     document_id: str | None = None,
 ) -> list[TableGroundedFact]:
     """Deterministically copy every row/cell from `table` using `spec` ($0 LLM cost per row)."""
