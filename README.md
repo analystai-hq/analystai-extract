@@ -129,6 +129,46 @@ async def main() -> None:
 asyncio.run(main())
 ```
 
+### 3. Local & open-weights models (`Ollama`, `vLLM`, `Qwen`, `DeepSeek`)
+
+No extra SDKs required. Point `OpenAICompatibleStructuredClient` at any local or hosted OpenAI-compatible endpoint:
+
+```python
+from analystai_extract import OpenAICompatibleStructuredClient
+
+# Local Ollama (e.g., Qwen2.5 / Qwen3 / Llama)
+ollama_client = OpenAICompatibleStructuredClient(
+    api_key="ollama",
+    model_id="qwen2.5:14b",
+    base_url="http://localhost:11434/v1/chat/completions",
+)
+
+# Local vLLM server
+vllm_client = OpenAICompatibleStructuredClient(
+    api_key="EMPTY",
+    model_id="Qwen/Qwen2.5-Coder-32B-Instruct",
+    base_url="http://localhost:8000/v1/chat/completions",
+)
+
+# Hosted OpenRouter (DeepSeek / Qwen with reasoning disabled for fast JSON extraction)
+openrouter_client = OpenAICompatibleStructuredClient(
+    api_key=os.environ["OPENROUTER_API_KEY"],
+    model_id="deepseek/deepseek-v4.1-flash",
+    base_url="https://openrouter.ai/api/v1/chat/completions",
+    disable_reasoning=True,
+)
+```
+
+## How It Compares
+
+| Tool | Role | Key difference vs. `analystai-extract` |
+|---|---|---|
+| **`analystai-extract`** | Financial prose + 2D table extraction library | 1 dependency (`pydantic`), strict character-exact + financial sanity gate, deterministic `$0/row` 2D table mode, zero silent drops, multi-provider + Ollama/vLLM. |
+| **`google/langextract`** | General-purpose text extraction library | Great inspiration for few-shot + offsets + HTML viewer, but Gemini-first, fuzzy location matching, no native 2D table mode, and silent drops on malformed chunks. |
+| **`Surya` / `Docling` / `pdfplumber`** | **Complements** (PDF/OCR to text & grids) | They turn PDFs/scans into clean text and 2D table grids. Pass their output directly into `extract_pages()` and `extract_tables()`. |
+| **`instructor` / `llm --schema`** | Structured output / JSON schema wrappers | Enforce valid JSON from one LLM call; do not provide document chunking, character-exact grounding, financial sign/unit validation, 2D table copying, or audit HTML. |
+| **`Unstract` / `DocETL`** | Heavy ETL platforms / YAML batch pipelines | Full Dockerized ETL servers (AGPL) or map/reduce document runners, rather than a lightweight `pip install` Python library for auditable financial extraction. |
+
 ## Built-in Domain Packs
 
 - `ExtractionDomain.FINANCE`: corporate financial statements, SEC 10-K/10-Q, margins, leverage, cash flow.
