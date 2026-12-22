@@ -2,7 +2,7 @@
 
 **Strict, source-grounded financial, private equity, M&A, real-asset, and real-estate extraction engine.**
 
-[PyPI (`v0.2.1`)](https://pypi.org/project/analystai-extract/) · [Live BYOK Demo (2D Tables + Prose)](https://huggingface.co/spaces/Bitzuist/analystai-extract) · [Watch 2-Min Overview (MP4)](https://github.com/analystai-hq/analystai-extract/releases/download/v0.1.2/20261218_analystai_extract_editorial_16x9_v03.mp4)
+[PyPI (`v0.3.0`)](https://pypi.org/project/analystai-extract/) · [Live BYOK Demo (2D Tables + Prose)](https://huggingface.co/spaces/Bitzuist/analystai-extract) · [Watch 2-Min Overview (MP4)](https://github.com/analystai-hq/analystai-extract/releases/download/v0.1.2/20261218_analystai_extract_editorial_16x9_v03.mp4)
 
 `analystai-extract` extracts structured, typed facts from financial prose and parsed tables with **character-exact span grounding**, **quote-to-value consistency checks**, and **deterministic table cell copying**. Built on Pydantic v2 with zero vendor SDK lock-in (`Anthropic`, `Gemini`, `OpenAI`, `OpenRouter`, `DeepSeek`, `Qwen`, `vLLM`, `Ollama`).
 
@@ -22,23 +22,24 @@ Head-to-head on the first 50 qualifying excerpts from the public [`NExTplusplus/
 
 **Methodology (strict, reproducible):**
 - **Concurrency:** Both engines process 5 excerpts or calls at a time. `langextract` may also run chunks of one excerpt in parallel under its own `max_workers` default. `analystai-extract` uses one shared `InstrumentedSemaphore(5)` across prose + table calls (`max_in_flight == 5` verified in raw results).
-- **Sequential execution:** Each engine ran sequentially to eliminate shared-quota HTTP 429 contamination (`0` errors across all 4 runs).
+- **Sequential execution:** Each engine ran sequentially to eliminate shared-quota HTTP 429 contamination (the one error below is one chunk or table that failed with `deepseek` and was recorded as a failure).
 - **Strict signed scorer ([`benchmarks/scoring.py`](benchmarks/scoring.py)):** Exact signed numeric equality (rejects wrong signs like `-100` vs `100` and rejects partial substrings like `"12"` vs `"120"`). Author-defined tuple recall requires exact signed value + exact 4-digit year + all grounded row keywords derived from the TAT-QA question (never auto-passes missing years or keywords). Note: these figures measure recall on TAT-QA's gold answers, not full-output precision.
 - **Independent coordinate check:** Every emitted prose `[char_start:char_end]` slice and table `[row][col]` cell is re-verified independently against the source excerpt. Run totals are committed as JSON at [`benchmarks/results/tatqa_50_tuple_latest.json`](benchmarks/results/tatqa_50_tuple_latest.json).
 
 | Engine + Model (5 workers, sequential) | Strict Signed Value Recall | Strict Tuple Recall (val + 4d year + row kws) | Verified Coordinates | Rejected (Prose / Cells) | Errors | Chunks Omitted (logged) | Elapsed (s/excerpt) | Est. Cost / Excerpt |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| **`analystai-extract` (`claude-haiku-5-5`)** | **101/108 (93.5%)** | **55/86 (64.0%)** | 1,293/1,293 (100.0%) | 49 / 20 | 0 | see note | **75.3s (1.51s)** | **$0.00093** |
-| **`analystai-extract` (`deepseek-v4.1-flash` no-think)** | **98/108 (90.7%)** | **51/86 (59.3%)** | 1,317/1,317 (100.0%) | 76 / 20 | 0 | see note | **62.4s (1.25s)** | **$0.00075** |
-| **`analystai-extract` (`openai/gpt-6-luna`)** | **104/108 (96.3%)** | **51/86 (59.3%)** | 1,338/1,338 (100.0%) | 30 / 20 | 0 | see note | 202.6s (4.05s) | $0.00177 |
-| **`google/langextract` (`openai/gpt-6-luna`)** | 90/108 (83.3%) | 35/86 (40.7%) | 1,267/1,269 (99.8%) | N/A | 0 | 10 | 148.5s (2.97s) | N/A |
+| **`analystai-extract` (`deepseek-v4.1-flash` no-think)** | **96/108 (88.9%)** | **53/86 (61.6%)** | 1,318/1,318 (100.0%) | 63 / 72 | 1 | see note | **67.4s (1.35s)** | **$0.00081** |
+| **`analystai-extract` (`openai/gpt-6-luna`)** | **103/108 (95.4%)** | **52/86 (60.5%)** | 1,343/1,343 (100.0%) | 27 / 72 | 0 | see note | 194.5s (3.89s) | $0.00181 |
+| **`google/langextract` 1.7.2 (`openai/gpt-6-luna`)** | 89/108 (82.4%) | 25/86 (29.1%) | 1,269/1,272 (99.8%) | N/A | 0 | 8 | 124.1s (2.48s) | N/A |
 | *No-model deterministic grid baseline (tables only, $0)* | *76/108 (70.4%)* | *44/86 (51.2%)* | *N/A* | *N/A* | *0* | *N/A* | *<0.1s* | *$0.00000* |
 
 **Reading the omitted-chunk column:** `langextract` logs a warning for each chunk it cannot parse and leaves it out of the results by default; pass `resolver_params={"suppress_parse_errors": False}` to raise instead. The count is the number of those warnings. `analystai-extract` retries a schema failure once and then records it in `chunk_failures` or `failures`, counted under Errors, so it has no separate count here.
 
 **Scoring limit:** for prose facts, our tuple match also accepts the year and row keywords from the quoted sentence, while the `langextract` match reads its `metric` and `period` attributes and the extracted figure. That can favor `analystai-extract` on tuple recall, so treat signed value recall as the fairer comparison.
 
-**Key takeaway:** Because TAT-QA provides pre-parsed 2D tables, even a no-model deterministic table copier scores `51.2%` author-defined tuple recall (showing why keeping 2D table structure beats flattening tables into prose, where `google/langextract` scored `40.7%`). Adding `analystai-extract`'s prose + table-spec pipeline lifts strict value recall from `70.4%` to `93.5%` (`claude-haiku-5-5`) and `96.3%` (`openai/gpt-6-luna`), and lifts tuple recall to `64.0%` (`claude-haiku-5-5`). On the exact same model (`openai/gpt-6-luna`), `google/langextract` finished faster (`148.5s` vs `202.6s`) because `analystai-extract` issues separate prose and table-spec calls under the shared 5-worker cap; `claude-haiku-5-5` (`75.3s`) and `deepseek-v4.1-flash` (`62.4s`) are faster model backends. (Note: community plugins such as `langextract-anthropic` also exist for running Claude inside LangExtract.)
+**Same model, answer by answer:** with `openai/gpt-6-luna`, `analystai-extract` found 14 gold values that `langextract` missed, and `langextract` found none that `analystai-extract` missed. `langextract` finished faster (`124.1s` vs `194.5s`), because `analystai-extract` makes separate prose and table calls under the same 5-worker cap. A plain table copier with no model already gets 76 of 108, so the 108 figures are not all hard.
+
+**How much it moves between runs:** the earlier run, before 0.2.1, gave 104 vs 90 on signed value recall and 51 vs 35 on tuple recall. The value gap was 14 both times. The `langextract` tuple score moved from 35 to 25 with the same scorer, so do not read much into that column. The earlier run also covered `claude-haiku-5-5` (101/108 values, 55/86 tuples), which was not rerun. Both runs are committed: [latest](benchmarks/results/tatqa_50_tuple_latest.json), with every answer marked hit or miss, and [earlier](benchmarks/results/tatqa_50_tuple_before_0.2.1.json).
 
 See [`benchmarks/PUBLIC_BENCHMARKS_SUMMARY.md`](benchmarks/PUBLIC_BENCHMARKS_SUMMARY.md) for reproduction commands and full benchmark notes.
 
@@ -52,21 +53,17 @@ pip install analystai-extract
 
 ```python
 import asyncio
-import os
 from analystai_extract import (
-    AnthropicStructuredClient,
     ExtractionDomain,
     PageInput,
+    create_client,
     extract_pages,
     get_domain_packs,
     render_audit_html,
 )
 
 async def main() -> None:
-    client = AnthropicStructuredClient(
-        api_key=os.environ["ANTHROPIC_API_KEY"],
-        model_id="claude-haiku-5-5",
-    )
+    client = create_client("openrouter", "openai/gpt-6-luna")  # reads OPENROUTER_API_KEY
     pages = [
         PageInput(
             page_number=1,
@@ -99,20 +96,16 @@ Pass any 2D table grid from `Surya`, `pdfplumber`, `Docling`, or SEC HTML:
 
 ```python
 import asyncio
-import os
 from analystai_extract import (
-    AnthropicStructuredClient,
     ExtractionDomain,
     TableInput,
+    create_client,
     extract_tables,
     get_domain_packs,
 )
 
 async def main() -> None:
-    client = AnthropicStructuredClient(
-        api_key=os.environ["ANTHROPIC_API_KEY"],
-        model_id="claude-haiku-5-5",
-    )
+    client = create_client("openrouter", "openai/gpt-6-luna")  # reads OPENROUTER_API_KEY
     table = TableInput(
         page_number=4,
         title="Consolidated Statements of Operations",
@@ -133,35 +126,39 @@ async def main() -> None:
 asyncio.run(main())
 ```
 
-### 3. Local & open-weights models (`Ollama`, `vLLM`, `Qwen`, `DeepSeek`)
+### 3. Use any model provider
 
-No extra SDKs required. Point `OpenAICompatibleStructuredClient` at any local or hosted OpenAI-compatible endpoint:
+No provider SDKs are needed. `create_client(provider, model)` reads the key from the environment:
+
+```python
+from analystai_extract import create_client
+
+create_client("openrouter", "deepseek/deepseek-v4.1-flash", disable_reasoning=True)
+create_client("openai", "gpt-6-luna")
+create_client("gemini", "gemini-3.1-flash-lite")
+create_client("anthropic", "claude-haiku-5-5")
+create_client("ollama", "qwen3:14b", disable_reasoning=True)  # local, no key
+```
+
+| Provider | Key read from |
+| :--- | :--- |
+| `openrouter` | `OPENROUTER_API_KEY` |
+| `openai` | `OPENAI_API_KEY` |
+| `gemini` | `GEMINI_API_KEY`, then `GOOGLE_API_KEY` |
+| `anthropic` | `ANTHROPIC_API_KEY` |
+| `ollama` | none |
+
+Pass `api_key=` to supply the key yourself. Thinking models such as Qwen3 and DeepSeek need `disable_reasoning=True`, otherwise a call can run past the 90 s default timeout. Some OpenAI models refuse that setting.
+
+For any other OpenAI-compatible service, such as vLLM, give its address:
 
 ```python
 from analystai_extract import OpenAICompatibleStructuredClient
 
-# Local Ollama. For thinking models such as Qwen3, set disable_reasoning=True,
-# otherwise the call can run past the 90 s default timeout.
-ollama_client = OpenAICompatibleStructuredClient(
-    api_key="ollama",
-    model_id="qwen3:14b",
-    base_url="http://localhost:11434/v1/chat/completions",
-    disable_reasoning=True,
-)
-
-# Local vLLM server
 vllm_client = OpenAICompatibleStructuredClient(
     api_key="EMPTY",
     model_id="Qwen/Qwen2.5-Coder-32B-Instruct",
     base_url="http://localhost:8000/v1/chat/completions",
-)
-
-# Hosted OpenRouter (DeepSeek / Qwen with reasoning disabled for fast JSON extraction)
-openrouter_client = OpenAICompatibleStructuredClient(
-    api_key=os.environ["OPENROUTER_API_KEY"],
-    model_id="deepseek/deepseek-v4.1-flash",
-    base_url="https://openrouter.ai/api/v1/chat/completions",
-    disable_reasoning=True,
 )
 ```
 

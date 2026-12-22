@@ -1,8 +1,7 @@
 name: Publish to PyPI
 
+# Manual only: releases are published from a maintainer's machine with `uv publish`.
 on:
-  release:
-    types: [published]
   workflow_dispatch:
 
 jobs:

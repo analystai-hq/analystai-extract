@@ -1,6 +1,6 @@
 """Strict, source-grounded financial, PE, M&A, real-asset, and real-estate extraction engine."""
 
-__version__ = "0.2.1"
+__version__ = "0.3.0"
 
 from .chunking import TextChunk, chunk_page_text
 from .clients import (
@@ -39,6 +39,7 @@ from .domains import (
     list_domains,
 )
 from .grounding import ground_candidates, locate_verbatim_span, merge_grounded_facts
+from .providers import create_client
 from .runner import (
     ExtractionClientError,
     StructuredModelClient,
@@ -106,6 +107,7 @@ __all__ = [
     "build_system_prompt",
     "build_table_spec_prompts",
     "chunk_page_text",
+    "create_client",
     "extract_pages",
     "extract_tables",
     "get_domain_pack",

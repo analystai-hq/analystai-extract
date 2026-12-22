@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import asyncio
 import concurrent.futures
+import importlib.metadata
 import json
 import logging
 import os
@@ -25,6 +26,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+import ata_extract
 from ata_extract import (
     AnthropicStructuredClient,
     ExtractionDomain,
@@ -91,6 +93,19 @@ def _build_strict_tuples(cases: list[TatqaCase]) -> list[StrictGoldTuple]:
                 )
             )
     return tuples
+
+
+def _new_hit(g: StrictGoldTuple, answers: list[dict[str, Any]]) -> dict[str, Any]:
+    """Append and return the per-answer record for one gold answer; `tuple` is None when it is not tuple-eligible."""
+    hit = {
+        "case": g.case_index,
+        "gold": g.answer_text,
+        "question": g.question,
+        "value": False,
+        "tuple": False if g.expected_year and g.row_keywords else None,
+    }
+    answers.append(hit)
+    return hit
 
 
 def _year_matches(expected_year_4d: str | None, period_text: str) -> bool:
@@ -189,10 +204,13 @@ def _run_langextract_50(
                 exact_exts += 1
 
     val_hits = tuple_hits = tuple_eligible = 0
+    answers: list[dict[str, Any]] = []
     for g in tuples:
+        hit = _new_hit(g, answers)
         exts = by_case.get(g.case_index, [])
         if any(strict_value_matches(g.answer_text, str(e.extraction_text or "")) for e in exts):
             val_hits += 1
+            hit["value"] = True
         if g.expected_year and g.row_keywords:
             tuple_eligible += 1
             for e in exts:
@@ -205,6 +223,7 @@ def _run_langextract_50(
                     and _keyword_matches(g.row_keywords, label_blob)
                 ):
                     tuple_hits += 1
+                    hit["tuple"] = True
                     break
 
     return {
@@ -219,6 +238,8 @@ def _run_langextract_50(
         "verified_spans": f"{exact_exts}/{total_exts} ({exact_exts / max(total_exts, 1) * 100:.1f}%)",
         "errors": errors,
         "omitted_chunks_logged": len(trap.messages),
+        "library_version": importlib.metadata.version("langextract"),
+        "answers": answers,
     }
 
 
@@ -243,7 +264,9 @@ async def _run_ata_50(
     elapsed = time.perf_counter() - t0
 
     val_hits = tuple_hits = tuple_eligible = 0
+    answers: list[dict[str, Any]] = []
     for g in tuples:
+        hit = _new_hit(g, answers)
         pf = [f for f in prose_run.facts if f.source.page_number == g.case_index]
         tf = [f for f in table_run.facts if f.cell.page_number == g.case_index]
 
@@ -251,6 +274,7 @@ async def _run_ata_50(
             strict_value_matches(g.answer_text, f.cell.cell_text, f.value_numeric) for f in tf
         ):
             val_hits += 1
+            hit["value"] = True
 
         if g.expected_year and g.row_keywords:
             tuple_eligible += 1
@@ -278,6 +302,7 @@ async def _run_ata_50(
                         break
             if matched_tuple:
                 tuple_hits += 1
+                hit["tuple"] = True
 
     verified_spans, total_emitted = verify_ata_coordinates(
         prose_facts=prose_run.facts,
@@ -302,6 +327,8 @@ async def _run_ata_50(
         "errors": len(prose_run.chunk_failures) + len(table_run.failures),
         "est_cost_usd": round(est_cost, 5),
         "cost_per_case_usd": round(est_cost / len(cases), 6),
+        "library_version": ata_extract.__version__,
+        "answers": answers,
     }
 
 
@@ -310,7 +337,9 @@ def _run_deterministic_grid_baseline(cases: list[TatqaCase], tuples: list[Strict
     t0 = time.perf_counter()
     by_idx = {c.case_index: c for c in cases}
     val_hits = tuple_hits = eligible = 0
+    answers: list[dict[str, Any]] = []
     for g in tuples:
+        hit = _new_hit(g, answers)
         tbl = by_idx[g.case_index].table
         cells: list[tuple[str, float | None, str, str]] = []
         for row in tbl.rows:
@@ -321,6 +350,7 @@ def _run_deterministic_grid_baseline(cases: list[TatqaCase], tuples: list[Strict
                 cells.append((raw, v, hdr, rlabel))
         if any(strict_value_matches(g.answer_text, raw, v) for raw, v, _, _ in cells):
             val_hits += 1
+            hit["value"] = True
         if g.expected_year and g.row_keywords:
             eligible += 1
             if any(
@@ -330,6 +360,7 @@ def _run_deterministic_grid_baseline(cases: list[TatqaCase], tuples: list[Strict
                 for raw, v, hdr, rlabel in cells
             ):
                 tuple_hits += 1
+                hit["tuple"] = True
     elapsed = time.perf_counter() - t0
     return {
         "engine": "deterministic grid baseline (tables only, no LLM)",
@@ -344,7 +375,13 @@ def _run_deterministic_grid_baseline(cases: list[TatqaCase], tuples: list[Strict
         "errors": 0,
         "est_cost_usd": 0.0,
         "cost_per_case_usd": 0.0,
+        "library_version": ata_extract.__version__,
+        "answers": answers,
     }
+
+
+def _totals(r: dict[str, Any]) -> dict[str, Any]:
+    return {k: v for k, v in r.items() if k != "answers"}
 
 
 async def main() -> None:
@@ -363,7 +400,7 @@ async def main() -> None:
     if ant_key:
         haiku = AnthropicStructuredClient(api_key=ant_key, model_id="claude-haiku-5-5")
         r = await _run_ata_50(cases, tuples, "claude-haiku-5-5", haiku, 0.10, 0.50)
-        print(json.dumps(r, ensure_ascii=False), flush=True)
+        print(json.dumps(_totals(r), ensure_ascii=False), flush=True)
         results.append(r)
     if openai_key:
         oa_client = OpenAICompatibleStructuredClient(
@@ -371,8 +408,9 @@ async def main() -> None:
             model_id=openai_model,
             base_url="https://api.openai.com/v1/chat/completions",
         )
-        r = await _run_ata_50(cases, tuples, openai_model, oa_client, 0.40, 1.60)
-        print(json.dumps(r, ensure_ascii=False), flush=True)
+        in_price, out_price = (0.10, 0.50) if openai_model == "gpt-6-luna" else (0.40, 1.60)
+        r = await _run_ata_50(cases, tuples, openai_model, oa_client, in_price, out_price)
+        print(json.dumps(_totals(r), ensure_ascii=False), flush=True)
         results.append(r)
         r_lx = await asyncio.to_thread(
             _run_langextract_50,
@@ -382,7 +420,7 @@ async def main() -> None:
             openai_key,
             base_url="https://api.openai.com/v1",
         )
-        print(json.dumps(r_lx, ensure_ascii=False), flush=True)
+        print(json.dumps(_totals(r_lx), ensure_ascii=False), flush=True)
         results.append(r_lx)
     elif or_key:
         deepseek = OpenAICompatibleStructuredClient(
@@ -402,7 +440,7 @@ async def main() -> None:
 
     print("\n=== 50-CASE CONCURRENCY-MATCHED STRICT-TUPLE TAT-QA EXCERPT BENCHMARK ===")
     for r in results:
-        print(json.dumps(r, ensure_ascii=False))
+        print(json.dumps(_totals(r), ensure_ascii=False))
     out_dir = Path(__file__).resolve().parent / "results"
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "tatqa_50_tuple_latest.json").write_text(json.dumps(results, indent=2), encoding="utf-8")

@@ -400,6 +400,7 @@ class OpenAICompatibleStructuredClient:
             f"Return ONLY a valid JSON object matching this exact JSON Schema (no markdown fences, no commentary):\n{schema_hint}"
         )
         parsed_host = (urllib.parse.urlparse(self._base_url).hostname or "").lower()
+        is_openai_direct = parsed_host == "api.openai.com"
         is_openrouter_explicit_cache = (
             parsed_host == "openrouter.ai"
             and self.model_id.lower().startswith(("anthropic/", "google/"))
@@ -411,7 +412,8 @@ class OpenAICompatibleStructuredClient:
         )
         payload: dict[str, Any] = {
             "model": self.model_id,
-            "max_tokens": self._max_tokens,
+            # OpenAI deprecated `max_tokens`, and its reasoning models reject it.
+            "max_completion_tokens" if is_openai_direct else "max_tokens": self._max_tokens,
             "messages": [
                 {"role": "system", "content": system_content},
                 {"role": "user", "content": user_prompt},
@@ -422,7 +424,11 @@ class OpenAICompatibleStructuredClient:
         if self._disable_reasoning:
             # Prevents DeepSeek / Qwen / GLM thinking models on OpenRouter from burning 40k+
             # hidden reasoning tokens and hitting finish_reason='length' on structured extraction.
-            payload["reasoning"] = {"effort": "none"}
+            # OpenAI itself names this field differently, and some of its models refuse "none" (HTTP 400).
+            if is_openai_direct:
+                payload["reasoning_effort"] = "none"
+            else:
+                payload["reasoning"] = {"effort": "none"}
 
         headers = {
             "content-type": "application/json",

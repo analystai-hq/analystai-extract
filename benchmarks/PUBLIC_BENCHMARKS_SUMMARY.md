@@ -18,17 +18,25 @@ All published numbers below come from committed JSON run totals in [`benchmarks/
 
 | Engine + Model (5 workers, sequential) | Max In-Flight | Strict Signed Value Recall | Strict Tuple Recall | Verified Spans | Rejected (Prose / Cells) | Errors | Chunks Omitted (logged) | Elapsed (s/excerpt) | Est. Cost / Excerpt |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| `ata-extract` (`claude-haiku-5-5`) | 5 | **101/108 (93.5%)** | **55/86 (64.0%)** | 1,293/1,293 (100.0%) | 49 / 20 | 0 | see note | 75.33s (1.51s) | $0.000933 |
-| `ata-extract` (`deepseek-v4.1-flash` no-think) | 5 | **98/108 (90.7%)** | **51/86 (59.3%)** | 1,317/1,317 (100.0%) | 76 / 20 | 0 | see note | 62.42s (1.25s) | $0.000747 |
-| `ata-extract` (`openai/gpt-6-luna`) | 5 | **104/108 (96.3%)** | **51/86 (59.3%)** | 1,338/1,338 (100.0%) | 30 / 20 | 0 | see note | 202.61s (4.05s) | $0.001771 |
-| `google/langextract` (`openai/gpt-6-luna`) | 5 | 90/108 (83.3%) | 35/86 (40.7%) | 1,267/1,269 (99.8%) | N/A | 0 | 10 | 148.50s (2.97s) | N/A |
+| `ata-extract` (`deepseek-v4.1-flash` no-think) | 5 | **96/108 (88.9%)** | **53/86 (61.6%)** | 1,318/1,318 (100.0%) | 63 / 72 | 1 | see note | 67.43s (1.35s) | $0.000810 |
+| `ata-extract` (`openai/gpt-6-luna`) | 5 | **103/108 (95.4%)** | **52/86 (60.5%)** | 1,343/1,343 (100.0%) | 27 / 72 | 0 | see note | 194.53s (3.89s) | $0.001814 |
+| `google/langextract` 1.7.2 (`openai/gpt-6-luna`) | 5 | 89/108 (82.4%) | 25/86 (29.1%) | 1,269/1,272 (99.8%) | N/A | 0 | 8 | 124.06s (2.48s) | N/A |
 | *No-model deterministic grid baseline (tables only)* | *N/A* | *76/108 (70.4%)* | *44/86 (51.2%)* | *N/A* | *N/A* | *0* | *N/A* | *<0.1s* | *$0.000000* |
 
-**Omitted chunks:** for `langextract` this is the number of warnings it logs when it leaves out a chunk it cannot parse (its default; `suppress_parse_errors=False` raises instead). `analystai-extract` was not measured this way: failed chunks and tables appear under Errors. In the committed JSON from this run, the field `silent_chunk_drops` holds the `langextract` warning count, and its `0` for the other engines was a fixed value, not a measurement. The scripts now write `omitted_chunks_logged` for `langextract` only.
+**Omitted chunks:** for `langextract` this is the number of warnings it logs when it leaves out a chunk it cannot parse (its default; `suppress_parse_errors=False` raises instead). `analystai-extract` was not measured this way: failed chunks and tables appear under Errors.
 
-**Version:** these runs predate 0.2.1. Since 0.2.1, table rows with a blank label are also recorded in `rejected_cells`, so a rerun can show a higher cell count there.
+**Version:** run on 2026-12-22 with library 0.2.1. Since 0.2.1, table rows with a blank label are also recorded in `rejected_cells`, which is why that count rose from 20 to 72.
 
-**Not committed:** the JSON files hold run totals, not per-answer outputs.
+**Earlier run (before 0.2.1), kept for comparison:** [`tatqa_50_tuple_before_0.2.1.json`](results/tatqa_50_tuple_before_0.2.1.json). In that file, `silent_chunk_drops` holds the `langextract` warning count, and its `0` for the other engines was a fixed value, not a measurement.
+
+| Engine + Model | Signed values, earlier | Signed values, latest | Tuples, earlier | Tuples, latest |
+|---|---:|---:|---:|---:|
+| `ata-extract` (`openai/gpt-6-luna`) | 104/108 | 103/108 | 51/86 | 52/86 |
+| `google/langextract` (`openai/gpt-6-luna`) | 90/108 | 89/108 | 35/86 | 25/86 |
+| `ata-extract` (`deepseek-v4.1-flash` no-think) | 98/108 | 96/108 | 51/86 | 53/86 |
+| `ata-extract` (`claude-haiku-5-5`) | 101/108 | not rerun | 55/86 | not rerun |
+
+**Per-answer record:** the latest JSON marks each gold answer as hit or miss for every engine. The model outputs themselves are not committed.
 
 ## 2. 10-Excerpt TAT-QA Smoke Run (`tatqa_public_latest.json`)
 

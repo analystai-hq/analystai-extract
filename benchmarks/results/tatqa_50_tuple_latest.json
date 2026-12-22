@@ -1,21 +1,776 @@
 [
   {
-    "engine": "ata-extract (claude-haiku-5-5, 5 shared workers)",
+    "engine": "deterministic grid baseline (tables only, no LLM)",
     "dataset_commit": "870accc41953dcde885aabeb963d94aabdc0fbc3",
     "cases": 50,
-    "max_workers": 5,
-    "max_in_flight": 5,
-    "elapsed_s": 75.33,
-    "sec_per_case": 1.51,
-    "strict_signed_value_recall": "101/108 (93.5%)",
-    "strict_tuple_recall": "55/86 (64.0%)",
-    "verified_spans": "1293/1293 (100.0%)",
-    "rejected_candidates": 49,
-    "rejected_cells": 20,
+    "max_workers": 0,
+    "elapsed_s": 0.0087,
+    "sec_per_case": 0.000174,
+    "strict_signed_value_recall": "76/108 (70.4%)",
+    "strict_tuple_recall": "44/86 (51.2%)",
+    "verified_spans": "N/A",
     "errors": 0,
-    "silent_chunk_drops": 0,
-    "est_cost_usd": 0.04665,
-    "cost_per_case_usd": 0.000933
+    "est_cost_usd": 0.0,
+    "cost_per_case_usd": 0.0,
+    "library_version": "0.2.1",
+    "answers": [
+      {
+        "case": 1,
+        "gold": "$1,496.5",
+        "question": "What is the amount of total sales in 2019?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 2,
+        "gold": "$1,305",
+        "question": "What were the total liabilities of IMFT in 2018?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 3,
+        "gold": "592",
+        "question": "What was the amount of Value added tax receivables, net, noncurrent in 2019?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 3,
+        "gold": "5,687",
+        "question": "What was the amount of  Rent and other deposits  in 2018?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 4,
+        "gold": "$(9.8) million",
+        "question": "What was the net profit/(loss) after tax in FY19?",
+        "value": false,
+        "tuple": null
+      },
+      {
+        "case": 4,
+        "gold": "$85.1 million",
+        "question": "What was the underlying EBITDA in FY19?",
+        "value": false,
+        "tuple": null
+      },
+      {
+        "case": 4,
+        "gold": "36%",
+        "question": "What was the percentage change in underlying EBITDA between 2018 and 2019?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 5,
+        "gold": "$1.2 billion",
+        "question": "What was the Total unrecognized compensation cost related to non-vested awards at December 31, 2019?",
+        "value": false,
+        "tuple": false
+      },
+      {
+        "case": 5,
+        "gold": "2.5 years",
+        "question": "In how many years is the Total unrecognized compensation cost related to non-vested awards is to be recognized?",
+        "value": false,
+        "tuple": null
+      },
+      {
+        "case": 6,
+        "gold": "$480 million",
+        "question": "How much amount of goodwill was reallocated from \u201call other\u201d to the IOTG operating segment in 2018?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 6,
+        "gold": "1,758",
+        "question": "How much amount of goodwill acquisitions for Data Center Group was done in 2019?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 6,
+        "gold": "26,276",
+        "question": "How much amount of goodwill activity in 2019 in total?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 7,
+        "gold": "22,626",
+        "question": "What was the Deferred income tax assets as reported?",
+        "value": true,
+        "tuple": null
+      },
+      {
+        "case": 7,
+        "gold": "22,094",
+        "question": "What was the Deferred income tax assets without the adoption of ASC 606?",
+        "value": true,
+        "tuple": null
+      },
+      {
+        "case": 7,
+        "gold": "24,264",
+        "question": "What was the Deferred Revenue as reported?",
+        "value": true,
+        "tuple": null
+      },
+      {
+        "case": 8,
+        "gold": "27.0",
+        "question": "What were the Other operating expenses in 2019?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 8,
+        "gold": "$513.3",
+        "question": "What was the Total Other operating expenses in 2018?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 8,
+        "gold": "45.1",
+        "question": "What was the Net losses on sales or disposals of assets in 2019?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 9,
+        "gold": "13.0%",
+        "question": "What was the effective tax rate in 2019?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 9,
+        "gold": "18.3%",
+        "question": "What was the effective tax rate in 2018?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 10,
+        "gold": "288,764",
+        "question": "What was the net sales in APAC in 2017?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 10,
+        "gold": "259,105",
+        "question": "What was the net sales in Americas in 2018?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 11,
+        "gold": "$788,948",
+        "question": "What were the sales in 2019?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 11,
+        "gold": "365,607",
+        "question": "What was the gross profit in 2018?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 12,
+        "gold": "3.45 cents per Ordinary share",
+        "question": "What is the final dividend per share proposed for 2019?",
+        "value": false,
+        "tuple": false
+      },
+      {
+        "case": 12,
+        "gold": "13.2",
+        "question": "What is the change (%) for order intake between 2018 and 2019?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 13,
+        "gold": "547,000",
+        "question": "How many shares PSUs granted in February 2016?",
+        "value": false,
+        "tuple": false
+      },
+      {
+        "case": 13,
+        "gold": "253,203",
+        "question": "How many shares have been vested as of December 31, 2019?",
+        "value": false,
+        "tuple": false
+      },
+      {
+        "case": 13,
+        "gold": "375,000",
+        "question": "How many PSUs were granted in December 2019?",
+        "value": false,
+        "tuple": false
+      },
+      {
+        "case": 14,
+        "gold": "1,296,660",
+        "question": "What was the  Total Americas  amount in 2019?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 14,
+        "gold": "294,954",
+        "question": "What was the Total EMEA amount in 2018?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 15,
+        "gold": "1.6%",
+        "question": "What is the percentage change in BCE operating revenues in 2019?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 15,
+        "gold": "2,493",
+        "question": "What was the operating revenues for Q4 2019 for Bell Wireless? ",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 15,
+        "gold": "3.6%",
+        "question": "What is the percentage change in Bell Wireless operating revenues in Q4 2019 to Q4 2018?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 16,
+        "gold": "$2.0 million",
+        "question": "How much was the unrecognized compensation expense related to outstanding stock options in 2019?",
+        "value": false,
+        "tuple": false
+      },
+      {
+        "case": 16,
+        "gold": "2,806,364",
+        "question": "What is the number of shares outstanding as of September 30, 2018?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 17,
+        "gold": "$140,964",
+        "question": "What was the Total other assets in 2019?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 17,
+        "gold": "64,858",
+        "question": "What was the Deferred tax assets in 2018?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 18,
+        "gold": "$53,330",
+        "question": "What was the net income in 2019?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 18,
+        "gold": "503",
+        "question": "What was the net Interest expense, interest income and other income in 2018?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 18,
+        "gold": "2,990",
+        "question": "What was the Provision for / (benefit from) income taxes in 2017?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 19,
+        "gold": "22,201",
+        "question": "What was the amount of Non-current deferred tax assets in 2018?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 19,
+        "gold": "14,158",
+        "question": "What was the Total net deferred tax assets in 2019?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 20,
+        "gold": "$963,947",
+        "question": "What was the legal reserve amount in 2019?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 20,
+        "gold": "$0.75",
+        "question": "What was the cash dividend per share in 2019?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 22,
+        "gold": "$1.1 million",
+        "question": "What was the liability reserve for unrecognized income tax position at 31 March 2019?",
+        "value": false,
+        "tuple": false
+      },
+      {
+        "case": 22,
+        "gold": "65",
+        "question": "What is the total capital leases?",
+        "value": true,
+        "tuple": null
+      },
+      {
+        "case": 22,
+        "gold": "$4,143",
+        "question": "What was the operating lease in 2020?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 23,
+        "gold": "$29.3 million",
+        "question": "What was the increase in our cost of license and subscription revenue?",
+        "value": false,
+        "tuple": null
+      },
+      {
+        "case": 23,
+        "gold": "$9.5 million",
+        "question": "What was the hosting related costs in 2018?",
+        "value": false,
+        "tuple": false
+      },
+      {
+        "case": 24,
+        "gold": "$1.1 billion",
+        "question": "As of December 31, 2019, what was the unrecognized compensation cost related to non-vested RSUs?",
+        "value": false,
+        "tuple": false
+      },
+      {
+        "case": 24,
+        "gold": "2.5 years",
+        "question": "Over what duration will the unrecognized compensation cost related to non-vested RSUs be recognized?",
+        "value": false,
+        "tuple": null
+      },
+      {
+        "case": 24,
+        "gold": "$131 million",
+        "question": "What were the tax benefits realized by the company for year ended 31 December 2019?",
+        "value": false,
+        "tuple": false
+      },
+      {
+        "case": 25,
+        "gold": "$1,949",
+        "question": "What was the amount for Land in 2019?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 25,
+        "gold": "129,582",
+        "question": "What was the amount for  Buildings and leasehold improvements in 2018?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 26,
+        "gold": "$213,654",
+        "question": "What was the billed receivables in 2019?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 26,
+        "gold": "$239,275",
+        "question": "What was the billed receivables in 2018?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 27,
+        "gold": "contract assets under ASC 606",
+        "question": "What has the component of accounts receivable that consisted of unbilled contract receivables as reported under ASC 605 been reclassified to? ",
+        "value": false,
+        "tuple": null
+      },
+      {
+        "case": 28,
+        "gold": "25 days",
+        "question": "What is the average duration of the accounts receivables?",
+        "value": false,
+        "tuple": null
+      },
+      {
+        "case": 28,
+        "gold": "$72.3 million",
+        "question": "How much was borrowed under credit facilities during 2019?",
+        "value": false,
+        "tuple": false
+      },
+      {
+        "case": 28,
+        "gold": "$54.5 million",
+        "question": "How much was the debt outstanding as at 2019 year end?",
+        "value": false,
+        "tuple": false
+      },
+      {
+        "case": 29,
+        "gold": "\u2212298",
+        "question": "What was the amount of income taxes in FY2019?",
+        "value": true,
+        "tuple": null
+      },
+      {
+        "case": 30,
+        "gold": "decreased $352 million",
+        "question": "How much did operating income in the transportation solutions segment change by in 2019?",
+        "value": false,
+        "tuple": false
+      },
+      {
+        "case": 31,
+        "gold": "19.0%",
+        "question": "What was the standard rate of corporation tax in the United Kingdom?",
+        "value": false,
+        "tuple": null
+      },
+      {
+        "case": 31,
+        "gold": "\u00a3(8.1m)",
+        "question": "What was the adjustments to the prior period in 2017/18?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 32,
+        "gold": "83.2",
+        "question": "What is the Revenue from UK in 2019?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 33,
+        "gold": "$2.5 million",
+        "question": "What was the depreciation amount in 2019?",
+        "value": false,
+        "tuple": false
+      },
+      {
+        "case": 33,
+        "gold": "$2.6 million",
+        "question": "What was the depreciation amount in 2018?",
+        "value": false,
+        "tuple": false
+      },
+      {
+        "case": 33,
+        "gold": "$2.5 million",
+        "question": "What was the total amortization expense on capitalized internal-use software in 2019?",
+        "value": false,
+        "tuple": false
+      },
+      {
+        "case": 34,
+        "gold": "$71.2",
+        "question": "What was the Accrued compensation and benefits in 2019?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 34,
+        "gold": "15.4",
+        "question": "What was the  Accrued postretirement benefits  in 2018?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 35,
+        "gold": "$7,144",
+        "question": "What was the deferred tax assets for Inventory in 2019?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 35,
+        "gold": "2,330",
+        "question": "What were the deferred tax assets accrued expenses for 2019?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 36,
+        "gold": "$148.6 million",
+        "question": "What was the income from vessel operations for Teekay LNG in 2018?",
+        "value": false,
+        "tuple": false
+      },
+      {
+        "case": 36,
+        "gold": "$53.1 million",
+        "question": "What was the increase in the write-down in 2018?",
+        "value": false,
+        "tuple": false
+      },
+      {
+        "case": 37,
+        "gold": "93.8",
+        "question": "How much was the derivative liabilities as at December 31, 2019?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 37,
+        "gold": "120.5",
+        "question": "How much was the derivative liabilities as at December 31, 2018?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 38,
+        "gold": "approximately 13%",
+        "question": "What was the company's equity ownership in Talespin, Inc?",
+        "value": false,
+        "tuple": null
+      },
+      {
+        "case": 38,
+        "gold": "$8.0 million",
+        "question": "How much was the company's investment in Talespin, Inc?",
+        "value": false,
+        "tuple": null
+      },
+      {
+        "case": 38,
+        "gold": "8,000",
+        "question": "How much was the non-marketable investments accounted for using the equity method in 2019?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 39,
+        "gold": "$169",
+        "question": "What was the amount due to related parties in 2018?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 40,
+        "gold": "87,128",
+        "question": "What is the total gross emissions (Scope 1 and 2) for FY19?",
+        "value": true,
+        "tuple": null
+      },
+      {
+        "case": 40,
+        "gold": "98,725",
+        "question": "What is the total gross emissions (Scope 1 and 2) for FY18?",
+        "value": true,
+        "tuple": null
+      },
+      {
+        "case": 40,
+        "gold": "59,495",
+        "question": "What is the Combustion of fuel and operation of facilities (Scope 1) in FY19?",
+        "value": true,
+        "tuple": null
+      },
+      {
+        "case": 41,
+        "gold": "$183,297",
+        "question": "What was the Net operating loss carry forward in 2019?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 41,
+        "gold": "7,111",
+        "question": "What were the Receivables in 2018?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 41,
+        "gold": "81,731",
+        "question": "What was the accrued expenses in 2019?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 42,
+        "gold": "$1,791,790",
+        "question": "What is the total net sales in 2019?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 42,
+        "gold": "$1,562,474",
+        "question": "What is the total net sales in 2018?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 42,
+        "gold": "1,289,962",
+        "question": "What is the net sales arising from total electronic components in 2019?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 43,
+        "gold": "US$261,518",
+        "question": "What is the amount of financial guarantees in respect of credit card facilities and office leases in 2019?",
+        "value": false,
+        "tuple": false
+      },
+      {
+        "case": 43,
+        "gold": "121,041",
+        "question": "What is the  Total current assets  in 2019?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 43,
+        "gold": "228,144",
+        "question": "What is the total equity in 2019?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 44,
+        "gold": "1,762",
+        "question": "What was the amount of Service-Based RSUs in 2017?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 44,
+        "gold": "255",
+        "question": "What was the amount of Cash-settled awards in 2019?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 45,
+        "gold": "$58.2 million",
+        "question": "What is the value of the assumed liabilites from Automated?",
+        "value": false,
+        "tuple": null
+      },
+      {
+        "case": 45,
+        "gold": "$ 100.1",
+        "question": "What is the revised Total liabilities as of December 31, 2019?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 46,
+        "gold": "9,447",
+        "question": "What was the amount of Finished Goods in 2019?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 46,
+        "gold": "12,129",
+        "question": "What was the amount of Work-in-process in 2018?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 46,
+        "gold": "23,363",
+        "question": "What was the amount of Raw Materials in 2019?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 47,
+        "gold": "88,495",
+        "question": "What was the revenue in the fiscal 2019 third quarter?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 47,
+        "gold": "93,669",
+        "question": "What was the revenue in the fiscal 2018 third quarter?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 47,
+        "gold": "41.5%",
+        "question": "What was the gross margin in the fiscal 2019 second quarter?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 48,
+        "gold": "25",
+        "question": "What was the fair value of trademarks and tradenames?",
+        "value": true,
+        "tuple": null
+      },
+      {
+        "case": 48,
+        "gold": "492",
+        "question": "What were the total definite-lived intangible assets?",
+        "value": true,
+        "tuple": null
+      },
+      {
+        "case": 49,
+        "gold": "During 2019",
+        "question": "In which period did Teekay Tankers' ship-to-ship transfer provided operational and maintenance services to Teekay LNG Bahrain?",
+        "value": false,
+        "tuple": null
+      },
+      {
+        "case": 50,
+        "gold": "1.40",
+        "question": "What is the net average shell egg selling price (rounded) in 2018?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 50,
+        "gold": "3%",
+        "question": "What percentage of net sales did egg products accounted for in 2019?",
+        "value": false,
+        "tuple": false
+      }
+    ]
   },
   {
     "engine": "ata-extract (deepseek-v4.1-flash no-think, 5 shared workers)",
@@ -23,17 +778,775 @@
     "cases": 50,
     "max_workers": 5,
     "max_in_flight": 5,
-    "elapsed_s": 62.42,
-    "sec_per_case": 1.25,
-    "strict_signed_value_recall": "98/108 (90.7%)",
-    "strict_tuple_recall": "51/86 (59.3%)",
-    "verified_spans": "1317/1317 (100.0%)",
-    "rejected_candidates": 76,
-    "rejected_cells": 20,
-    "errors": 0,
-    "silent_chunk_drops": 0,
-    "est_cost_usd": 0.03734,
-    "cost_per_case_usd": 0.000747
+    "elapsed_s": 67.43,
+    "sec_per_case": 1.35,
+    "strict_signed_value_recall": "96/108 (88.9%)",
+    "strict_tuple_recall": "53/86 (61.6%)",
+    "verified_spans": "1318/1318 (100.0%)",
+    "rejected_candidates": 63,
+    "rejected_cells": 72,
+    "errors": 1,
+    "est_cost_usd": 0.0405,
+    "cost_per_case_usd": 0.00081,
+    "library_version": "0.2.1",
+    "answers": [
+      {
+        "case": 1,
+        "gold": "$1,496.5",
+        "question": "What is the amount of total sales in 2019?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 2,
+        "gold": "$1,305",
+        "question": "What were the total liabilities of IMFT in 2018?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 3,
+        "gold": "592",
+        "question": "What was the amount of Value added tax receivables, net, noncurrent in 2019?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 3,
+        "gold": "5,687",
+        "question": "What was the amount of  Rent and other deposits  in 2018?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 4,
+        "gold": "$(9.8) million",
+        "question": "What was the net profit/(loss) after tax in FY19?",
+        "value": true,
+        "tuple": null
+      },
+      {
+        "case": 4,
+        "gold": "$85.1 million",
+        "question": "What was the underlying EBITDA in FY19?",
+        "value": true,
+        "tuple": null
+      },
+      {
+        "case": 4,
+        "gold": "36%",
+        "question": "What was the percentage change in underlying EBITDA between 2018 and 2019?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 5,
+        "gold": "$1.2 billion",
+        "question": "What was the Total unrecognized compensation cost related to non-vested awards at December 31, 2019?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 5,
+        "gold": "2.5 years",
+        "question": "In how many years is the Total unrecognized compensation cost related to non-vested awards is to be recognized?",
+        "value": false,
+        "tuple": null
+      },
+      {
+        "case": 6,
+        "gold": "$480 million",
+        "question": "How much amount of goodwill was reallocated from \u201call other\u201d to the IOTG operating segment in 2018?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 6,
+        "gold": "1,758",
+        "question": "How much amount of goodwill acquisitions for Data Center Group was done in 2019?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 6,
+        "gold": "26,276",
+        "question": "How much amount of goodwill activity in 2019 in total?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 7,
+        "gold": "22,626",
+        "question": "What was the Deferred income tax assets as reported?",
+        "value": true,
+        "tuple": null
+      },
+      {
+        "case": 7,
+        "gold": "22,094",
+        "question": "What was the Deferred income tax assets without the adoption of ASC 606?",
+        "value": true,
+        "tuple": null
+      },
+      {
+        "case": 7,
+        "gold": "24,264",
+        "question": "What was the Deferred Revenue as reported?",
+        "value": true,
+        "tuple": null
+      },
+      {
+        "case": 8,
+        "gold": "27.0",
+        "question": "What were the Other operating expenses in 2019?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 8,
+        "gold": "$513.3",
+        "question": "What was the Total Other operating expenses in 2018?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 8,
+        "gold": "45.1",
+        "question": "What was the Net losses on sales or disposals of assets in 2019?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 9,
+        "gold": "13.0%",
+        "question": "What was the effective tax rate in 2019?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 9,
+        "gold": "18.3%",
+        "question": "What was the effective tax rate in 2018?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 10,
+        "gold": "288,764",
+        "question": "What was the net sales in APAC in 2017?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 10,
+        "gold": "259,105",
+        "question": "What was the net sales in Americas in 2018?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 11,
+        "gold": "$788,948",
+        "question": "What were the sales in 2019?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 11,
+        "gold": "365,607",
+        "question": "What was the gross profit in 2018?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 12,
+        "gold": "3.45 cents per Ordinary share",
+        "question": "What is the final dividend per share proposed for 2019?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 12,
+        "gold": "13.2",
+        "question": "What is the change (%) for order intake between 2018 and 2019?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 13,
+        "gold": "547,000",
+        "question": "How many shares PSUs granted in February 2016?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 13,
+        "gold": "253,203",
+        "question": "How many shares have been vested as of December 31, 2019?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 13,
+        "gold": "375,000",
+        "question": "How many PSUs were granted in December 2019?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 14,
+        "gold": "1,296,660",
+        "question": "What was the  Total Americas  amount in 2019?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 14,
+        "gold": "294,954",
+        "question": "What was the Total EMEA amount in 2018?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 15,
+        "gold": "1.6%",
+        "question": "What is the percentage change in BCE operating revenues in 2019?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 15,
+        "gold": "2,493",
+        "question": "What was the operating revenues for Q4 2019 for Bell Wireless? ",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 15,
+        "gold": "3.6%",
+        "question": "What is the percentage change in Bell Wireless operating revenues in Q4 2019 to Q4 2018?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 16,
+        "gold": "$2.0 million",
+        "question": "How much was the unrecognized compensation expense related to outstanding stock options in 2019?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 16,
+        "gold": "2,806,364",
+        "question": "What is the number of shares outstanding as of September 30, 2018?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 17,
+        "gold": "$140,964",
+        "question": "What was the Total other assets in 2019?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 17,
+        "gold": "64,858",
+        "question": "What was the Deferred tax assets in 2018?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 18,
+        "gold": "$53,330",
+        "question": "What was the net income in 2019?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 18,
+        "gold": "503",
+        "question": "What was the net Interest expense, interest income and other income in 2018?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 18,
+        "gold": "2,990",
+        "question": "What was the Provision for / (benefit from) income taxes in 2017?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 19,
+        "gold": "22,201",
+        "question": "What was the amount of Non-current deferred tax assets in 2018?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 19,
+        "gold": "14,158",
+        "question": "What was the Total net deferred tax assets in 2019?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 20,
+        "gold": "$963,947",
+        "question": "What was the legal reserve amount in 2019?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 20,
+        "gold": "$0.75",
+        "question": "What was the cash dividend per share in 2019?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 22,
+        "gold": "$1.1 million",
+        "question": "What was the liability reserve for unrecognized income tax position at 31 March 2019?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 22,
+        "gold": "65",
+        "question": "What is the total capital leases?",
+        "value": true,
+        "tuple": null
+      },
+      {
+        "case": 22,
+        "gold": "$4,143",
+        "question": "What was the operating lease in 2020?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 23,
+        "gold": "$29.3 million",
+        "question": "What was the increase in our cost of license and subscription revenue?",
+        "value": true,
+        "tuple": null
+      },
+      {
+        "case": 23,
+        "gold": "$9.5 million",
+        "question": "What was the hosting related costs in 2018?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 24,
+        "gold": "$1.1 billion",
+        "question": "As of December 31, 2019, what was the unrecognized compensation cost related to non-vested RSUs?",
+        "value": false,
+        "tuple": false
+      },
+      {
+        "case": 24,
+        "gold": "2.5 years",
+        "question": "Over what duration will the unrecognized compensation cost related to non-vested RSUs be recognized?",
+        "value": false,
+        "tuple": null
+      },
+      {
+        "case": 24,
+        "gold": "$131 million",
+        "question": "What were the tax benefits realized by the company for year ended 31 December 2019?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 25,
+        "gold": "$1,949",
+        "question": "What was the amount for Land in 2019?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 25,
+        "gold": "129,582",
+        "question": "What was the amount for  Buildings and leasehold improvements in 2018?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 26,
+        "gold": "$213,654",
+        "question": "What was the billed receivables in 2019?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 26,
+        "gold": "$239,275",
+        "question": "What was the billed receivables in 2018?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 27,
+        "gold": "contract assets under ASC 606",
+        "question": "What has the component of accounts receivable that consisted of unbilled contract receivables as reported under ASC 605 been reclassified to? ",
+        "value": false,
+        "tuple": null
+      },
+      {
+        "case": 28,
+        "gold": "25 days",
+        "question": "What is the average duration of the accounts receivables?",
+        "value": false,
+        "tuple": null
+      },
+      {
+        "case": 28,
+        "gold": "$72.3 million",
+        "question": "How much was borrowed under credit facilities during 2019?",
+        "value": false,
+        "tuple": false
+      },
+      {
+        "case": 28,
+        "gold": "$54.5 million",
+        "question": "How much was the debt outstanding as at 2019 year end?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 29,
+        "gold": "\u2212298",
+        "question": "What was the amount of income taxes in FY2019?",
+        "value": true,
+        "tuple": null
+      },
+      {
+        "case": 30,
+        "gold": "decreased $352 million",
+        "question": "How much did operating income in the transportation solutions segment change by in 2019?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 31,
+        "gold": "19.0%",
+        "question": "What was the standard rate of corporation tax in the United Kingdom?",
+        "value": true,
+        "tuple": null
+      },
+      {
+        "case": 31,
+        "gold": "\u00a3(8.1m)",
+        "question": "What was the adjustments to the prior period in 2017/18?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 32,
+        "gold": "83.2",
+        "question": "What is the Revenue from UK in 2019?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 33,
+        "gold": "$2.5 million",
+        "question": "What was the depreciation amount in 2019?",
+        "value": false,
+        "tuple": false
+      },
+      {
+        "case": 33,
+        "gold": "$2.6 million",
+        "question": "What was the depreciation amount in 2018?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 33,
+        "gold": "$2.5 million",
+        "question": "What was the total amortization expense on capitalized internal-use software in 2019?",
+        "value": false,
+        "tuple": false
+      },
+      {
+        "case": 34,
+        "gold": "$71.2",
+        "question": "What was the Accrued compensation and benefits in 2019?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 34,
+        "gold": "15.4",
+        "question": "What was the  Accrued postretirement benefits  in 2018?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 35,
+        "gold": "$7,144",
+        "question": "What was the deferred tax assets for Inventory in 2019?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 35,
+        "gold": "2,330",
+        "question": "What were the deferred tax assets accrued expenses for 2019?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 36,
+        "gold": "$148.6 million",
+        "question": "What was the income from vessel operations for Teekay LNG in 2018?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 36,
+        "gold": "$53.1 million",
+        "question": "What was the increase in the write-down in 2018?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 37,
+        "gold": "93.8",
+        "question": "How much was the derivative liabilities as at December 31, 2019?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 37,
+        "gold": "120.5",
+        "question": "How much was the derivative liabilities as at December 31, 2018?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 38,
+        "gold": "approximately 13%",
+        "question": "What was the company's equity ownership in Talespin, Inc?",
+        "value": false,
+        "tuple": null
+      },
+      {
+        "case": 38,
+        "gold": "$8.0 million",
+        "question": "How much was the company's investment in Talespin, Inc?",
+        "value": true,
+        "tuple": null
+      },
+      {
+        "case": 38,
+        "gold": "8,000",
+        "question": "How much was the non-marketable investments accounted for using the equity method in 2019?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 39,
+        "gold": "$169",
+        "question": "What was the amount due to related parties in 2018?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 40,
+        "gold": "87,128",
+        "question": "What is the total gross emissions (Scope 1 and 2) for FY19?",
+        "value": true,
+        "tuple": null
+      },
+      {
+        "case": 40,
+        "gold": "98,725",
+        "question": "What is the total gross emissions (Scope 1 and 2) for FY18?",
+        "value": true,
+        "tuple": null
+      },
+      {
+        "case": 40,
+        "gold": "59,495",
+        "question": "What is the Combustion of fuel and operation of facilities (Scope 1) in FY19?",
+        "value": true,
+        "tuple": null
+      },
+      {
+        "case": 41,
+        "gold": "$183,297",
+        "question": "What was the Net operating loss carry forward in 2019?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 41,
+        "gold": "7,111",
+        "question": "What were the Receivables in 2018?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 41,
+        "gold": "81,731",
+        "question": "What was the accrued expenses in 2019?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 42,
+        "gold": "$1,791,790",
+        "question": "What is the total net sales in 2019?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 42,
+        "gold": "$1,562,474",
+        "question": "What is the total net sales in 2018?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 42,
+        "gold": "1,289,962",
+        "question": "What is the net sales arising from total electronic components in 2019?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 43,
+        "gold": "US$261,518",
+        "question": "What is the amount of financial guarantees in respect of credit card facilities and office leases in 2019?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 43,
+        "gold": "121,041",
+        "question": "What is the  Total current assets  in 2019?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 43,
+        "gold": "228,144",
+        "question": "What is the total equity in 2019?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 44,
+        "gold": "1,762",
+        "question": "What was the amount of Service-Based RSUs in 2017?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 44,
+        "gold": "255",
+        "question": "What was the amount of Cash-settled awards in 2019?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 45,
+        "gold": "$58.2 million",
+        "question": "What is the value of the assumed liabilites from Automated?",
+        "value": true,
+        "tuple": null
+      },
+      {
+        "case": 45,
+        "gold": "$ 100.1",
+        "question": "What is the revised Total liabilities as of December 31, 2019?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 46,
+        "gold": "9,447",
+        "question": "What was the amount of Finished Goods in 2019?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 46,
+        "gold": "12,129",
+        "question": "What was the amount of Work-in-process in 2018?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 46,
+        "gold": "23,363",
+        "question": "What was the amount of Raw Materials in 2019?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 47,
+        "gold": "88,495",
+        "question": "What was the revenue in the fiscal 2019 third quarter?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 47,
+        "gold": "93,669",
+        "question": "What was the revenue in the fiscal 2018 third quarter?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 47,
+        "gold": "41.5%",
+        "question": "What was the gross margin in the fiscal 2019 second quarter?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 48,
+        "gold": "25",
+        "question": "What was the fair value of trademarks and tradenames?",
+        "value": false,
+        "tuple": null
+      },
+      {
+        "case": 48,
+        "gold": "492",
+        "question": "What were the total definite-lived intangible assets?",
+        "value": false,
+        "tuple": null
+      },
+      {
+        "case": 49,
+        "gold": "During 2019",
+        "question": "In which period did Teekay Tankers' ship-to-ship transfer provided operational and maintenance services to Teekay LNG Bahrain?",
+        "value": false,
+        "tuple": null
+      },
+      {
+        "case": 50,
+        "gold": "1.40",
+        "question": "What is the net average shell egg selling price (rounded) in 2018?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 50,
+        "gold": "3%",
+        "question": "What percentage of net sales did egg products accounted for in 2019?",
+        "value": true,
+        "tuple": false
+      }
+    ]
   },
   {
     "engine": "ata-extract (openai/gpt-6-luna, 5 shared workers)",
@@ -41,44 +1554,1546 @@
     "cases": 50,
     "max_workers": 5,
     "max_in_flight": 5,
-    "elapsed_s": 202.61,
-    "sec_per_case": 4.05,
-    "strict_signed_value_recall": "104/108 (96.3%)",
-    "strict_tuple_recall": "51/86 (59.3%)",
-    "verified_spans": "1338/1338 (100.0%)",
-    "rejected_candidates": 30,
-    "rejected_cells": 20,
+    "elapsed_s": 194.53,
+    "sec_per_case": 3.89,
+    "strict_signed_value_recall": "103/108 (95.4%)",
+    "strict_tuple_recall": "52/86 (60.5%)",
+    "verified_spans": "1343/1343 (100.0%)",
+    "rejected_candidates": 27,
+    "rejected_cells": 72,
     "errors": 0,
-    "silent_chunk_drops": 0,
-    "est_cost_usd": 0.08855,
-    "cost_per_case_usd": 0.001771
+    "est_cost_usd": 0.09068,
+    "cost_per_case_usd": 0.001814,
+    "library_version": "0.2.1",
+    "answers": [
+      {
+        "case": 1,
+        "gold": "$1,496.5",
+        "question": "What is the amount of total sales in 2019?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 2,
+        "gold": "$1,305",
+        "question": "What were the total liabilities of IMFT in 2018?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 3,
+        "gold": "592",
+        "question": "What was the amount of Value added tax receivables, net, noncurrent in 2019?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 3,
+        "gold": "5,687",
+        "question": "What was the amount of  Rent and other deposits  in 2018?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 4,
+        "gold": "$(9.8) million",
+        "question": "What was the net profit/(loss) after tax in FY19?",
+        "value": true,
+        "tuple": null
+      },
+      {
+        "case": 4,
+        "gold": "$85.1 million",
+        "question": "What was the underlying EBITDA in FY19?",
+        "value": true,
+        "tuple": null
+      },
+      {
+        "case": 4,
+        "gold": "36%",
+        "question": "What was the percentage change in underlying EBITDA between 2018 and 2019?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 5,
+        "gold": "$1.2 billion",
+        "question": "What was the Total unrecognized compensation cost related to non-vested awards at December 31, 2019?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 5,
+        "gold": "2.5 years",
+        "question": "In how many years is the Total unrecognized compensation cost related to non-vested awards is to be recognized?",
+        "value": false,
+        "tuple": null
+      },
+      {
+        "case": 6,
+        "gold": "$480 million",
+        "question": "How much amount of goodwill was reallocated from \u201call other\u201d to the IOTG operating segment in 2018?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 6,
+        "gold": "1,758",
+        "question": "How much amount of goodwill acquisitions for Data Center Group was done in 2019?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 6,
+        "gold": "26,276",
+        "question": "How much amount of goodwill activity in 2019 in total?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 7,
+        "gold": "22,626",
+        "question": "What was the Deferred income tax assets as reported?",
+        "value": true,
+        "tuple": null
+      },
+      {
+        "case": 7,
+        "gold": "22,094",
+        "question": "What was the Deferred income tax assets without the adoption of ASC 606?",
+        "value": true,
+        "tuple": null
+      },
+      {
+        "case": 7,
+        "gold": "24,264",
+        "question": "What was the Deferred Revenue as reported?",
+        "value": true,
+        "tuple": null
+      },
+      {
+        "case": 8,
+        "gold": "27.0",
+        "question": "What were the Other operating expenses in 2019?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 8,
+        "gold": "$513.3",
+        "question": "What was the Total Other operating expenses in 2018?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 8,
+        "gold": "45.1",
+        "question": "What was the Net losses on sales or disposals of assets in 2019?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 9,
+        "gold": "13.0%",
+        "question": "What was the effective tax rate in 2019?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 9,
+        "gold": "18.3%",
+        "question": "What was the effective tax rate in 2018?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 10,
+        "gold": "288,764",
+        "question": "What was the net sales in APAC in 2017?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 10,
+        "gold": "259,105",
+        "question": "What was the net sales in Americas in 2018?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 11,
+        "gold": "$788,948",
+        "question": "What were the sales in 2019?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 11,
+        "gold": "365,607",
+        "question": "What was the gross profit in 2018?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 12,
+        "gold": "3.45 cents per Ordinary share",
+        "question": "What is the final dividend per share proposed for 2019?",
+        "value": false,
+        "tuple": false
+      },
+      {
+        "case": 12,
+        "gold": "13.2",
+        "question": "What is the change (%) for order intake between 2018 and 2019?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 13,
+        "gold": "547,000",
+        "question": "How many shares PSUs granted in February 2016?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 13,
+        "gold": "253,203",
+        "question": "How many shares have been vested as of December 31, 2019?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 13,
+        "gold": "375,000",
+        "question": "How many PSUs were granted in December 2019?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 14,
+        "gold": "1,296,660",
+        "question": "What was the  Total Americas  amount in 2019?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 14,
+        "gold": "294,954",
+        "question": "What was the Total EMEA amount in 2018?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 15,
+        "gold": "1.6%",
+        "question": "What is the percentage change in BCE operating revenues in 2019?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 15,
+        "gold": "2,493",
+        "question": "What was the operating revenues for Q4 2019 for Bell Wireless? ",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 15,
+        "gold": "3.6%",
+        "question": "What is the percentage change in Bell Wireless operating revenues in Q4 2019 to Q4 2018?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 16,
+        "gold": "$2.0 million",
+        "question": "How much was the unrecognized compensation expense related to outstanding stock options in 2019?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 16,
+        "gold": "2,806,364",
+        "question": "What is the number of shares outstanding as of September 30, 2018?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 17,
+        "gold": "$140,964",
+        "question": "What was the Total other assets in 2019?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 17,
+        "gold": "64,858",
+        "question": "What was the Deferred tax assets in 2018?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 18,
+        "gold": "$53,330",
+        "question": "What was the net income in 2019?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 18,
+        "gold": "503",
+        "question": "What was the net Interest expense, interest income and other income in 2018?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 18,
+        "gold": "2,990",
+        "question": "What was the Provision for / (benefit from) income taxes in 2017?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 19,
+        "gold": "22,201",
+        "question": "What was the amount of Non-current deferred tax assets in 2018?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 19,
+        "gold": "14,158",
+        "question": "What was the Total net deferred tax assets in 2019?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 20,
+        "gold": "$963,947",
+        "question": "What was the legal reserve amount in 2019?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 20,
+        "gold": "$0.75",
+        "question": "What was the cash dividend per share in 2019?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 22,
+        "gold": "$1.1 million",
+        "question": "What was the liability reserve for unrecognized income tax position at 31 March 2019?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 22,
+        "gold": "65",
+        "question": "What is the total capital leases?",
+        "value": true,
+        "tuple": null
+      },
+      {
+        "case": 22,
+        "gold": "$4,143",
+        "question": "What was the operating lease in 2020?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 23,
+        "gold": "$29.3 million",
+        "question": "What was the increase in our cost of license and subscription revenue?",
+        "value": true,
+        "tuple": null
+      },
+      {
+        "case": 23,
+        "gold": "$9.5 million",
+        "question": "What was the hosting related costs in 2018?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 24,
+        "gold": "$1.1 billion",
+        "question": "As of December 31, 2019, what was the unrecognized compensation cost related to non-vested RSUs?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 24,
+        "gold": "2.5 years",
+        "question": "Over what duration will the unrecognized compensation cost related to non-vested RSUs be recognized?",
+        "value": true,
+        "tuple": null
+      },
+      {
+        "case": 24,
+        "gold": "$131 million",
+        "question": "What were the tax benefits realized by the company for year ended 31 December 2019?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 25,
+        "gold": "$1,949",
+        "question": "What was the amount for Land in 2019?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 25,
+        "gold": "129,582",
+        "question": "What was the amount for  Buildings and leasehold improvements in 2018?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 26,
+        "gold": "$213,654",
+        "question": "What was the billed receivables in 2019?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 26,
+        "gold": "$239,275",
+        "question": "What was the billed receivables in 2018?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 27,
+        "gold": "contract assets under ASC 606",
+        "question": "What has the component of accounts receivable that consisted of unbilled contract receivables as reported under ASC 605 been reclassified to? ",
+        "value": false,
+        "tuple": null
+      },
+      {
+        "case": 28,
+        "gold": "25 days",
+        "question": "What is the average duration of the accounts receivables?",
+        "value": true,
+        "tuple": null
+      },
+      {
+        "case": 28,
+        "gold": "$72.3 million",
+        "question": "How much was borrowed under credit facilities during 2019?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 28,
+        "gold": "$54.5 million",
+        "question": "How much was the debt outstanding as at 2019 year end?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 29,
+        "gold": "\u2212298",
+        "question": "What was the amount of income taxes in FY2019?",
+        "value": true,
+        "tuple": null
+      },
+      {
+        "case": 30,
+        "gold": "decreased $352 million",
+        "question": "How much did operating income in the transportation solutions segment change by in 2019?",
+        "value": false,
+        "tuple": false
+      },
+      {
+        "case": 31,
+        "gold": "19.0%",
+        "question": "What was the standard rate of corporation tax in the United Kingdom?",
+        "value": true,
+        "tuple": null
+      },
+      {
+        "case": 31,
+        "gold": "\u00a3(8.1m)",
+        "question": "What was the adjustments to the prior period in 2017/18?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 32,
+        "gold": "83.2",
+        "question": "What is the Revenue from UK in 2019?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 33,
+        "gold": "$2.5 million",
+        "question": "What was the depreciation amount in 2019?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 33,
+        "gold": "$2.6 million",
+        "question": "What was the depreciation amount in 2018?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 33,
+        "gold": "$2.5 million",
+        "question": "What was the total amortization expense on capitalized internal-use software in 2019?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 34,
+        "gold": "$71.2",
+        "question": "What was the Accrued compensation and benefits in 2019?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 34,
+        "gold": "15.4",
+        "question": "What was the  Accrued postretirement benefits  in 2018?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 35,
+        "gold": "$7,144",
+        "question": "What was the deferred tax assets for Inventory in 2019?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 35,
+        "gold": "2,330",
+        "question": "What were the deferred tax assets accrued expenses for 2019?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 36,
+        "gold": "$148.6 million",
+        "question": "What was the income from vessel operations for Teekay LNG in 2018?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 36,
+        "gold": "$53.1 million",
+        "question": "What was the increase in the write-down in 2018?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 37,
+        "gold": "93.8",
+        "question": "How much was the derivative liabilities as at December 31, 2019?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 37,
+        "gold": "120.5",
+        "question": "How much was the derivative liabilities as at December 31, 2018?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 38,
+        "gold": "approximately 13%",
+        "question": "What was the company's equity ownership in Talespin, Inc?",
+        "value": true,
+        "tuple": null
+      },
+      {
+        "case": 38,
+        "gold": "$8.0 million",
+        "question": "How much was the company's investment in Talespin, Inc?",
+        "value": true,
+        "tuple": null
+      },
+      {
+        "case": 38,
+        "gold": "8,000",
+        "question": "How much was the non-marketable investments accounted for using the equity method in 2019?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 39,
+        "gold": "$169",
+        "question": "What was the amount due to related parties in 2018?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 40,
+        "gold": "87,128",
+        "question": "What is the total gross emissions (Scope 1 and 2) for FY19?",
+        "value": true,
+        "tuple": null
+      },
+      {
+        "case": 40,
+        "gold": "98,725",
+        "question": "What is the total gross emissions (Scope 1 and 2) for FY18?",
+        "value": true,
+        "tuple": null
+      },
+      {
+        "case": 40,
+        "gold": "59,495",
+        "question": "What is the Combustion of fuel and operation of facilities (Scope 1) in FY19?",
+        "value": true,
+        "tuple": null
+      },
+      {
+        "case": 41,
+        "gold": "$183,297",
+        "question": "What was the Net operating loss carry forward in 2019?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 41,
+        "gold": "7,111",
+        "question": "What were the Receivables in 2018?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 41,
+        "gold": "81,731",
+        "question": "What was the accrued expenses in 2019?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 42,
+        "gold": "$1,791,790",
+        "question": "What is the total net sales in 2019?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 42,
+        "gold": "$1,562,474",
+        "question": "What is the total net sales in 2018?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 42,
+        "gold": "1,289,962",
+        "question": "What is the net sales arising from total electronic components in 2019?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 43,
+        "gold": "US$261,518",
+        "question": "What is the amount of financial guarantees in respect of credit card facilities and office leases in 2019?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 43,
+        "gold": "121,041",
+        "question": "What is the  Total current assets  in 2019?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 43,
+        "gold": "228,144",
+        "question": "What is the total equity in 2019?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 44,
+        "gold": "1,762",
+        "question": "What was the amount of Service-Based RSUs in 2017?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 44,
+        "gold": "255",
+        "question": "What was the amount of Cash-settled awards in 2019?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 45,
+        "gold": "$58.2 million",
+        "question": "What is the value of the assumed liabilites from Automated?",
+        "value": true,
+        "tuple": null
+      },
+      {
+        "case": 45,
+        "gold": "$ 100.1",
+        "question": "What is the revised Total liabilities as of December 31, 2019?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 46,
+        "gold": "9,447",
+        "question": "What was the amount of Finished Goods in 2019?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 46,
+        "gold": "12,129",
+        "question": "What was the amount of Work-in-process in 2018?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 46,
+        "gold": "23,363",
+        "question": "What was the amount of Raw Materials in 2019?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 47,
+        "gold": "88,495",
+        "question": "What was the revenue in the fiscal 2019 third quarter?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 47,
+        "gold": "93,669",
+        "question": "What was the revenue in the fiscal 2018 third quarter?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 47,
+        "gold": "41.5%",
+        "question": "What was the gross margin in the fiscal 2019 second quarter?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 48,
+        "gold": "25",
+        "question": "What was the fair value of trademarks and tradenames?",
+        "value": true,
+        "tuple": null
+      },
+      {
+        "case": 48,
+        "gold": "492",
+        "question": "What were the total definite-lived intangible assets?",
+        "value": true,
+        "tuple": null
+      },
+      {
+        "case": 49,
+        "gold": "During 2019",
+        "question": "In which period did Teekay Tankers' ship-to-ship transfer provided operational and maintenance services to Teekay LNG Bahrain?",
+        "value": false,
+        "tuple": null
+      },
+      {
+        "case": 50,
+        "gold": "1.40",
+        "question": "What is the net average shell egg selling price (rounded) in 2018?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 50,
+        "gold": "3%",
+        "question": "What percentage of net sales did egg products accounted for in 2019?",
+        "value": true,
+        "tuple": false
+      }
+    ]
   },
   {
     "engine": "google/langextract (openai/gpt-6-luna, 5 workers)",
     "dataset_commit": "870accc41953dcde885aabeb963d94aabdc0fbc3",
     "cases": 50,
     "max_workers": 5,
-    "elapsed_s": 148.5,
-    "sec_per_case": 2.97,
-    "strict_signed_value_recall": "90/108 (83.3%)",
-    "strict_tuple_recall": "35/86 (40.7%)",
-    "verified_spans": "1267/1269 (99.8%)",
+    "elapsed_s": 124.06,
+    "sec_per_case": 2.48,
+    "strict_signed_value_recall": "89/108 (82.4%)",
+    "strict_tuple_recall": "25/86 (29.1%)",
+    "verified_spans": "1269/1272 (99.8%)",
     "errors": 0,
-    "silent_chunk_drops": 10
-  },
-  {
-    "engine": "deterministic grid baseline (tables only, no LLM)",
-    "dataset_commit": "870accc41953dcde885aabeb963d94aabdc0fbc3",
-    "cases": 50,
-    "max_workers": 0,
-    "elapsed_s": 0.01,
-    "sec_per_case": 0.0002,
-    "strict_signed_value_recall": "76/108 (70.4%)",
-    "strict_tuple_recall": "44/86 (51.2%)",
-    "verified_spans": "N/A",
-    "errors": 0,
-    "silent_chunk_drops": 0,
-    "est_cost_usd": 0.0,
-    "cost_per_case_usd": 0.0
+    "omitted_chunks_logged": 8,
+    "library_version": "1.7.2",
+    "answers": [
+      {
+        "case": 1,
+        "gold": "$1,496.5",
+        "question": "What is the amount of total sales in 2019?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 2,
+        "gold": "$1,305",
+        "question": "What were the total liabilities of IMFT in 2018?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 3,
+        "gold": "592",
+        "question": "What was the amount of Value added tax receivables, net, noncurrent in 2019?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 3,
+        "gold": "5,687",
+        "question": "What was the amount of  Rent and other deposits  in 2018?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 4,
+        "gold": "$(9.8) million",
+        "question": "What was the net profit/(loss) after tax in FY19?",
+        "value": true,
+        "tuple": null
+      },
+      {
+        "case": 4,
+        "gold": "$85.1 million",
+        "question": "What was the underlying EBITDA in FY19?",
+        "value": true,
+        "tuple": null
+      },
+      {
+        "case": 4,
+        "gold": "36%",
+        "question": "What was the percentage change in underlying EBITDA between 2018 and 2019?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 5,
+        "gold": "$1.2 billion",
+        "question": "What was the Total unrecognized compensation cost related to non-vested awards at December 31, 2019?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 5,
+        "gold": "2.5 years",
+        "question": "In how many years is the Total unrecognized compensation cost related to non-vested awards is to be recognized?",
+        "value": false,
+        "tuple": null
+      },
+      {
+        "case": 6,
+        "gold": "$480 million",
+        "question": "How much amount of goodwill was reallocated from \u201call other\u201d to the IOTG operating segment in 2018?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 6,
+        "gold": "1,758",
+        "question": "How much amount of goodwill acquisitions for Data Center Group was done in 2019?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 6,
+        "gold": "26,276",
+        "question": "How much amount of goodwill activity in 2019 in total?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 7,
+        "gold": "22,626",
+        "question": "What was the Deferred income tax assets as reported?",
+        "value": true,
+        "tuple": null
+      },
+      {
+        "case": 7,
+        "gold": "22,094",
+        "question": "What was the Deferred income tax assets without the adoption of ASC 606?",
+        "value": true,
+        "tuple": null
+      },
+      {
+        "case": 7,
+        "gold": "24,264",
+        "question": "What was the Deferred Revenue as reported?",
+        "value": true,
+        "tuple": null
+      },
+      {
+        "case": 8,
+        "gold": "27.0",
+        "question": "What were the Other operating expenses in 2019?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 8,
+        "gold": "$513.3",
+        "question": "What was the Total Other operating expenses in 2018?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 8,
+        "gold": "45.1",
+        "question": "What was the Net losses on sales or disposals of assets in 2019?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 9,
+        "gold": "13.0%",
+        "question": "What was the effective tax rate in 2019?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 9,
+        "gold": "18.3%",
+        "question": "What was the effective tax rate in 2018?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 10,
+        "gold": "288,764",
+        "question": "What was the net sales in APAC in 2017?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 10,
+        "gold": "259,105",
+        "question": "What was the net sales in Americas in 2018?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 11,
+        "gold": "$788,948",
+        "question": "What were the sales in 2019?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 11,
+        "gold": "365,607",
+        "question": "What was the gross profit in 2018?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 12,
+        "gold": "3.45 cents per Ordinary share",
+        "question": "What is the final dividend per share proposed for 2019?",
+        "value": false,
+        "tuple": false
+      },
+      {
+        "case": 12,
+        "gold": "13.2",
+        "question": "What is the change (%) for order intake between 2018 and 2019?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 13,
+        "gold": "547,000",
+        "question": "How many shares PSUs granted in February 2016?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 13,
+        "gold": "253,203",
+        "question": "How many shares have been vested as of December 31, 2019?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 13,
+        "gold": "375,000",
+        "question": "How many PSUs were granted in December 2019?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 14,
+        "gold": "1,296,660",
+        "question": "What was the  Total Americas  amount in 2019?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 14,
+        "gold": "294,954",
+        "question": "What was the Total EMEA amount in 2018?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 15,
+        "gold": "1.6%",
+        "question": "What is the percentage change in BCE operating revenues in 2019?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 15,
+        "gold": "2,493",
+        "question": "What was the operating revenues for Q4 2019 for Bell Wireless? ",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 15,
+        "gold": "3.6%",
+        "question": "What is the percentage change in Bell Wireless operating revenues in Q4 2019 to Q4 2018?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 16,
+        "gold": "$2.0 million",
+        "question": "How much was the unrecognized compensation expense related to outstanding stock options in 2019?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 16,
+        "gold": "2,806,364",
+        "question": "What is the number of shares outstanding as of September 30, 2018?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 17,
+        "gold": "$140,964",
+        "question": "What was the Total other assets in 2019?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 17,
+        "gold": "64,858",
+        "question": "What was the Deferred tax assets in 2018?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 18,
+        "gold": "$53,330",
+        "question": "What was the net income in 2019?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 18,
+        "gold": "503",
+        "question": "What was the net Interest expense, interest income and other income in 2018?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 18,
+        "gold": "2,990",
+        "question": "What was the Provision for / (benefit from) income taxes in 2017?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 19,
+        "gold": "22,201",
+        "question": "What was the amount of Non-current deferred tax assets in 2018?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 19,
+        "gold": "14,158",
+        "question": "What was the Total net deferred tax assets in 2019?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 20,
+        "gold": "$963,947",
+        "question": "What was the legal reserve amount in 2019?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 20,
+        "gold": "$0.75",
+        "question": "What was the cash dividend per share in 2019?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 22,
+        "gold": "$1.1 million",
+        "question": "What was the liability reserve for unrecognized income tax position at 31 March 2019?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 22,
+        "gold": "65",
+        "question": "What is the total capital leases?",
+        "value": true,
+        "tuple": null
+      },
+      {
+        "case": 22,
+        "gold": "$4,143",
+        "question": "What was the operating lease in 2020?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 23,
+        "gold": "$29.3 million",
+        "question": "What was the increase in our cost of license and subscription revenue?",
+        "value": true,
+        "tuple": null
+      },
+      {
+        "case": 23,
+        "gold": "$9.5 million",
+        "question": "What was the hosting related costs in 2018?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 24,
+        "gold": "$1.1 billion",
+        "question": "As of December 31, 2019, what was the unrecognized compensation cost related to non-vested RSUs?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 24,
+        "gold": "2.5 years",
+        "question": "Over what duration will the unrecognized compensation cost related to non-vested RSUs be recognized?",
+        "value": true,
+        "tuple": null
+      },
+      {
+        "case": 24,
+        "gold": "$131 million",
+        "question": "What were the tax benefits realized by the company for year ended 31 December 2019?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 25,
+        "gold": "$1,949",
+        "question": "What was the amount for Land in 2019?",
+        "value": false,
+        "tuple": false
+      },
+      {
+        "case": 25,
+        "gold": "129,582",
+        "question": "What was the amount for  Buildings and leasehold improvements in 2018?",
+        "value": false,
+        "tuple": false
+      },
+      {
+        "case": 26,
+        "gold": "$213,654",
+        "question": "What was the billed receivables in 2019?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 26,
+        "gold": "$239,275",
+        "question": "What was the billed receivables in 2018?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 27,
+        "gold": "contract assets under ASC 606",
+        "question": "What has the component of accounts receivable that consisted of unbilled contract receivables as reported under ASC 605 been reclassified to? ",
+        "value": false,
+        "tuple": null
+      },
+      {
+        "case": 28,
+        "gold": "25 days",
+        "question": "What is the average duration of the accounts receivables?",
+        "value": true,
+        "tuple": null
+      },
+      {
+        "case": 28,
+        "gold": "$72.3 million",
+        "question": "How much was borrowed under credit facilities during 2019?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 28,
+        "gold": "$54.5 million",
+        "question": "How much was the debt outstanding as at 2019 year end?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 29,
+        "gold": "\u2212298",
+        "question": "What was the amount of income taxes in FY2019?",
+        "value": true,
+        "tuple": null
+      },
+      {
+        "case": 30,
+        "gold": "decreased $352 million",
+        "question": "How much did operating income in the transportation solutions segment change by in 2019?",
+        "value": false,
+        "tuple": false
+      },
+      {
+        "case": 31,
+        "gold": "19.0%",
+        "question": "What was the standard rate of corporation tax in the United Kingdom?",
+        "value": true,
+        "tuple": null
+      },
+      {
+        "case": 31,
+        "gold": "\u00a3(8.1m)",
+        "question": "What was the adjustments to the prior period in 2017/18?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 32,
+        "gold": "83.2",
+        "question": "What is the Revenue from UK in 2019?",
+        "value": false,
+        "tuple": false
+      },
+      {
+        "case": 33,
+        "gold": "$2.5 million",
+        "question": "What was the depreciation amount in 2019?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 33,
+        "gold": "$2.6 million",
+        "question": "What was the depreciation amount in 2018?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 33,
+        "gold": "$2.5 million",
+        "question": "What was the total amortization expense on capitalized internal-use software in 2019?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 34,
+        "gold": "$71.2",
+        "question": "What was the Accrued compensation and benefits in 2019?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 34,
+        "gold": "15.4",
+        "question": "What was the  Accrued postretirement benefits  in 2018?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 35,
+        "gold": "$7,144",
+        "question": "What was the deferred tax assets for Inventory in 2019?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 35,
+        "gold": "2,330",
+        "question": "What were the deferred tax assets accrued expenses for 2019?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 36,
+        "gold": "$148.6 million",
+        "question": "What was the income from vessel operations for Teekay LNG in 2018?",
+        "value": false,
+        "tuple": false
+      },
+      {
+        "case": 36,
+        "gold": "$53.1 million",
+        "question": "What was the increase in the write-down in 2018?",
+        "value": false,
+        "tuple": false
+      },
+      {
+        "case": 37,
+        "gold": "93.8",
+        "question": "How much was the derivative liabilities as at December 31, 2019?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 37,
+        "gold": "120.5",
+        "question": "How much was the derivative liabilities as at December 31, 2018?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 38,
+        "gold": "approximately 13%",
+        "question": "What was the company's equity ownership in Talespin, Inc?",
+        "value": false,
+        "tuple": null
+      },
+      {
+        "case": 38,
+        "gold": "$8.0 million",
+        "question": "How much was the company's investment in Talespin, Inc?",
+        "value": true,
+        "tuple": null
+      },
+      {
+        "case": 38,
+        "gold": "8,000",
+        "question": "How much was the non-marketable investments accounted for using the equity method in 2019?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 39,
+        "gold": "$169",
+        "question": "What was the amount due to related parties in 2018?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 40,
+        "gold": "87,128",
+        "question": "What is the total gross emissions (Scope 1 and 2) for FY19?",
+        "value": true,
+        "tuple": null
+      },
+      {
+        "case": 40,
+        "gold": "98,725",
+        "question": "What is the total gross emissions (Scope 1 and 2) for FY18?",
+        "value": true,
+        "tuple": null
+      },
+      {
+        "case": 40,
+        "gold": "59,495",
+        "question": "What is the Combustion of fuel and operation of facilities (Scope 1) in FY19?",
+        "value": true,
+        "tuple": null
+      },
+      {
+        "case": 41,
+        "gold": "$183,297",
+        "question": "What was the Net operating loss carry forward in 2019?",
+        "value": false,
+        "tuple": false
+      },
+      {
+        "case": 41,
+        "gold": "7,111",
+        "question": "What were the Receivables in 2018?",
+        "value": false,
+        "tuple": false
+      },
+      {
+        "case": 41,
+        "gold": "81,731",
+        "question": "What was the accrued expenses in 2019?",
+        "value": false,
+        "tuple": false
+      },
+      {
+        "case": 42,
+        "gold": "$1,791,790",
+        "question": "What is the total net sales in 2019?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 42,
+        "gold": "$1,562,474",
+        "question": "What is the total net sales in 2018?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 42,
+        "gold": "1,289,962",
+        "question": "What is the net sales arising from total electronic components in 2019?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 43,
+        "gold": "US$261,518",
+        "question": "What is the amount of financial guarantees in respect of credit card facilities and office leases in 2019?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 43,
+        "gold": "121,041",
+        "question": "What is the  Total current assets  in 2019?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 43,
+        "gold": "228,144",
+        "question": "What is the total equity in 2019?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 44,
+        "gold": "1,762",
+        "question": "What was the amount of Service-Based RSUs in 2017?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 44,
+        "gold": "255",
+        "question": "What was the amount of Cash-settled awards in 2019?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 45,
+        "gold": "$58.2 million",
+        "question": "What is the value of the assumed liabilites from Automated?",
+        "value": true,
+        "tuple": null
+      },
+      {
+        "case": 45,
+        "gold": "$ 100.1",
+        "question": "What is the revised Total liabilities as of December 31, 2019?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 46,
+        "gold": "9,447",
+        "question": "What was the amount of Finished Goods in 2019?",
+        "value": false,
+        "tuple": false
+      },
+      {
+        "case": 46,
+        "gold": "12,129",
+        "question": "What was the amount of Work-in-process in 2018?",
+        "value": false,
+        "tuple": false
+      },
+      {
+        "case": 46,
+        "gold": "23,363",
+        "question": "What was the amount of Raw Materials in 2019?",
+        "value": false,
+        "tuple": false
+      },
+      {
+        "case": 47,
+        "gold": "88,495",
+        "question": "What was the revenue in the fiscal 2019 third quarter?",
+        "value": false,
+        "tuple": false
+      },
+      {
+        "case": 47,
+        "gold": "93,669",
+        "question": "What was the revenue in the fiscal 2018 third quarter?",
+        "value": true,
+        "tuple": false
+      },
+      {
+        "case": 47,
+        "gold": "41.5%",
+        "question": "What was the gross margin in the fiscal 2019 second quarter?",
+        "value": false,
+        "tuple": false
+      },
+      {
+        "case": 48,
+        "gold": "25",
+        "question": "What was the fair value of trademarks and tradenames?",
+        "value": true,
+        "tuple": null
+      },
+      {
+        "case": 48,
+        "gold": "492",
+        "question": "What were the total definite-lived intangible assets?",
+        "value": true,
+        "tuple": null
+      },
+      {
+        "case": 49,
+        "gold": "During 2019",
+        "question": "In which period did Teekay Tankers' ship-to-ship transfer provided operational and maintenance services to Teekay LNG Bahrain?",
+        "value": false,
+        "tuple": null
+      },
+      {
+        "case": 50,
+        "gold": "1.40",
+        "question": "What is the net average shell egg selling price (rounded) in 2018?",
+        "value": true,
+        "tuple": true
+      },
+      {
+        "case": 50,
+        "gold": "3%",
+        "question": "What percentage of net sales did egg products accounted for in 2019?",
+        "value": true,
+        "tuple": false
+      }
+    ]
   }
 ]
