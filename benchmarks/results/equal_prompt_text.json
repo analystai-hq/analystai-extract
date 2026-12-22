@@ -1,0 +1,1205 @@
+{
+ "mode": "text",
+ "model": "openai/gpt-6-luna",
+ "excerpts": 50,
+ "dataset_commit": "870accc41953dcde885aabeb963d94aabdc0fbc3",
+ "workers": 5,
+ "max_chunk_characters": {
+  "analystai-extract": 2500,
+  "langextract": 2500
+ },
+ "versions": {
+  "analystai-extract": "0.3.0",
+  "langextract": "1.7.2"
+ },
+ "runs": [
+  {
+   "engine": "analystai-extract",
+   "repeat": 1,
+   "seconds": 125.9,
+   "calls": 62,
+   "input_tokens": 162123,
+   "output_tokens": 80763,
+   "of_which_reasoning": 50492,
+   "cost_usd_at_luna_prices": 0.05659,
+   "failures": 0,
+   "values_found": 24,
+   "values_total": 30,
+   "value_year_label_right": 15,
+   "value_year_label_total": 20,
+   "figures_returned": 301,
+   "answers": [
+    {
+     "case": 5,
+     "gold": "$1.2 billion",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "case": 5,
+     "gold": "2.5 years",
+     "value": false,
+     "value_year_label": null
+    },
+    {
+     "case": 13,
+     "gold": "547,000",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "case": 13,
+     "gold": "253,203",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "case": 13,
+     "gold": "375,000",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "case": 16,
+     "gold": "$2.0 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "case": 22,
+     "gold": "$1.1 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "case": 23,
+     "gold": "$29.3 million",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "case": 23,
+     "gold": "$9.5 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "case": 24,
+     "gold": "$1.1 billion",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "case": 24,
+     "gold": "2.5 years",
+     "value": false,
+     "value_year_label": null
+    },
+    {
+     "case": 24,
+     "gold": "$131 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "case": 27,
+     "gold": "contract assets under ASC 606",
+     "value": false,
+     "value_year_label": null
+    },
+    {
+     "case": 28,
+     "gold": "25 days",
+     "value": false,
+     "value_year_label": null
+    },
+    {
+     "case": 28,
+     "gold": "$72.3 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "case": 28,
+     "gold": "$54.5 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "case": 30,
+     "gold": "decreased $352 million",
+     "value": false,
+     "value_year_label": false
+    },
+    {
+     "case": 31,
+     "gold": "19.0%",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "case": 31,
+     "gold": "\u00a3(8.1m)",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "case": 33,
+     "gold": "$2.5 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "case": 33,
+     "gold": "$2.6 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "case": 33,
+     "gold": "$2.5 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "case": 36,
+     "gold": "$148.6 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "case": 36,
+     "gold": "$53.1 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "case": 38,
+     "gold": "approximately 13%",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "case": 38,
+     "gold": "$8.0 million",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "case": 43,
+     "gold": "US$261,518",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "case": 45,
+     "gold": "$58.2 million",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "case": 49,
+     "gold": "During 2019",
+     "value": false,
+     "value_year_label": null
+    },
+    {
+     "case": 50,
+     "gold": "3%",
+     "value": true,
+     "value_year_label": false
+    }
+   ]
+  },
+  {
+   "engine": "langextract",
+   "repeat": 1,
+   "seconds": 68.6,
+   "calls": 63,
+   "input_tokens": 63073,
+   "output_tokens": 52888,
+   "of_which_reasoning": 28606,
+   "cost_usd_at_luna_prices": 0.03275,
+   "failures": 0,
+   "values_found": 21,
+   "values_total": 30,
+   "value_year_label_right": 14,
+   "value_year_label_total": 20,
+   "figures_returned": 334,
+   "answers": [
+    {
+     "case": 5,
+     "gold": "$1.2 billion",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "case": 5,
+     "gold": "2.5 years",
+     "value": false,
+     "value_year_label": null
+    },
+    {
+     "case": 13,
+     "gold": "547,000",
+     "value": false,
+     "value_year_label": false
+    },
+    {
+     "case": 13,
+     "gold": "253,203",
+     "value": false,
+     "value_year_label": false
+    },
+    {
+     "case": 13,
+     "gold": "375,000",
+     "value": false,
+     "value_year_label": false
+    },
+    {
+     "case": 16,
+     "gold": "$2.0 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "case": 22,
+     "gold": "$1.1 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "case": 23,
+     "gold": "$29.3 million",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "case": 23,
+     "gold": "$9.5 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "case": 24,
+     "gold": "$1.1 billion",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "case": 24,
+     "gold": "2.5 years",
+     "value": false,
+     "value_year_label": null
+    },
+    {
+     "case": 24,
+     "gold": "$131 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "case": 27,
+     "gold": "contract assets under ASC 606",
+     "value": false,
+     "value_year_label": null
+    },
+    {
+     "case": 28,
+     "gold": "25 days",
+     "value": false,
+     "value_year_label": null
+    },
+    {
+     "case": 28,
+     "gold": "$72.3 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "case": 28,
+     "gold": "$54.5 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "case": 30,
+     "gold": "decreased $352 million",
+     "value": false,
+     "value_year_label": false
+    },
+    {
+     "case": 31,
+     "gold": "19.0%",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "case": 31,
+     "gold": "\u00a3(8.1m)",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "case": 33,
+     "gold": "$2.5 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "case": 33,
+     "gold": "$2.6 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "case": 33,
+     "gold": "$2.5 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "case": 36,
+     "gold": "$148.6 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "case": 36,
+     "gold": "$53.1 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "case": 38,
+     "gold": "approximately 13%",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "case": 38,
+     "gold": "$8.0 million",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "case": 43,
+     "gold": "US$261,518",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "case": 45,
+     "gold": "$58.2 million",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "case": 49,
+     "gold": "During 2019",
+     "value": false,
+     "value_year_label": null
+    },
+    {
+     "case": 50,
+     "gold": "3%",
+     "value": true,
+     "value_year_label": false
+    }
+   ]
+  },
+  {
+   "engine": "langextract",
+   "repeat": 2,
+   "seconds": 69.8,
+   "calls": 63,
+   "input_tokens": 63073,
+   "output_tokens": 52220,
+   "of_which_reasoning": 27830,
+   "cost_usd_at_luna_prices": 0.03242,
+   "failures": 0,
+   "values_found": 22,
+   "values_total": 30,
+   "value_year_label_right": 15,
+   "value_year_label_total": 20,
+   "figures_returned": 333,
+   "answers": [
+    {
+     "case": 5,
+     "gold": "$1.2 billion",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "case": 5,
+     "gold": "2.5 years",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "case": 13,
+     "gold": "547,000",
+     "value": false,
+     "value_year_label": false
+    },
+    {
+     "case": 13,
+     "gold": "253,203",
+     "value": false,
+     "value_year_label": false
+    },
+    {
+     "case": 13,
+     "gold": "375,000",
+     "value": false,
+     "value_year_label": false
+    },
+    {
+     "case": 16,
+     "gold": "$2.0 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "case": 22,
+     "gold": "$1.1 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "case": 23,
+     "gold": "$29.3 million",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "case": 23,
+     "gold": "$9.5 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "case": 24,
+     "gold": "$1.1 billion",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "case": 24,
+     "gold": "2.5 years",
+     "value": false,
+     "value_year_label": null
+    },
+    {
+     "case": 24,
+     "gold": "$131 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "case": 27,
+     "gold": "contract assets under ASC 606",
+     "value": false,
+     "value_year_label": null
+    },
+    {
+     "case": 28,
+     "gold": "25 days",
+     "value": false,
+     "value_year_label": null
+    },
+    {
+     "case": 28,
+     "gold": "$72.3 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "case": 28,
+     "gold": "$54.5 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "case": 30,
+     "gold": "decreased $352 million",
+     "value": false,
+     "value_year_label": false
+    },
+    {
+     "case": 31,
+     "gold": "19.0%",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "case": 31,
+     "gold": "\u00a3(8.1m)",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "case": 33,
+     "gold": "$2.5 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "case": 33,
+     "gold": "$2.6 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "case": 33,
+     "gold": "$2.5 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "case": 36,
+     "gold": "$148.6 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "case": 36,
+     "gold": "$53.1 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "case": 38,
+     "gold": "approximately 13%",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "case": 38,
+     "gold": "$8.0 million",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "case": 43,
+     "gold": "US$261,518",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "case": 45,
+     "gold": "$58.2 million",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "case": 49,
+     "gold": "During 2019",
+     "value": false,
+     "value_year_label": null
+    },
+    {
+     "case": 50,
+     "gold": "3%",
+     "value": true,
+     "value_year_label": false
+    }
+   ]
+  },
+  {
+   "engine": "analystai-extract",
+   "repeat": 2,
+   "seconds": 123.5,
+   "calls": 62,
+   "input_tokens": 162123,
+   "output_tokens": 76127,
+   "of_which_reasoning": 45870,
+   "cost_usd_at_luna_prices": 0.05428,
+   "failures": 0,
+   "values_found": 25,
+   "values_total": 30,
+   "value_year_label_right": 16,
+   "value_year_label_total": 20,
+   "figures_returned": 296,
+   "answers": [
+    {
+     "case": 5,
+     "gold": "$1.2 billion",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "case": 5,
+     "gold": "2.5 years",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "case": 13,
+     "gold": "547,000",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "case": 13,
+     "gold": "253,203",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "case": 13,
+     "gold": "375,000",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "case": 16,
+     "gold": "$2.0 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "case": 22,
+     "gold": "$1.1 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "case": 23,
+     "gold": "$29.3 million",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "case": 23,
+     "gold": "$9.5 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "case": 24,
+     "gold": "$1.1 billion",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "case": 24,
+     "gold": "2.5 years",
+     "value": false,
+     "value_year_label": null
+    },
+    {
+     "case": 24,
+     "gold": "$131 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "case": 27,
+     "gold": "contract assets under ASC 606",
+     "value": false,
+     "value_year_label": null
+    },
+    {
+     "case": 28,
+     "gold": "25 days",
+     "value": false,
+     "value_year_label": null
+    },
+    {
+     "case": 28,
+     "gold": "$72.3 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "case": 28,
+     "gold": "$54.5 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "case": 30,
+     "gold": "decreased $352 million",
+     "value": false,
+     "value_year_label": false
+    },
+    {
+     "case": 31,
+     "gold": "19.0%",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "case": 31,
+     "gold": "\u00a3(8.1m)",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "case": 33,
+     "gold": "$2.5 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "case": 33,
+     "gold": "$2.6 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "case": 33,
+     "gold": "$2.5 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "case": 36,
+     "gold": "$148.6 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "case": 36,
+     "gold": "$53.1 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "case": 38,
+     "gold": "approximately 13%",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "case": 38,
+     "gold": "$8.0 million",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "case": 43,
+     "gold": "US$261,518",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "case": 45,
+     "gold": "$58.2 million",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "case": 49,
+     "gold": "During 2019",
+     "value": false,
+     "value_year_label": null
+    },
+    {
+     "case": 50,
+     "gold": "3%",
+     "value": true,
+     "value_year_label": false
+    }
+   ]
+  },
+  {
+   "engine": "analystai-extract",
+   "repeat": 3,
+   "seconds": 117.9,
+   "calls": 62,
+   "input_tokens": 162123,
+   "output_tokens": 78442,
+   "of_which_reasoning": 47708,
+   "cost_usd_at_luna_prices": 0.05543,
+   "failures": 0,
+   "values_found": 23,
+   "values_total": 30,
+   "value_year_label_right": 16,
+   "value_year_label_total": 20,
+   "figures_returned": 296,
+   "answers": [
+    {
+     "case": 5,
+     "gold": "$1.2 billion",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "case": 5,
+     "gold": "2.5 years",
+     "value": false,
+     "value_year_label": null
+    },
+    {
+     "case": 13,
+     "gold": "547,000",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "case": 13,
+     "gold": "253,203",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "case": 13,
+     "gold": "375,000",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "case": 16,
+     "gold": "$2.0 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "case": 22,
+     "gold": "$1.1 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "case": 23,
+     "gold": "$29.3 million",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "case": 23,
+     "gold": "$9.5 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "case": 24,
+     "gold": "$1.1 billion",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "case": 24,
+     "gold": "2.5 years",
+     "value": false,
+     "value_year_label": null
+    },
+    {
+     "case": 24,
+     "gold": "$131 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "case": 27,
+     "gold": "contract assets under ASC 606",
+     "value": false,
+     "value_year_label": null
+    },
+    {
+     "case": 28,
+     "gold": "25 days",
+     "value": false,
+     "value_year_label": null
+    },
+    {
+     "case": 28,
+     "gold": "$72.3 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "case": 28,
+     "gold": "$54.5 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "case": 30,
+     "gold": "decreased $352 million",
+     "value": false,
+     "value_year_label": false
+    },
+    {
+     "case": 31,
+     "gold": "19.0%",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "case": 31,
+     "gold": "\u00a3(8.1m)",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "case": 33,
+     "gold": "$2.5 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "case": 33,
+     "gold": "$2.6 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "case": 33,
+     "gold": "$2.5 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "case": 36,
+     "gold": "$148.6 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "case": 36,
+     "gold": "$53.1 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "case": 38,
+     "gold": "approximately 13%",
+     "value": false,
+     "value_year_label": null
+    },
+    {
+     "case": 38,
+     "gold": "$8.0 million",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "case": 43,
+     "gold": "US$261,518",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "case": 45,
+     "gold": "$58.2 million",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "case": 49,
+     "gold": "During 2019",
+     "value": false,
+     "value_year_label": null
+    },
+    {
+     "case": 50,
+     "gold": "3%",
+     "value": true,
+     "value_year_label": false
+    }
+   ]
+  },
+  {
+   "engine": "langextract",
+   "repeat": 3,
+   "seconds": 70.7,
+   "calls": 63,
+   "input_tokens": 63073,
+   "output_tokens": 53669,
+   "of_which_reasoning": 28777,
+   "cost_usd_at_luna_prices": 0.03314,
+   "failures": 0,
+   "values_found": 20,
+   "values_total": 30,
+   "value_year_label_right": 14,
+   "value_year_label_total": 20,
+   "figures_returned": 333,
+   "answers": [
+    {
+     "case": 5,
+     "gold": "$1.2 billion",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "case": 5,
+     "gold": "2.5 years",
+     "value": false,
+     "value_year_label": null
+    },
+    {
+     "case": 13,
+     "gold": "547,000",
+     "value": false,
+     "value_year_label": false
+    },
+    {
+     "case": 13,
+     "gold": "253,203",
+     "value": false,
+     "value_year_label": false
+    },
+    {
+     "case": 13,
+     "gold": "375,000",
+     "value": false,
+     "value_year_label": false
+    },
+    {
+     "case": 16,
+     "gold": "$2.0 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "case": 22,
+     "gold": "$1.1 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "case": 23,
+     "gold": "$29.3 million",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "case": 23,
+     "gold": "$9.5 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "case": 24,
+     "gold": "$1.1 billion",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "case": 24,
+     "gold": "2.5 years",
+     "value": false,
+     "value_year_label": null
+    },
+    {
+     "case": 24,
+     "gold": "$131 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "case": 27,
+     "gold": "contract assets under ASC 606",
+     "value": false,
+     "value_year_label": null
+    },
+    {
+     "case": 28,
+     "gold": "25 days",
+     "value": false,
+     "value_year_label": null
+    },
+    {
+     "case": 28,
+     "gold": "$72.3 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "case": 28,
+     "gold": "$54.5 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "case": 30,
+     "gold": "decreased $352 million",
+     "value": false,
+     "value_year_label": false
+    },
+    {
+     "case": 31,
+     "gold": "19.0%",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "case": 31,
+     "gold": "\u00a3(8.1m)",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "case": 33,
+     "gold": "$2.5 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "case": 33,
+     "gold": "$2.6 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "case": 33,
+     "gold": "$2.5 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "case": 36,
+     "gold": "$148.6 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "case": 36,
+     "gold": "$53.1 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "case": 38,
+     "gold": "approximately 13%",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "case": 38,
+     "gold": "$8.0 million",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "case": 43,
+     "gold": "US$261,518",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "case": 45,
+     "gold": "$58.2 million",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "case": 49,
+     "gold": "During 2019",
+     "value": false,
+     "value_year_label": null
+    },
+    {
+     "case": 50,
+     "gold": "3%",
+     "value": false,
+     "value_year_label": false
+    }
+   ]
+  }
+ ]
+}

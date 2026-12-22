@@ -43,19 +43,19 @@ Head-to-head on the first 50 qualifying excerpts from the public [`NExTplusplus/
 
 ### With equal instructions
 
-The table above gives `langextract` a short prompt with one example. Nobody uses it that way, so we reran both libraries on `openai/gpt-6-luna` with the same finance instructions, the same worked example and one scoring rule. These runs used each engine twice on mixed pages and three times on text.
+The table above gives `langextract` a short prompt with one example. Nobody uses it that way, so we reran both libraries on `openai/gpt-6-luna` with the same finance instructions, the same worked example, the same 2,500-character chunk size and one scoring rule. Text only was run three times, text plus tables once.
 
 | | `analystai-extract` | `langextract` 1.7.2 |
 |---|---:|---:|
-| Text plus tables: values found, of 108 | 104, 103 | 100, 94 |
-| Text plus tables: value, year and label right, of 86 | 62, 65 | 61, 60 |
-| Text plus tables: table figures with a wrong year / no year | 0 / 0 | 7 / 33, 7 / 39 |
-| Text plus tables: seconds | 191, 188 | 140, 147 |
-| Text only: values found, of 30 | 23, 25, 22 | 21, 24, 20 |
-| Text only: seconds | 143, 145, 151 | 69, 67, 65 |
-| Text only: cost per run | $0.071 to $0.073 | $0.033 |
+| Text plus tables: values found, of 108 | 103 | 97 |
+| Text plus tables: value, year and label right, of 86 | 66 | 58 |
+| Text plus tables: table figures with a wrong year / no year | 0 / 0 | 7 / 32 |
+| Text plus tables: seconds, cost | 154, $0.075 | 141, $0.079 |
+| Text only: values found, of 30 | 24, 25, 23 | 21, 22, 20 |
+| Text only: seconds | 126, 124, 118 | 69, 70, 71 |
+| Text only: cost per run | $0.054 to $0.057 | $0.032 to $0.033 |
 
-A good prompt closes most of the gap. **On plain text the two find about the same, and `langextract` is faster and cheaper.** The advantage of `analystai-extract` is in tables. In these runs our text chunks were 1,200 characters, our default, against 2,500 for `langextract`, which adds calls and time on our side. Script: [`run_equal_prompt_bench.py`](benchmarks/run_equal_prompt_bench.py). Every run: [mixed](benchmarks/results/equal_prompt_mixed_our_default_chunks.json), [text only](benchmarks/results/equal_prompt_text_our_default_chunks.json).
+A good prompt closes most of the gap. **On plain text the two are close, and `langextract` is faster and cheaper.** The advantage of `analystai-extract` is in tables. An earlier set with our default 1,200-character chunks gave 104 and 103 against 100 and 94 on text plus tables, and 23, 25, 22 against 21, 24, 20 on text, and was slower on our side; pass `max_char_buffer=2500` to `extract_pages` to use the larger size. Script: [`run_equal_prompt_bench.py`](benchmarks/run_equal_prompt_bench.py). Every run: [mixed](benchmarks/results/equal_prompt_mixed.json), [text only](benchmarks/results/equal_prompt_text.json), and with our default chunks [mixed](benchmarks/results/equal_prompt_mixed_our_default_chunks.json), [text only](benchmarks/results/equal_prompt_text_our_default_chunks.json).
 
 ### What a bigger table costs
 

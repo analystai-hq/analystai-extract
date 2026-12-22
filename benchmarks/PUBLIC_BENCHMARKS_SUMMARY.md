@@ -85,7 +85,7 @@ On the 30-row table `langextract` found 89 of the 90 numbers, but labelled 32 of
 
 ## 4. Equal Instructions (`run_equal_prompt_bench.py`)
 
-Section 1 gives `langextract` a short prompt with one example. This run gives it the finance pack's instructions, metric list and worked example, and scores both libraries by one rule: a figure from running text may take its year and labels from the returned fields or its own sentence, and a figure from a table must carry them in what was returned. Results are in the README. Files: `equal_prompt_mixed_our_default_chunks.json` and `equal_prompt_text_our_default_chunks.json`.
+Section 1 gives `langextract` a short prompt with one example. This run gives it the finance pack's instructions, metric list and worked example, and scores both libraries by one rule: a figure from running text may take its year and labels from the returned fields or its own sentence, and a figure from a table must carry them in what was returned. Results are in the README. Files: `equal_prompt_mixed.json` and `equal_prompt_text.json` at equal chunk size, and, with our default 1,200-character chunks, `equal_prompt_mixed_our_default_chunks.json` and `equal_prompt_text_our_default_chunks.json`.
 
 Not measured: wrong or extra figures beyond table years, and negative numbers, which these gold answers do not contain.
 
