@@ -1,0 +1,28 @@
+{
+  "model": "qwen3:14b",
+  "rows": 30,
+  "langextract_max_char_buffer": 1000,
+  "analystai-extract": {
+    "right": 90,
+    "cells": 90,
+    "input_tokens": 1677,
+    "output_tokens": 367,
+    "seconds": 34.6
+  },
+  "langextract": {
+    "right": 57,
+    "cells": 90,
+    "numbers_found_ignoring_label_and_year": 89,
+    "years_returned": {
+      "2025": 20,
+      "2024": 19,
+      "2023": 19,
+      "2019": 11,
+      "2018": 11,
+      "2017": 10
+    },
+    "input_tokens": 1525,
+    "output_tokens": 3763,
+    "seconds": 358.7
+  }
+}

@@ -70,7 +70,18 @@ PYTHONPATH=.:src uv run --with pydantic --with tiktoken --with "langextract[open
 - **Chunks lose the headers:** at 500 rows, 27 of the 28 `langextract` calls do not contain the column headers. Its `context_window_chars` option passes on the end of the previous chunk, not the header row. The stand-in answers correctly anyway, which favors `langextract`.
 - **Numbers cut in half:** at 2,500-character chunks, the split fell inside a number, for example `(1,132.` and `4)`. That happened to 1 of 150 numbers at 50 rows and 2 of 1,500 at 500 rows.
 - **Prompt caching:** between two different tables, the first 1,470 of our 1,658 prompt tokens are identical, which is above the 1,024-token minimum for automatic caching on recent OpenAI models. With one short example, `langextract` repeats 230. Longer examples would raise that. The costs above assume no caching for either library, and we have not measured the saving on live calls.
-- **Check against a real model:** on a different 20-row, 60-number table with `qwen3:14b` in Ollama, both libraries got all 60 right. The model wrote 367 tokens for ours and 2,686 for `langextract`, in 52.5 s and 221.7 s. This was one run.
+- **Check against a real model:** see the next section.
+
+### Same table on a local model (`table_local_30_rows.json`)
+
+One invented income statement, `qwen3:14b` in Ollama, every cell checked for row label, year and signed value. Free, run with [`run_table_local_bench.py`](run_table_local_bench.py).
+
+| Table | `langextract` chunk size | Ours: right | `langextract`: right | Ours: tokens written, time | `langextract`: tokens written, time |
+|---|---:|---:|---:|---:|---:|
+| 20 rows, 60 numbers | 2,500 characters | 60/60 | 60/60 | 367, 52.5 s | 2,686, 221.7 s |
+| 30 rows, 90 numbers | 1,000 characters (default) | 90/90 | 57/90 | 367, 34.6 s | 3,763, 358.7 s |
+
+On the 30-row table `langextract` found 89 of the 90 numbers, but labelled 32 of them 2019, 2018 or 2017. The table covers 2025, 2024 and 2023. The default chunk size splits it in two and the second chunk has no header row; 2019 and 2018 are the years in the prompt example. A chunk size large enough for the whole table avoids the split. Two runs of the 30-row table gave the same scores. This is one table and one small model, so read it as an illustration of the header problem, not as an accuracy rate.
 
 ## 4. Additional Reproducible Benchmark Scripts
 
