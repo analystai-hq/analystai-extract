@@ -169,28 +169,34 @@ async def test_p1_10_rejects_truncated_valid_json_across_providers() -> None:
     valid_batch_json = '{"extractions": []}'
 
     oa_client = OpenAICompatibleStructuredClient(api_key="test-key", model_id="test-model")
-    with patch(
-        "ata_extract.clients._post_json_sync",
-        return_value={"choices": [{"finish_reason": "length", "message": {"content": valid_batch_json}}]},
+    with (
+        patch(
+            "ata_extract.clients._post_json_sync",
+            return_value={"choices": [{"finish_reason": "length", "message": {"content": valid_batch_json}}]},
+        ),
+        pytest.raises(ExtractionClientError, match="truncated"),
     ):
-        with pytest.raises(ExtractionClientError, match="truncated"):
-            await oa_client.extract_structured(system_prompt="sys", user_prompt="usr", schema=RawExtractionBatch)
+        await oa_client.extract_structured(system_prompt="sys", user_prompt="usr", schema=RawExtractionBatch)
 
     gem_client = GeminiStructuredClient(api_key="test-key", model_id="gemini-3.1-flash-lite")
-    with patch(
-        "ata_extract.clients._post_json_sync",
-        return_value={"candidates": [{"finishReason": "MAX_TOKENS", "content": {"parts": [{"text": valid_batch_json}]}}]},
+    with (
+        patch(
+            "ata_extract.clients._post_json_sync",
+            return_value={"candidates": [{"finishReason": "MAX_TOKENS", "content": {"parts": [{"text": valid_batch_json}]}}]},
+        ),
+        pytest.raises(ExtractionClientError, match="truncated"),
     ):
-        with pytest.raises(ExtractionClientError, match="truncated"):
-            await gem_client.extract_structured(system_prompt="sys", user_prompt="usr", schema=RawExtractionBatch)
+        await gem_client.extract_structured(system_prompt="sys", user_prompt="usr", schema=RawExtractionBatch)
 
     anth_client = AnthropicStructuredClient(api_key="test-key", model_id="claude-haiku-5-5")
-    with patch(
-        "ata_extract.clients._post_json_sync",
-        return_value={"stop_reason": "refusal", "content": [{"type": "tool_use", "name": "emit_extractions", "input": {"extractions": []}}]},
+    with (
+        patch(
+            "ata_extract.clients._post_json_sync",
+            return_value={"stop_reason": "refusal", "content": [{"type": "tool_use", "name": "emit_extractions", "input": {"extractions": []}}]},
+        ),
+        pytest.raises(ExtractionClientError, match="stop_reason"),
     ):
-        with pytest.raises(ExtractionClientError, match="stop_reason"):
-            await anth_client.extract_structured(system_prompt="sys", user_prompt="usr", schema=RawExtractionBatch)
+        await anth_client.extract_structured(system_prompt="sys", user_prompt="usr", schema=RawExtractionBatch)
 
 
 def test_p1_11_retry_after_parses_seconds_and_http_date() -> None:

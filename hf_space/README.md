@@ -15,4 +15,4 @@ license: apache-2.0
 
 Interactive BYOK demo for `analystai-extract`: strict, source-grounded financial, private equity, M&A, real-asset, and real-estate extraction.
 
-Enter your own Anthropic, Gemini, or OpenRouter API key to run live extraction and inspect the character-exact highlighted audit view alongside typed JSON output.
+The table tab opens with a saved example, no key needed. Enter your own Anthropic, Gemini, or OpenRouter API key to run live extraction and inspect the character-exact highlighted audit view alongside typed JSON output.

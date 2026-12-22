@@ -218,7 +218,7 @@ def _run_langextract_finqa(cases: list[FinQACase], model_id: str, or_key: str) -
         "gold_recall": f"{hits}/{total_gold} ({hits / total_gold * 100:.1f}%)",
         "exact_grounding": f"{exact_exts}/{total_exts}",
         "errors": errors,
-        "silent_chunk_drops": len(trap.messages),
+        "omitted_chunks_logged": len(trap.messages),
     }
 
 
@@ -272,7 +272,6 @@ async def _run_ata_finqa(
         "rejected_candidates": len(prose_run.rejected),
         "rejected_cells": len(table_run.rejected_cells),
         "errors": len(prose_run.chunk_failures) + len(table_run.failures),
-        "silent_chunk_drops": 0,
         "est_cost_usd": round(est_cost, 5),
         "cost_per_case_usd": round(est_cost / len(cases), 6),
     }

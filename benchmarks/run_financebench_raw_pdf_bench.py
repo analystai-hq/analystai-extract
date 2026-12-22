@@ -226,7 +226,7 @@ def _run_lx_raw_pdf(cases: list[RawPdfCase], model_id: str, or_key: str) -> dict
         "raw_pdfs": len(cases),
         "elapsed_s": round(elapsed, 2),
         "gold_recall": f"{hits}/{len(cases)} ({hits / len(cases) * 100:.1f}%)",
-        "silent_chunk_drops": len(trap.messages),
+        "omitted_chunks_logged": len(trap.messages),
     }
 
 

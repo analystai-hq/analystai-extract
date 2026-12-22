@@ -20,6 +20,8 @@ from analystai_extract import (
     OpenAICompatibleStructuredClient,
     PageInput,
     TableInput,
+    TableSemanticSpec,
+    apply_table_spec_detailed,
     extract_pages,
     extract_tables,
     get_domain_packs,
@@ -77,6 +79,37 @@ TABLE_SAMPLES: dict[str, dict[str, str]] = {
             "Johor Cloud Hub | Malaysia | 64 MW | 96.2% | $145\n"
             "Osaka Edge Center | Japan | 28 MW | 91.0% | $168"
         ),
+    },
+}
+
+
+# Column mappings saved from a local qwen3:14b run on the samples above, so visitors see a result without a key.
+# The rows are still copied live by the library on every load.
+SAVED_TABLE_SPECS: dict[str, dict] = {
+    "SEC 10-K Income Statement (USD millions)": {
+        "row_is_metric": True,
+        "table_subject": "Consolidated Statements of Operations",
+        "subject_column_index": 0,
+        "scale_note": "USD in millions, except per share data",
+        "columns": [
+            {"column_index": 0, "category": "financial_metric", "metric_or_field": "from_row_label"},
+            {"column_index": 1, "category": "financial_metric", "metric_or_field": "revenue", "unit": "million", "currency": "USD", "period": "FY2025", "qualifier": "actual"},
+            {"column_index": 2, "category": "financial_metric", "metric_or_field": "revenue", "unit": "million", "currency": "USD", "period": "FY2024", "qualifier": "actual"},
+        ],
+    },
+    "Data Center Portfolio Schedule": {
+        "row_is_metric": False,
+        "table_subject": "Asia-Pacific Data Center Portfolio",
+        "subject_column_index": 0,
+        "geography_column_index": 1,
+        "scale_note": "IT load in MW; colocation rent in USD/kW/month",
+        "columns": [
+            {"column_index": 0, "category": "real_estate_metric", "metric_or_field": "from_row_label", "is_numeric": False},
+            {"column_index": 1, "category": "real_estate_metric", "metric_or_field": "geography", "is_numeric": False},
+            {"column_index": 2, "category": "real_estate_metric", "metric_or_field": "it_load_mw", "unit": "MW"},
+            {"column_index": 3, "category": "real_estate_metric", "metric_or_field": "occupancy_rate", "unit": "%"},
+            {"column_index": 4, "category": "real_estate_metric", "metric_or_field": "colocation_rent_kw", "unit": "USD/kW/month", "currency": "USD", "qualifier": "asking"},
+        ],
     },
 }
 
@@ -142,7 +175,7 @@ def _parse_pipe_table(grid_text: str) -> tuple[tuple[str, ...], tuple[tuple[str,
     return headers, tuple(rows)
 
 
-def _render_table_results_html(run_facts: tuple, rejected_cells: tuple, rows_processed: int) -> str:
+def _render_table_results_html(run_facts: tuple, rejected_cells: tuple, rows_processed: int, *, saved: bool = False) -> str:
     rows_html = []
     for f in run_facts:
         val_disp = (
@@ -162,6 +195,7 @@ def _render_table_results_html(run_facts: tuple, rejected_cells: tuple, rows_pro
             f"<td>{html.escape(f.period or '')}</td>"
             "</tr>"
         )
+    source = "Saved example, no key used: column mapping from an earlier qwen3:14b run" if saved else "1 LLM schema call"
     table_doc = (
         "<!doctype html><html><head><meta charset='utf-8'><style>"
         "body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;margin:16px;color:#0f172a;}"
@@ -171,7 +205,7 @@ def _render_table_results_html(run_facts: tuple, rejected_cells: tuple, rows_pro
         "td{padding:8px 10px;border-bottom:1px solid #e2e8f0;}"
         "tr:nth-child(even){background:#f8fafc;}"
         "</style></head><body>"
-        f"<div class='badge'>1 LLM schema call &rarr; {rows_processed} rows copied in Python · {len(run_facts)} grounded cells · {len(rejected_cells)} rejected</div>"
+        f"<div class='badge'>{source} &rarr; {rows_processed} rows copied in Python · {len(run_facts)} grounded cells · {len(rejected_cells)} rejected</div>"
         "<table><thead><tr>"
         "<th>Cell (r,c)</th><th>Row Label</th><th>Column</th><th>Metric</th><th>Value</th><th>Unit</th><th>Currency</th><th>Period</th>"
         f"</tr></thead><tbody>{''.join(rows_html)}</tbody></table></body></html>"
@@ -311,6 +345,27 @@ def _load_table_sample(sample_name: str) -> tuple[str, str, str]:
     return s["title"], s["unit_banner"], s["grid"]
 
 
+def _saved_table_result(sample_name: str) -> tuple[str, str]:
+    """Copy the sample's rows with its saved column mapping: no model call, no key."""
+    title, unit_banner, grid = _load_table_sample(sample_name)
+    headers, rows = _parse_pipe_table(grid)
+    table = TableInput(page_number=1, title=title, unit_banner=unit_banner, headers=headers, rows=rows, source_label="Demo Table")
+    spec = TableSemanticSpec.model_validate(SAVED_TABLE_SPECS[sample_name])
+    facts, rejected = apply_table_spec_detailed(table, spec, domain=ExtractionDomain.FINANCE, document_id="hf-saved-example")
+    summary = {
+        "saved_example": True,
+        "rows_processed": len(rows),
+        "grounded_cells": len(facts),
+        "rejected_cells": [c.model_dump(mode="json") for c in rejected],
+        "facts": [f.model_dump(mode="json") for f in facts],
+    }
+    return _render_table_results_html(tuple(facts), tuple(rejected), len(rows), saved=True), json.dumps(summary, indent=2)
+
+
+def _on_table_sample_change(sample_name: str) -> tuple[str, str, str, str, str]:
+    return (*_load_table_sample(sample_name), *_saved_table_result(sample_name))
+
+
 with gr.Blocks(title="analystai-extract: Grounded Financial Extraction") as demo:
     gr.Markdown(
         "# analystai-extract\n"
@@ -328,7 +383,7 @@ with gr.Blocks(title="analystai-extract: Grounded Financial Extraction") as demo
 
     with gr.Tabs():
         with gr.Tab("2D Table Mode (extract_tables)"):
-            gr.Markdown("The LLM reads only the headers and first 3 sample rows; pure Python deterministically copies every remaining row at $0/row.")
+            gr.Markdown("The LLM reads only the headers and first 3 sample rows; pure Python deterministically copies every remaining row at $0/row. The result below is a saved example; add your key and press the button to run it live.")
             tbl_sample_dd = gr.Dropdown(
                 choices=list(TABLE_SAMPLES.keys()),
                 value="SEC 10-K Income Statement (USD millions)",
@@ -349,10 +404,15 @@ with gr.Blocks(title="analystai-extract: Grounded Financial Extraction") as demo
                 label="2D Table Grid (pipe '|' or tab separated)",
             )
             tbl_run_btn = gr.Button("Extract 2D Table", variant="primary")
-            tbl_html_out = gr.HTML(label="Deterministic Cell-Grounded Table Output")
-            tbl_json_out = gr.Code(language="json", label="Grounded Table JSON")
+            saved_html, saved_json = _saved_table_result("SEC 10-K Income Statement (USD millions)")
+            tbl_html_out = gr.HTML(value=saved_html, label="Deterministic Cell-Grounded Table Output")
+            tbl_json_out = gr.Code(value=saved_json, language="json", label="Grounded Table JSON")
 
-            tbl_sample_dd.change(_load_table_sample, inputs=tbl_sample_dd, outputs=[tbl_title_in, tbl_banner_in, tbl_grid_in])
+            tbl_sample_dd.change(
+                _on_table_sample_change,
+                inputs=tbl_sample_dd,
+                outputs=[tbl_title_in, tbl_banner_in, tbl_grid_in, tbl_html_out, tbl_json_out],
+            )
             tbl_run_btn.click(
                 run_table_demo,
                 inputs=[tbl_title_in, tbl_banner_in, tbl_grid_in, provider_dd, model_tb, key_tb, domains_cb],

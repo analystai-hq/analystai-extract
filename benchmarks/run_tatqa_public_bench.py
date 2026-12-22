@@ -240,7 +240,7 @@ def _run_langextract_tatqa(cases: list[TatqaCase], model_id: str, or_key: str) -
         "verified_spans": f"{exact_exts}/{total_exts}",
         "errors": len(error_details),
         "error_details": error_details,
-        "silent_chunk_drops": len(trap.messages),
+        "omitted_chunks_logged": len(trap.messages),
     }
 
 
@@ -310,7 +310,6 @@ async def _run_ata_extract_tatqa(cases: list[TatqaCase], label: str, client: Any
         "rejected_cells": len(table_run.rejected_cells),
         "errors": len(error_details),
         "error_details": error_details,
-        "silent_chunk_drops": 0,
     }
 
 

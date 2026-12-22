@@ -12,8 +12,9 @@ from __future__ import annotations
 import asyncio
 import math
 import re
+from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
-from typing import Any, AsyncIterator
+from typing import Any
 
 TATQA_COMMIT = "870accc41953dcde885aabeb963d94aabdc0fbc3"
 FINQA_COMMIT = "0f16e2867befa6840783e58be38c9efb9229d742"
@@ -56,9 +57,7 @@ def strict_value_matches(gold_ans: str, candidate_text: str, candidate_num: floa
         if candidate_num is not None and math.isclose(gold_num, candidate_num, rel_tol=0.0, abs_tol=1e-6):
             return True
         cand_parsed = parse_strict_signed_number(candidate_text)
-        if cand_parsed is not None and math.isclose(gold_num, cand_parsed, rel_tol=0.0, abs_tol=1e-6):
-            return True
-        return False
+        return bool(cand_parsed is not None and math.isclose(gold_num, cand_parsed, rel_tol=0.0, abs_tol=1e-06))
 
     g_norm = " ".join(gold_ans.strip().lower().split())
     c_norm = " ".join(candidate_text.strip().lower().split())
@@ -118,8 +117,7 @@ class InstrumentedSemaphore(asyncio.Semaphore):
     async def acquire(self) -> bool:
         await super().acquire()
         self.in_flight += 1
-        if self.in_flight > self.max_in_flight:
-            self.max_in_flight = self.in_flight
+        self.max_in_flight = max(self.max_in_flight, self.in_flight)
         return True
 
     def release(self) -> None:

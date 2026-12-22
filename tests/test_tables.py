@@ -16,6 +16,7 @@ from ata_extract import (
     TableInput,
     TableSemanticSpec,
     apply_table_spec,
+    apply_table_spec_detailed,
     extract_tables,
     get_domain_packs,
     parse_table_cell_number,
@@ -175,3 +176,72 @@ async def test_extract_tables_retries_validation_error_and_records_retry_count()
     assert not run.is_partial
     assert run.retries_used == 1
     assert len(run.facts) == 2
+
+
+def test_unlabelled_total_row_is_recorded_in_rejected_cells_not_dropped() -> None:
+    table = TableInput(
+        page_number=1,
+        headers=("Item", "2025", "2024"),
+        rows=(("Products", "$900.0", "$800.0"), ("", "$1,452.4", "—"), ("", "", "")),
+    )
+    spec = TableSemanticSpec(
+        row_is_metric=True,
+        subject_column_index=0,
+        columns=[
+            TableColumnSpec(column_index=i, category=FactCategory.FINANCIAL_METRIC, metric_or_field="from_row_label")
+            for i in (1, 2)
+        ],
+    )
+    facts, rejected = apply_table_spec_detailed(table, spec, domain=ExtractionDomain.FINANCE)
+    assert [f.value_numeric for f in facts] == [900.0, 800.0]
+    assert [(r.row_index, r.col_index, r.cell_text) for r in rejected] == [(1, 1, "$1,452.4")]
+
+
+def test_basic_diluted_and_share_count_rows_never_inherit_table_wide_millions() -> None:
+    labels = (
+        "Net income", "Diluted", "Earnings per share:", "Basic", "Diluted",
+        "Weighted average shares outstanding:", "Basic", "Diluted", "Diluted weighted average shares",
+        "Repurchase of shares", "Diluted EPS",
+    )  # fmt: skip
+    table = TableInput(
+        page_number=1,
+        headers=("Item", "2025"),
+        rows=tuple((label, "" if label.endswith(":") else "2.45") for label in labels),
+    )
+    spec = TableSemanticSpec(
+        row_is_metric=True,
+        subject_column_index=0,
+        scale_note="USD millions",
+        columns=[
+            TableColumnSpec(
+                column_index=1,
+                category=FactCategory.FINANCIAL_METRIC,
+                metric_or_field="from_row_label",
+                unit="USD millions",
+                currency="USD",
+            )
+        ],
+    )
+    facts = apply_table_spec(table, spec, domain=ExtractionDomain.FINANCE)
+    assert [(f.cell.row_index, f.unit) for f in facts] == [
+        (0, "USD millions"), (1, None), (3, "USD/share"), (4, "USD/share"),
+        (6, None), (7, None), (8, None), (9, "USD millions"), (10, "USD/share"),
+    ]  # fmt: skip
+
+
+def test_label_column_is_not_copied_as_data_and_text_cells_get_no_banner_unit() -> None:
+    table = TableInput(page_number=1, headers=("Deal", "Market", "Value"), rows=(("Alpha", "Japan", "120"),))
+    spec = TableSemanticSpec(
+        subject_column_index=0,
+        scale_note="USD millions",
+        columns=[
+            TableColumnSpec(column_index=i, category=FactCategory.FINANCIAL_METRIC, metric_or_field=name, is_numeric=numeric)
+            for i, name, numeric in ((0, "deal", True), (1, "market", False), (2, "deal_value", True))
+        ],
+    )
+    facts, rejected = apply_table_spec_detailed(table, spec, domain=ExtractionDomain.MA)
+    assert [(f.metric_or_field, f.value_text, f.value_numeric, f.unit) for f in facts] == [
+        ("market", "Japan", None, None),
+        ("deal_value", None, 120.0, "USD millions"),
+    ]
+    assert rejected == []

@@ -77,6 +77,12 @@ _CELL_EXPLICIT_SCALE_RE = re.compile(
     re.IGNORECASE,
 )
 _PER_SHARE_ROW_RE = re.compile(r"\b(?:per[\s-]+(?:common[\s-]+)?(?:share|unit)|eps)\b", re.IGNORECASE)
+_SHARE_COUNT_ROW_RE = re.compile(
+    r"\b(?:weighted[\s-]+average\b.*\bshares|(?:number|count)\s+of\s+(?:\w+\s+){0,2}shares|"
+    r"shares\s+(?:issued\s+and\s+)?outstanding|(?:basic|diluted)\s+(?:\w+\s+){0,2}shares)\b",
+    re.IGNORECASE,
+)
+_BASIC_OR_DILUTED_ROW_RE = re.compile(r"^\W*(?:basic|diluted)\b", re.IGNORECASE)
 _RATIO_OR_PCT_ROW_RE = re.compile(r"(?:%|\b(?:margin|ratio|multiple|rate|yield|irr|tvpi|dpi|rvpi|pue)\b)", re.IGNORECASE)
 
 
@@ -92,6 +98,7 @@ def _resolve_cell_unit_and_currency(
     *,
     row_label: str,
     row_is_metric: bool,
+    section_label: str,
     col_unit: str | None,
     scale_note: str | None,
     resolved_currency: str | None,
@@ -111,9 +118,15 @@ def _resolve_cell_unit_and_currency(
     if row_is_metric and row_label:
         if _PER_SHARE_ROW_RE.search(row_label):
             return (f"{resolved_currency}/share" if resolved_currency else "per_share"), resolved_currency
-        if _RATIO_OR_PCT_ROW_RE.search(row_label) and base_unit and any(
-            s in base_unit.lower() for s in ("million", "billion", "thousand")
-        ):
+        has_scaled_unit = bool(base_unit) and any(s in str(base_unit).lower() for s in ("million", "billion", "thousand"))
+        if has_scaled_unit and _SHARE_COUNT_ROW_RE.search(row_label):
+            return None, None
+        if has_scaled_unit and _BASIC_OR_DILUTED_ROW_RE.match(row_label):
+            # A bare 'Basic' / 'Diluted' row is per-share only if its section heading says so; otherwise leave the unit unset
+            if _PER_SHARE_ROW_RE.search(section_label):
+                return (f"{resolved_currency}/share" if resolved_currency else "per_share"), resolved_currency
+            return None, None
+        if _RATIO_OR_PCT_ROW_RE.search(row_label) and has_scaled_unit:
             return None, None
 
     return base_unit, resolved_currency
@@ -244,7 +257,7 @@ class TableFailure(BaseModel):
 
 
 class TableRejectedCell(BaseModel):
-    """Explicit record of a non-empty numeric cell that failed deterministic parsing or metadata checks."""
+    """Explicit record of a non-empty mapped cell that failed parsing or metadata checks, or whose row has no label."""
 
     model_config = ConfigDict(frozen=True, extra="forbid")
 
@@ -338,6 +351,7 @@ def apply_table_spec_detailed(
     facts: list[TableGroundedFact] = []
     rejected_cells: list[TableRejectedCell] = []
     num_headers = len(table.headers)
+    section_label = ""
 
     for row_idx, row in enumerate(table.rows):
         if not any(cell.strip() for cell in row):
@@ -346,7 +360,26 @@ def apply_table_spec_detailed(
         subj_idx = spec.subject_column_index if spec.subject_column_index is not None else 0
         row_label = row[subj_idx].strip() if 0 <= subj_idx < len(row) else ""
         if not row_label:
+            # Unlabelled rows (often printed totals) have no metric name or subject to copy: record every mapped cell
+            for c_idx in sorted({col.column_index for col in spec.columns if col.column_index < len(row)}):
+                raw_cell = row[c_idx].strip()
+                if raw_cell.lower() in _EMPTY_CELL_VALUES:
+                    continue
+                rejected_cells.append(
+                    TableRejectedCell(
+                        page_number=table.page_number,
+                        table_index=table.table_index,
+                        row_index=row_idx,
+                        col_index=c_idx,
+                        row_label="",
+                        column_header=table.headers[c_idx].strip() if c_idx < num_headers else f"col_{c_idx}",
+                        cell_text=raw_cell,
+                        reason="Row has no label in the subject column, so the value cannot be named.",
+                    )
+                )
             continue
+        if all(cell.strip().lower() in _EMPTY_CELL_VALUES for i, cell in enumerate(row) if i != subj_idx):
+            section_label = row_label
 
         row_geo = (
             row[spec.geography_column_index].strip()
@@ -364,6 +397,8 @@ def apply_table_spec_detailed(
         seen_cols: set[tuple[int, str, str | None]] = set()
         for col in spec.columns:
             c_idx = col.column_index
+            if c_idx == subj_idx and col.party_role is None and (spec.row_is_metric or spec.subject_column_index is not None):
+                continue  # The label column is already on every fact as cell.row_label; it is not a data column
             col_dedup_key = (
                 (c_idx, "__row_metric__", None)
                 if spec.row_is_metric
@@ -430,10 +465,14 @@ def apply_table_spec_detailed(
                 raw_cell,
                 row_label=row_label,
                 row_is_metric=spec.row_is_metric,
+                section_label=section_label,
                 col_unit=col.unit,
                 scale_note=spec.scale_note,
                 resolved_currency=resolved_currency,
             )
+            if val_text is not None:
+                unit = None if col.party_role is not None else col.unit  # A table-wide unit banner never applies to text
+                final_currency = None if col.party_role is not None else col.currency
             period = col.period or row_period
 
             facts.append(

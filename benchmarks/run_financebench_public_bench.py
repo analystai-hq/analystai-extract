@@ -222,7 +222,7 @@ def _run_langextract_fb(cases: list[FinanceBenchCase], model_id: str, or_key: st
         "gold_recall": f"{hits}/{len(cases)} ({hits / len(cases) * 100:.1f}%)",
         "exact_grounding": f"{exact_exts}/{total_exts}",
         "errors": errors,
-        "silent_chunk_drops": len(trap.messages),
+        "omitted_chunks_logged": len(trap.messages),
     }
 
 
@@ -282,7 +282,6 @@ async def _run_ata_fb(
         "verified_spans": f"{verified_spans}/{total_emitted}",
         "rejected_candidates": len(run.rejected),
         "errors": len(run.chunk_failures),
-        "silent_chunk_drops": 0,
         "est_cost_usd": round(est_cost, 5),
         "cost_per_page_usd": round(est_cost / len(cases), 6),
     }

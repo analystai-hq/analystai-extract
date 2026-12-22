@@ -218,7 +218,7 @@ def _run_langextract_50(
         "strict_tuple_recall": f"{tuple_hits}/{tuple_eligible} ({tuple_hits / max(tuple_eligible, 1) * 100:.1f}%)",
         "verified_spans": f"{exact_exts}/{total_exts} ({exact_exts / max(total_exts, 1) * 100:.1f}%)",
         "errors": errors,
-        "silent_chunk_drops": len(trap.messages),
+        "omitted_chunks_logged": len(trap.messages),
     }
 
 
@@ -300,7 +300,6 @@ async def _run_ata_50(
         "rejected_candidates": len(prose_run.rejected),
         "rejected_cells": len(table_run.rejected_cells),
         "errors": len(prose_run.chunk_failures) + len(table_run.failures),
-        "silent_chunk_drops": 0,
         "est_cost_usd": round(est_cost, 5),
         "cost_per_case_usd": round(est_cost / len(cases), 6),
     }
@@ -343,7 +342,6 @@ def _run_deterministic_grid_baseline(cases: list[TatqaCase], tuples: list[Strict
         "strict_tuple_recall": f"{tuple_hits}/{eligible} ({tuple_hits / max(eligible, 1) * 100:.1f}%)",
         "verified_spans": "N/A",
         "errors": 0,
-        "silent_chunk_drops": 0,
         "est_cost_usd": 0.0,
         "cost_per_case_usd": 0.0,
     }
