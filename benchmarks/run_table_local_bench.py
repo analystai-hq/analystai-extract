@@ -47,7 +47,7 @@ LABELS = (*_BASE, *(f"{name}, discontinued" for name in _BASE))
 
 
 def _table(rows: int) -> tuple[tuple[tuple[str, ...], ...], dict[tuple[str, str], tuple[str, float]]]:
-    rng = random.Random(7)  # noqa: S311 - test data
+    rng = random.Random(7)
     truth: dict[tuple[str, str], tuple[str, float]] = {}
     body: list[tuple[str, ...]] = []
     for label in LABELS[:rows]:

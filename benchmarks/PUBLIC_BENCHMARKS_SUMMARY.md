@@ -83,7 +83,13 @@ One invented income statement, `qwen3:14b` in Ollama, every cell checked for row
 
 On the 30-row table `langextract` found 89 of the 90 numbers, but labelled 32 of them 2019, 2018 or 2017. The table covers 2025, 2024 and 2023. The default chunk size splits it in two and the second chunk has no header row; 2019 and 2018 are the years in the prompt example. A chunk size large enough for the whole table avoids the split. Two runs of the 30-row table gave the same scores. This is one table and one small model, so read it as an illustration of the header problem, not as an accuracy rate.
 
-## 4. Additional Reproducible Benchmark Scripts
+## 4. Equal Instructions (`run_equal_prompt_bench.py`)
+
+Section 1 gives `langextract` a short prompt with one example. This run gives it the finance pack's instructions, metric list and worked example, and scores both libraries by one rule: a figure from running text may take its year and labels from the returned fields or its own sentence, and a figure from a table must carry them in what was returned. Results are in the README. Files: `equal_prompt_mixed_our_default_chunks.json` and `equal_prompt_text_our_default_chunks.json`.
+
+Not measured: wrong or extra figures beyond table years, and negative numbers, which these gold answers do not contain.
+
+## 5. Additional Reproducible Benchmark Scripts
 
 The following scripts are also pinned to immutable upstream dataset commits, use strict signed scoring from [`benchmarks/scoring.py`](scoring.py), and enforce shared 5-worker concurrency:
 

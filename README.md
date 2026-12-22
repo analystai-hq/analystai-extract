@@ -41,6 +41,22 @@ Head-to-head on the first 50 qualifying excerpts from the public [`NExTplusplus/
 
 **How much it moves between runs:** the earlier run, before 0.2.1, gave 104 vs 90 on signed value recall and 51 vs 35 on tuple recall. The value gap was 14 both times. The `langextract` tuple score moved from 35 to 25 with the same scorer, so do not read much into that column. The earlier run also covered `claude-haiku-5-5` (101/108 values, 55/86 tuples), which was not rerun. Both runs are committed: [latest](benchmarks/results/tatqa_50_tuple_latest.json), with every answer marked hit or miss, and [earlier](benchmarks/results/tatqa_50_tuple_before_0.2.1.json).
 
+### With equal instructions
+
+The table above gives `langextract` a short prompt with one example. Nobody uses it that way, so we reran both libraries on `openai/gpt-6-luna` with the same finance instructions, the same worked example and one scoring rule. These runs used each engine twice on mixed pages and three times on text.
+
+| | `analystai-extract` | `langextract` 1.7.2 |
+|---|---:|---:|
+| Text plus tables: values found, of 108 | 104, 103 | 100, 94 |
+| Text plus tables: value, year and label right, of 86 | 62, 65 | 61, 60 |
+| Text plus tables: table figures with a wrong year / no year | 0 / 0 | 7 / 33, 7 / 39 |
+| Text plus tables: seconds | 191, 188 | 140, 147 |
+| Text only: values found, of 30 | 23, 25, 22 | 21, 24, 20 |
+| Text only: seconds | 143, 145, 151 | 69, 67, 65 |
+| Text only: cost per run | $0.071 to $0.073 | $0.033 |
+
+A good prompt closes most of the gap. **On plain text the two find about the same, and `langextract` is faster and cheaper.** The advantage of `analystai-extract` is in tables. In these runs our text chunks were 1,200 characters, our default, against 2,500 for `langextract`, which adds calls and time on our side. Script: [`run_equal_prompt_bench.py`](benchmarks/run_equal_prompt_bench.py). Every run: [mixed](benchmarks/results/equal_prompt_mixed_our_default_chunks.json), [text only](benchmarks/results/equal_prompt_text_our_default_chunks.json).
+
 ### What a bigger table costs
 
 `langextract` asks the model to write out every number. `analystai-extract` shows it the headers and three rows, then plain Python copies the rest, so the model cost stays flat.
