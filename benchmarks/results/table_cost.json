@@ -1,0 +1,248 @@
+{
+  "method": "stand-in model that always answers correctly; tokens counted with tiktoken o200k_base",
+  "prices_usd_per_million": {
+    "model": "openai/gpt-6-luna",
+    "input": 0.1,
+    "output": 0.5
+  },
+  "versions": {
+    "analystai-extract": "0.3.0",
+    "langextract": "1.7.2"
+  },
+  "sizes": [
+    {
+      "rows": 5,
+      "cells": 15,
+      "analystai-extract": {
+        "calls": 1,
+        "input_tokens": 1658,
+        "output_tokens": 290,
+        "output_tokens_per_cell": 19.3,
+        "cost_usd": 0.000311,
+        "cells_returned": "15/15"
+      },
+      "langextract, 1000-character chunks": {
+        "calls": 1,
+        "input_tokens": 394,
+        "output_tokens": 674,
+        "output_tokens_per_cell": 44.9,
+        "cost_usd": 0.000376,
+        "cells_returned": "15/15",
+        "calls_without_column_headers": 0,
+        "numbers_cut_in_half_by_chunking": 0
+      },
+      "langextract, 2500-character chunks": {
+        "calls": 1,
+        "input_tokens": 394,
+        "output_tokens": 674,
+        "output_tokens_per_cell": 44.9,
+        "cost_usd": 0.000376,
+        "cells_returned": "15/15",
+        "calls_without_column_headers": 0,
+        "numbers_cut_in_half_by_chunking": 0
+      }
+    },
+    {
+      "rows": 10,
+      "cells": 30,
+      "analystai-extract": {
+        "calls": 1,
+        "input_tokens": 1658,
+        "output_tokens": 290,
+        "output_tokens_per_cell": 9.7,
+        "cost_usd": 0.000311,
+        "cells_returned": "30/30"
+      },
+      "langextract, 1000-character chunks": {
+        "calls": 1,
+        "input_tokens": 531,
+        "output_tokens": 1334,
+        "output_tokens_per_cell": 44.5,
+        "cost_usd": 0.00072,
+        "cells_returned": "30/30",
+        "calls_without_column_headers": 0,
+        "numbers_cut_in_half_by_chunking": 0
+      },
+      "langextract, 2500-character chunks": {
+        "calls": 1,
+        "input_tokens": 531,
+        "output_tokens": 1334,
+        "output_tokens_per_cell": 44.5,
+        "cost_usd": 0.00072,
+        "cells_returned": "30/30",
+        "calls_without_column_headers": 0,
+        "numbers_cut_in_half_by_chunking": 0
+      }
+    },
+    {
+      "rows": 20,
+      "cells": 60,
+      "analystai-extract": {
+        "calls": 1,
+        "input_tokens": 1658,
+        "output_tokens": 290,
+        "output_tokens_per_cell": 4.8,
+        "cost_usd": 0.000311,
+        "cells_returned": "60/60"
+      },
+      "langextract, 1000-character chunks": {
+        "calls": 2,
+        "input_tokens": 1037,
+        "output_tokens": 2668,
+        "output_tokens_per_cell": 44.5,
+        "cost_usd": 0.001438,
+        "cells_returned": "60/60",
+        "calls_without_column_headers": 1,
+        "numbers_cut_in_half_by_chunking": 0
+      },
+      "langextract, 2500-character chunks": {
+        "calls": 1,
+        "input_tokens": 805,
+        "output_tokens": 2654,
+        "output_tokens_per_cell": 44.2,
+        "cost_usd": 0.001407,
+        "cells_returned": "60/60",
+        "calls_without_column_headers": 0,
+        "numbers_cut_in_half_by_chunking": 0
+      }
+    },
+    {
+      "rows": 50,
+      "cells": 150,
+      "analystai-extract": {
+        "calls": 1,
+        "input_tokens": 1658,
+        "output_tokens": 290,
+        "output_tokens_per_cell": 1.9,
+        "cost_usd": 0.000311,
+        "cells_returned": "150/150"
+      },
+      "langextract, 1000-character chunks": {
+        "calls": 3,
+        "input_tokens": 2091,
+        "output_tokens": 6642,
+        "output_tokens_per_cell": 44.3,
+        "cost_usd": 0.00353,
+        "cells_returned": "150/150",
+        "calls_without_column_headers": 2,
+        "numbers_cut_in_half_by_chunking": 0
+      },
+      "langextract, 2500-character chunks": {
+        "calls": 2,
+        "input_tokens": 1860,
+        "output_tokens": 6584,
+        "output_tokens_per_cell": 43.9,
+        "cost_usd": 0.003478,
+        "cells_returned": "149/150",
+        "calls_without_column_headers": 1,
+        "numbers_cut_in_half_by_chunking": 1
+      }
+    },
+    {
+      "rows": 100,
+      "cells": 300,
+      "analystai-extract": {
+        "calls": 1,
+        "input_tokens": 1658,
+        "output_tokens": 290,
+        "output_tokens_per_cell": 1.0,
+        "cost_usd": 0.000311,
+        "cells_returned": "300/300"
+      },
+      "langextract, 1000-character chunks": {
+        "calls": 6,
+        "input_tokens": 4157,
+        "output_tokens": 13284,
+        "output_tokens_per_cell": 44.3,
+        "cost_usd": 0.007058,
+        "cells_returned": "300/300",
+        "calls_without_column_headers": 5,
+        "numbers_cut_in_half_by_chunking": 0
+      },
+      "langextract, 2500-character chunks": {
+        "calls": 3,
+        "input_tokens": 3463,
+        "output_tokens": 13154,
+        "output_tokens_per_cell": 43.8,
+        "cost_usd": 0.006923,
+        "cells_returned": "298/300",
+        "calls_without_column_headers": 2,
+        "numbers_cut_in_half_by_chunking": 2
+      }
+    },
+    {
+      "rows": 200,
+      "cells": 600,
+      "analystai-extract": {
+        "calls": 1,
+        "input_tokens": 1658,
+        "output_tokens": 290,
+        "output_tokens_per_cell": 0.5,
+        "cost_usd": 0.000311,
+        "cells_returned": "600/600"
+      },
+      "langextract, 1000-character chunks": {
+        "calls": 12,
+        "input_tokens": 8289,
+        "output_tokens": 26568,
+        "output_tokens_per_cell": 44.3,
+        "cost_usd": 0.014113,
+        "cells_returned": "600/600",
+        "calls_without_column_headers": 11,
+        "numbers_cut_in_half_by_chunking": 0
+      },
+      "langextract, 2500-character chunks": {
+        "calls": 5,
+        "input_tokens": 6667,
+        "output_tokens": 26382,
+        "output_tokens_per_cell": 44.0,
+        "cost_usd": 0.013858,
+        "cells_returned": "598/600",
+        "calls_without_column_headers": 4,
+        "numbers_cut_in_half_by_chunking": 2
+      }
+    },
+    {
+      "rows": 500,
+      "cells": 1500,
+      "analystai-extract": {
+        "calls": 1,
+        "input_tokens": 1658,
+        "output_tokens": 290,
+        "output_tokens_per_cell": 0.2,
+        "cost_usd": 0.000311,
+        "cells_returned": "1500/1500"
+      },
+      "langextract, 1000-character chunks": {
+        "calls": 28,
+        "input_tokens": 20221,
+        "output_tokens": 66392,
+        "output_tokens_per_cell": 44.3,
+        "cost_usd": 0.035218,
+        "cells_returned": "1500/1500",
+        "calls_without_column_headers": 27,
+        "numbers_cut_in_half_by_chunking": 0
+      },
+      "langextract, 2500-character chunks": {
+        "calls": 12,
+        "input_tokens": 16511,
+        "output_tokens": 66080,
+        "output_tokens_per_cell": 44.1,
+        "cost_usd": 0.034691,
+        "cells_returned": "1498/1500",
+        "calls_without_column_headers": 11,
+        "numbers_cut_in_half_by_chunking": 2
+      }
+    }
+  ],
+  "repeated_prompt_prefix": {
+    "analystai-extract": {
+      "prompt_tokens": 1658,
+      "identical_prefix_tokens": 1470
+    },
+    "langextract": {
+      "prompt_tokens": 531,
+      "identical_prefix_tokens": 230
+    }
+  }
+}

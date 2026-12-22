@@ -48,7 +48,31 @@ All published numbers below come from committed JSON run totals in [`benchmarks/
 - **Run totals:** [`benchmarks/results/tatqa_public_latest.json`](results/tatqa_public_latest.json)
 - **Result (`claude-haiku-5-5`, 5 shared workers, `max_in_flight=5`):** `21/26 (80.8%)` strict signed value recall (`20/23` table, `1/3` prose), `266/266` verified spans, `4` rejected prose candidates, `13` rejected table cells, `0` errors, `13.18s` (`1.32s/excerpt`).
 
-## 3. Additional Reproducible Benchmark Scripts
+## 3. Table Cost by Size (`table_cost.json`), free, no API key
+
+Both libraries run their real code on one invented income statement with three year columns. A stand-in model replaces the network call and always answers correctly in each library's own format, so this measures only how much text each design sends and asks the model to write. It does not measure accuracy, speed, retries or hidden reasoning tokens.
+
+```bash
+PYTHONPATH=.:src uv run --with pydantic --with tiktoken --with "langextract[openai]==1.7.2" python benchmarks/run_table_cost_bench.py
+```
+
+`langextract` runs at its default 1,000-character chunks. Prices are for `openai/gpt-6-luna`: $0.10 in and $0.50 out per million tokens.
+
+| Table rows | Numbers | Ours: tokens in / out | `langextract`: tokens in / out | Ours: cost | `langextract`: cost | Ratio |
+|---:|---:|---:|---:|---:|---:|---:|
+| 5 | 15 | 1,658 / 290 | 394 / 674 | $0.0003 | $0.0004 | 1.2x |
+| 20 | 60 | 1,658 / 290 | 1,037 / 2,668 | $0.0003 | $0.0014 | 4.6x |
+| 100 | 300 | 1,658 / 290 | 4,157 / 13,284 | $0.0003 | $0.0071 | 23x |
+| 500 | 1,500 | 1,658 / 290 | 20,221 / 66,392 | $0.0003 | $0.0352 | 113x |
+
+- **Why:** `langextract` asks the model to write every number with its labels, about 44 tokens each. `analystai-extract` asks for one description of the columns, then copies the cells in Python. Output tokens cost more than input tokens.
+- **Where we lose:** our prompt is longer, 1,658 tokens against 394 on the smallest table. On a table of only a few numbers `langextract` is cheaper, and on prose this advantage does not exist.
+- **Chunks lose the headers:** at 500 rows, 27 of the 28 `langextract` calls do not contain the column headers. Its `context_window_chars` option passes on the end of the previous chunk, not the header row. The stand-in answers correctly anyway, which favors `langextract`.
+- **Numbers cut in half:** at 2,500-character chunks, the split fell inside a number, for example `(1,132.` and `4)`. That happened to 1 of 150 numbers at 50 rows and 2 of 1,500 at 500 rows.
+- **Prompt caching:** between two different tables, the first 1,470 of our 1,658 prompt tokens are identical, which is above the 1,024-token minimum for automatic caching on recent OpenAI models. With one short example, `langextract` repeats 230. Longer examples would raise that. The costs above assume no caching for either library, and we have not measured the saving on live calls.
+- **Check against a real model:** on a different 20-row, 60-number table with `qwen3:14b` in Ollama, both libraries got all 60 right. The model wrote 367 tokens for ours and 2,686 for `langextract`, in 52.5 s and 221.7 s. This was one run.
+
+## 4. Additional Reproducible Benchmark Scripts
 
 The following scripts are also pinned to immutable upstream dataset commits, use strict signed scoring from [`benchmarks/scoring.py`](scoring.py), and enforce shared 5-worker concurrency:
 

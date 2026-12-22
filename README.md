@@ -41,6 +41,19 @@ Head-to-head on the first 50 qualifying excerpts from the public [`NExTplusplus/
 
 **How much it moves between runs:** the earlier run, before 0.2.1, gave 104 vs 90 on signed value recall and 51 vs 35 on tuple recall. The value gap was 14 both times. The `langextract` tuple score moved from 35 to 25 with the same scorer, so do not read much into that column. The earlier run also covered `claude-haiku-5-5` (101/108 values, 55/86 tuples), which was not rerun. Both runs are committed: [latest](benchmarks/results/tatqa_50_tuple_latest.json), with every answer marked hit or miss, and [earlier](benchmarks/results/tatqa_50_tuple_before_0.2.1.json).
 
+### What a bigger table costs
+
+`langextract` asks the model to write out every number. `analystai-extract` shows it the headers and three rows, then plain Python copies the rest, so the model cost stays flat.
+
+| Table rows | Tokens the model writes: ours | `langextract` | Cost ratio (`openai/gpt-6-luna`) |
+|---:|---:|---:|---:|
+| 5 | 290 | 674 | 1.2x |
+| 20 | 290 | 2,668 | 4.6x |
+| 100 | 290 | 13,284 | 23x |
+| 500 | 290 | 66,392 | 113x |
+
+These are token counts from both libraries' real prompts with a stand-in model that always answers correctly, so you can reproduce them free, with no API key. They cover tables only: on prose there is no such saving, and on very small tables `langextract` can be cheaper.
+
 See [`benchmarks/PUBLIC_BENCHMARKS_SUMMARY.md`](benchmarks/PUBLIC_BENCHMARKS_SUMMARY.md) for reproduction commands and full benchmark notes.
 
 ## Quickstart
