@@ -52,6 +52,30 @@ The list of printed figures comes from our own `find_figures()`, applied to both
 
 Script: [`run_equal_prompt_bench.py`](benchmarks/run_equal_prompt_bench.py). Every run: [text plus tables](benchmarks/results/equal_prompt_2026-12-23_mixed.json), [text only](benchmarks/results/equal_prompt_2026-12-23_text.json).
 
+### Real SEC filings
+
+30 full pages from 10-K and 10-Q filings: income statements, balance sheets and cash flows from 3M, Block, Coca-Cola, Nike and others, taken from [FinanceBench](https://github.com/patronus-ai/financebench). 1,680 numbers are scored. A number is right when its size, sign and year are right. Two runs each on 2026-12-23, averages, `openai/gpt-6-luna`.
+
+| Table with its columns intact | Right, of 1,680 | Returned without a year | Cost, 30 pages | Seconds |
+|---|---:|---:|---:|---:|
+| `analystai-extract`, `extract_tables` | **1,680** | 0 | **$0.010** | **20** |
+| `langextract`, whole page in one call | 1,558 | 121 | $0.058 | 109 |
+| `langextract`, 2,500-character chunks | 1,150 | 506 | $0.057 | 100 |
+
+| Raw page text, columns lost | Right, of 1,680 | Returned without a year | Cost, 30 pages | Seconds |
+|---|---:|---:|---:|---:|
+| `analystai-extract`, `extract_pages` | 1,605 | 0 | $0.160 | 343 |
+| with `recheck_skipped=True` | **1,651** | 0 | $0.176 | 373 |
+| `langextract`, whole page in one call | 1,141 | 539 | **$0.094** | **179** |
+| `langextract`, 2,500-character chunks | 1,114 | 506 | $0.101 | 181 |
+
+- **`langextract` finds nearly every number**, with the right sign. What it loses is the year. When a page is cut into chunks, later chunks no longer show the column headers. `analystai-extract` sends the top of the page with every chunk.
+- **Raw pages are slow and costly for us**, because the model has to write out every number. Use a table parser and `extract_tables` when you can.
+- **Dense raw pages need our default 1,200-character chunks.** At 2,500, some answers passed the 8,192-token output limit, and those chunks were reported in `run.chunk_failures`.
+- The right answers were worked out by plain rules from pages with clear year columns, so harder layouts are not covered. Row labels and the PDF table parsing step are not scored.
+
+Script: [`run_sec_pages_bench.py`](benchmarks/run_sec_pages_bench.py). Every run: [columns intact](benchmarks/results/sec_pages_2026-12-23_grid.json), [raw text](benchmarks/results/sec_pages_2026-12-23_raw.json).
+
 ### What a bigger table costs
 
 `langextract` asks the model to write out every number. `analystai-extract` shows it the headers and three rows, then plain Python copies the rest, so the model cost stays flat.

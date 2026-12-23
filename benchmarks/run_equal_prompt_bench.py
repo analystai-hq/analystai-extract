@@ -174,7 +174,7 @@ def _langextract_table_example() -> Any:
     )
 
 
-def _run_langextract(cases: list[TatqaCase], args: argparse.Namespace, key: str, *, passes: int = 1) -> tuple[list[Item], Usage, int, float]:
+def _run_langextract(cases: list[TatqaCase], args: argparse.Namespace, key: str, *, passes: int = 1, chunk_chars: int = 2_500, max_output: int = 8_192) -> tuple[list[Item], Usage, int, float]:
     usage, failures = Usage(), 0
     prompt, examples = _langextract_prompt()
     if args.mode == "mixed":
@@ -183,7 +183,7 @@ def _run_langextract(cases: list[TatqaCase], args: argparse.Namespace, key: str,
         lx.factory.ModelConfig(
             model_id=args.model,
             provider="OpenAILanguageModel",
-            provider_kwargs={"api_key": key, "base_url": args.base_url, "max_output_tokens": 8192},
+            provider_kwargs={"api_key": key, "base_url": args.base_url, "max_output_tokens": max_output},
         )
     )
     original = Completions.create
@@ -205,7 +205,7 @@ def _run_langextract(cases: list[TatqaCase], args: argparse.Namespace, key: str,
                 model=model,
                 fence_output=True,
                 use_schema_constraints=False,
-                max_char_buffer=2_500,
+                max_char_buffer=chunk_chars,
                 extraction_passes=passes,
                 show_progress=False,
             )
