@@ -39,6 +39,27 @@ REAL_ESTATE_PACK = DomainPack(
         "remaining_lease_years",
         "clear_height_m",
     ),
+    fields=("qualifier", "geography", "party_name", "party_role", "role_as_published", "attributes"),
+    categories=(
+        "real_estate_metric",
+        "financial_metric",
+        "deal_transaction",
+        "counterparty_role",
+        "timeline_milestone",
+        "tenure_regulatory",
+    ),
+    party_roles=(
+        "tenant",
+        "landlord",
+        "developer",
+        "operator",
+        "buyer",
+        "seller",
+        "jv_partner",
+        "lender",
+        "financial_advisor",
+    ),
+    qualifiers=("actual", "forecast", "asking", "effective", "prime", "average", "median", "target", "yoy", "qoq"),
     examples=(
         FewShotExample(
             text=(

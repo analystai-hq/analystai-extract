@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import re
+from collections.abc import Iterable
 from enum import StrEnum
-from typing import Any
+from typing import Annotated, Any
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
@@ -81,6 +83,26 @@ class ValueQualifier(StrEnum):
     UNSPECIFIED = "unspecified"
 
 
+# Built-in values parse to their enum member. Values a domain pack adds of its own stay plain strings.
+Category = Annotated[FactCategory | str, Field(union_mode="left_to_right")]
+Role = Annotated[PartyRole | str, Field(union_mode="left_to_right")]
+Qualifier = Annotated[ValueQualifier | str, Field(union_mode="left_to_right")]
+
+OPTIONAL_FIELDS = (
+    "qualifier",
+    "geography",
+    "party_name",
+    "party_role",
+    "role_as_published",
+    "stand_in",
+    "stand_in_definition_quote",
+    "attributes",
+)
+"""Fields a domain pack may leave out. The rest are always asked for, because grounding and value checks need them."""
+
+_VALUE_NAME_RE = re.compile(r"[a-z][a-z0-9_]*")
+
+
 class GroundingMethod(StrEnum):
     """How a verbatim quote was anchored to exact character offsets on the page."""
 
@@ -100,6 +122,7 @@ class RejectionReason(StrEnum):
     VALUE_QUOTE_MISMATCH = "value_quote_mismatch"
     MISSING_STAND_IN_DEFINITION = "missing_stand_in_definition"
     INVALID_CHAR_INTERVAL = "invalid_char_interval"
+    VALUE_NOT_IN_PACK = "value_not_in_pack"
 
 
 class RawExtractionCandidate(BaseModel):
@@ -107,7 +130,7 @@ class RawExtractionCandidate(BaseModel):
 
     model_config = ConfigDict(frozen=True, extra="forbid")
 
-    category: FactCategory
+    category: Category
     metric_or_field: str = Field(min_length=1, description="Canonical metric/field key, e.g. 'ebitda', 'purchase_price', 'occupancy_rate', 'net_irr', 'it_load_mw'.")
     verbatim_quote: str = Field(min_length=1, description="Exact character-for-character span copied from the passage.")
     context_snippet: str | None = Field(
@@ -121,10 +144,10 @@ class RawExtractionCandidate(BaseModel):
     unit: str | None = Field(default=None, description="Unit exactly as printed, including currency (e.g. 'USD million', '%', 'USD/sqm/month', 'MW', 'x').")
     currency: str | None = Field(default=None, description="3-letter ISO currency code when printed or stated in header (e.g. 'USD', 'EUR', 'SGD', 'VND').")
     period: str | None = Field(default=None, description="Fiscal or calendar period as printed (e.g. 'FY2025', 'Q2 2026', 'LTM Q3 2026', 'Vintage 2024').")
-    qualifier: ValueQualifier = ValueQualifier.UNSPECIFIED
+    qualifier: Qualifier = ValueQualifier.UNSPECIFIED
     geography: str | None = Field(default=None, description="Country, region, province, or city when printed.")
     party_name: str | None = Field(default=None, description="Named buyer, seller, target, LP, GP, tenant, or advisor as printed.")
-    party_role: PartyRole | None = None
+    party_role: Role | None = None
     role_as_published: str | None = Field(default=None, description="Exact role wording printed on the page (e.g. 'vendor', 'lessee', 'lead sponsor').")
     stand_in: str | None = Field(default=None, description="When the text says 'we' or 'the Company', the stand-in term used.")
     stand_in_definition_quote: str | None = Field(default=None, description="Exact quote on the page defining who the stand-in refers to.")
@@ -168,7 +191,7 @@ class GroundedFact(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
 
     domain: ExtractionDomain | str
-    category: FactCategory
+    category: Category
     metric_or_field: str = Field(min_length=1)
     source: SourceSpan
     subject: str | None = None
@@ -178,10 +201,10 @@ class GroundedFact(BaseModel):
     unit: str | None = None
     currency: str | None = None
     period: str | None = None
-    qualifier: ValueQualifier = ValueQualifier.UNSPECIFIED
+    qualifier: Qualifier = ValueQualifier.UNSPECIFIED
     geography: str | None = None
     party_name: str | None = None
-    party_role: PartyRole | None = None
+    party_role: Role | None = None
     role_as_published: str | None = None
     stand_in: str | None = None
     stand_in_definition_quote: str | None = None
@@ -222,8 +245,11 @@ class FewShotExample(BaseModel):
 class DomainPack(BaseModel):
     """Self-contained domain specification: instructions, canonical metrics, and verified examples.
 
-    Callers may pass either a built-in `ExtractionDomain` or any non-empty custom domain string
-    (e.g. `domain="legal_dd"` or `domain="healthcare_trials"`) without modifying core enums.
+    `domain` is a built-in `ExtractionDomain` or any name of your own, such as "healthcare_trials".
+
+    `fields`, `categories`, `party_roles` and `qualifiers` decide what the model is asked. Only these are sent, so a
+    revenue page is not asked about landlords. Leave one as None to send every built-in option. Values may be new ones
+    of your own. An answer outside the lists is recorded in `run.rejected`, never dropped quietly.
     """
 
     model_config = ConfigDict(frozen=True, extra="forbid")
@@ -233,12 +259,74 @@ class DomainPack(BaseModel):
     instructions: str
     canonical_metrics: tuple[str, ...]
     examples: tuple[FewShotExample, ...]
+    fields: tuple[str, ...] | None = None
+    categories: tuple[str, ...] | None = None
+    party_roles: tuple[str, ...] | None = None
+    qualifiers: tuple[str, ...] | None = None
 
     @model_validator(mode="after")
-    def _non_blank_domain(self) -> DomainPack:
+    def _consistent(self) -> DomainPack:
         if not str(self.domain).strip():
             raise ValueError("DomainPack.domain must be a non-empty string.")
+        unknown = set(self.fields or ()) - set(OPTIONAL_FIELDS)
+        if unknown:
+            raise ValueError(f"Unknown fields {sorted(unknown)}. Choose from {list(OPTIONAL_FIELDS)}.")
+        if self.categories == ():
+            raise ValueError("categories cannot be empty; leave it as None to allow every built-in category.")
+        for name in (*(self.categories or ()), *(self.party_roles or ()), *(self.qualifiers or ())):
+            if not _VALUE_NAME_RE.fullmatch(name):
+                raise ValueError(f"Value {name!r} must be lower case letters, digits and underscores, starting with a letter.")
+        self._check_examples()
         return self
+
+    def _check_examples(self) -> None:
+        """An example must never teach the model a field or value the pack does not ask for."""
+        allowed: dict[str, set[str]] = {
+            "category": set(FactCategory if self.categories is None else self.categories),
+            "party_role": {PartyRole.UNKNOWN, *(PartyRole if self.party_roles is None else self.party_roles)},
+            "qualifier": {ValueQualifier.UNSPECIFIED, *(ValueQualifier if self.qualifiers is None else self.qualifiers)},
+        }
+        for shot in self.examples:
+            for item in shot.extractions:
+                used = item.model_dump(mode="json", exclude_defaults=True)
+                for field in OPTIONAL_FIELDS:
+                    if field in used and self.fields is not None and field not in self.fields:
+                        raise ValueError(f"An example fills {field!r}, which is not in this pack's fields.")
+                for field, names in allowed.items():
+                    if field in used and used[field] not in names:
+                        raise ValueError(f"An example uses {field}={used[field]!r}, which this pack does not list.")
+
+    def extend(
+        self,
+        *,
+        canonical_metrics: Iterable[str] = (),
+        fields: Iterable[str] = (),
+        categories: Iterable[str] = (),
+        party_roles: Iterable[str] = (),
+        qualifiers: Iterable[str] = (),
+        examples: Iterable[FewShotExample] = (),
+    ) -> DomainPack:
+        """Return a copy with your own metrics, fields, allowed values or examples added to this pack's."""
+        roles, quals, extra_fields = tuple(party_roles), tuple(qualifiers), [*fields]
+        extra_fields += ["party_role"] * bool(roles) + ["qualifier"] * bool(quals)
+
+        def _add(current: tuple[str, ...] | None, extra: Iterable[str], everything: Iterable[str]) -> tuple[str, ...] | None:
+            added = tuple(extra)
+            if not added:
+                return current
+            return tuple(dict.fromkeys((*(everything if current is None else current), *added)))
+
+        return DomainPack(
+            domain=self.domain,
+            title=self.title,
+            instructions=self.instructions,
+            canonical_metrics=tuple(dict.fromkeys((*self.canonical_metrics, *canonical_metrics))),
+            examples=(*self.examples, *examples),
+            fields=_add(self.fields, extra_fields, OPTIONAL_FIELDS),
+            categories=_add(self.categories, categories, FactCategory),
+            party_roles=_add(self.party_roles, roles, PartyRole),
+            qualifiers=_add(self.qualifiers, quals, ValueQualifier),
+        )
 
 
 class ChunkFailure(BaseModel):

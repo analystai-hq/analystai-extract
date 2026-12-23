@@ -329,6 +329,7 @@ def main() -> None:
     parser.add_argument("--base-url", default="https://openrouter.ai/api/v1")
     parser.add_argument("--our-chunk-chars", type=int, default=2_500, help="1200 is the library default")
     parser.add_argument("--no-reasoning", action="store_true")
+    parser.add_argument("--only", choices=("analystai-extract", "langextract"), help="run one engine")
     parser.add_argument("--out", type=Path)
     args = parser.parse_args()
     key = os.environ["OPENROUTER_API_KEY"] if "openrouter.ai" in args.base_url else "local"
@@ -346,6 +347,8 @@ def main() -> None:
     for repeat in range(1, args.repeats + 1):
         engines = [("analystai-extract", _run_ours), ("langextract", _run_langextract)]
         for name, run in engines if repeat % 2 else reversed(engines):
+            if args.only not in (None, name):
+                continue
             items, usage, failures, elapsed = run(cases, args, key)
             row = {
                 "engine": name,

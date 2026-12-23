@@ -20,13 +20,15 @@ from typing import Protocol, TypeVar
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from .contracts import (
+    Category,
     DomainPack,
     ExtractionDomain,
-    FactCategory,
-    PartyRole,
+    Qualifier,
+    Role,
     ValueQualifier,
 )
 from .runner import ExtractionClientError
+from .schema import PackForm, pack_form, with_form
 
 T = TypeVar("T", bound=BaseModel)
 
@@ -164,7 +166,7 @@ class TableColumnSpec(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
 
     column_index: int = Field(ge=0)
-    category: FactCategory
+    category: Category
     metric_or_field: str = Field(
         min_length=1,
         description="Canonical metric key (e.g. 'occupancy_rate', 'commitment_amount', 'ev_to_ebitda'), or 'from_row_label' when row_is_metric=True.",
@@ -172,8 +174,8 @@ class TableColumnSpec(BaseModel):
     unit: str | None = None
     currency: str | None = None
     period: str | None = None
-    qualifier: ValueQualifier = ValueQualifier.UNSPECIFIED
-    party_role: PartyRole | None = None
+    qualifier: Qualifier = ValueQualifier.UNSPECIFIED
+    party_role: Role | None = None
     is_numeric: bool = True
 
 
@@ -228,7 +230,7 @@ class TableGroundedFact(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
 
     domain: ExtractionDomain | str
-    category: FactCategory
+    category: Category
     metric_or_field: str
     cell: TableCellRef
     subject: str | None = None
@@ -239,10 +241,10 @@ class TableGroundedFact(BaseModel):
     unit: str | None = None
     currency: str | None = None
     period: str | None = None
-    qualifier: ValueQualifier = ValueQualifier.UNSPECIFIED
+    qualifier: Qualifier = ValueQualifier.UNSPECIFIED
     geography: str | None = None
     party_name: str | None = None
-    party_role: PartyRole | None = None
+    party_role: Role | None = None
 
 
 class TableFailure(BaseModel):
@@ -402,7 +404,7 @@ def apply_table_spec_detailed(
             col_dedup_key = (
                 (c_idx, "__row_metric__", None)
                 if spec.row_is_metric
-                else (c_idx, col.metric_or_field.strip().lower(), col.party_role.value if col.party_role else None)
+                else (c_idx, col.metric_or_field.strip().lower(), str(col.party_role) if col.party_role else None)
             )
             if col_dedup_key in seen_cols:
                 continue
@@ -561,12 +563,18 @@ def build_table_spec_prompts(
     return system_prompt, "\n\n".join(user_parts)
 
 
+class ValueNotInPackError(ValueError):
+    """The model mapped a column to a value the selected packs do not list."""
+
+
 async def _run_table_spec_with_retry(
     client: _StructuredClient,
     *,
     system_prompt: str,
     user_prompt: str,
     max_validation_retries: int,
+    schema: type[TableSemanticSpec] = TableSemanticSpec,
+    form: PackForm | None = None,
 ) -> tuple[TableSemanticSpec, int]:
     """Call structured client for TableSemanticSpec with bounded Pydantic validation retry."""
     prompt = user_prompt
@@ -576,10 +584,13 @@ async def _run_table_spec_with_retry(
             spec = await client.extract_structured(
                 system_prompt=system_prompt,
                 user_prompt=prompt,
-                schema=TableSemanticSpec,
+                schema=schema,
             )
+            problems = sorted({p for col in spec.columns if (p := form.out_of_list(col))}) if form else []
+            if problems:
+                raise ValueNotInPackError("; ".join(problems))
             return spec, retries
-        except (ValidationError, json.JSONDecodeError) as exc:
+        except (ValidationError, json.JSONDecodeError, ValueNotInPackError) as exc:
             if attempt >= max_validation_retries:
                 raise
             retries += 1
@@ -608,6 +619,8 @@ async def extract_tables(
     if max_concurrency < 1:
         raise ValueError("max_concurrency must be >= 1")
     primary_domain = packs[0].domain
+    form = pack_form(packs, for_tables=True)
+    schema = with_form(TableSemanticSpec, "columns", form)
     sem = semaphore if semaphore is not None else asyncio.Semaphore(max_concurrency)
 
     async def _process_table(
@@ -621,8 +634,10 @@ async def extract_tables(
                     system_prompt=sys_prompt,
                     user_prompt=user_prompt,
                     max_validation_retries=max_validation_retries,
+                    schema=schema,
+                    form=form,
                 )
-            except (ExtractionClientError, ValidationError, json.JSONDecodeError, KeyError, TimeoutError, OSError) as exc:
+            except (ExtractionClientError, ValueNotInPackError, ValidationError, json.JSONDecodeError, KeyError, TimeoutError, OSError) as exc:
                 return (
                     [],
                     [],

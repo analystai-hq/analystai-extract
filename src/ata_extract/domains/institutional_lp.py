@@ -49,6 +49,28 @@ INSTITUTIONAL_LP_PACK = DomainPack(
         "asset_allocation",
         "performance",
     ),
+    fields=(
+        "qualifier",
+        "geography",
+        "party_name",
+        "party_role",
+        "role_as_published",
+        "stand_in",
+        "stand_in_definition_quote",
+        "attributes",
+    ),
+    categories=(
+        "pe_fund_or_lp",
+        "person_leadership",
+        "strategy_mandate",
+        "investment_feature",
+        "news_event",
+        "financial_metric",
+        "counterparty_role",
+        "timeline_milestone",
+    ),
+    party_roles=("investor_lp", "sponsor_gp", "co_investor", "jv_partner", "financial_advisor", "legal_advisor"),
+    qualifiers=("actual", "forecast", "target", "hard_cap", "committed", "drawn", "average", "median", "yoy"),
     examples=(
         FewShotExample(
             text=(

@@ -18,8 +18,10 @@ from .contracts import (
     PageInput,
     RawExtractionBatch,
     RejectedCandidate,
+    RejectionReason,
 )
 from .grounding import ground_candidates, merge_grounded_facts
+from .schema import PackForm, build_extraction_schema, pack_form
 
 T = TypeVar("T", bound=BaseModel)
 
@@ -59,8 +61,12 @@ def build_system_prompt(packs: list[DomainPack], *, extra_instructions: str | No
         "3. Never average a printed range: use value_min and value_max and leave value_numeric null.",
         "4. Only extract facts explicitly printed in the PASSAGE. Use PAGE_HEADER and PREVIOUS_TAIL only to inherit table column headers, currency/scale banners (e.g. '$ in millions'), or subject names.",
         "5. Never extract numbers from rhetorical questions, hypotheticals, or empty boilerplate.",
-        "6. If a company refers to itself as 'we' or 'the Company', set stand_in and copy the defining sentence into stand_in_definition_quote.",
+        "6. Leave out any field that is not printed or does not apply.",
     ]
+    if {"stand_in", "stand_in_definition_quote"} <= pack_form(packs).fields:
+        sections.append(
+            "7. If a company refers to itself as 'we' or 'the Company', set stand_in and copy the defining sentence into stand_in_definition_quote."
+        )
 
     for pack in packs:
         metrics_list = ", ".join(pack.canonical_metrics)
@@ -72,7 +78,7 @@ def build_system_prompt(packs: list[DomainPack], *, extra_instructions: str | No
     example_blocks: list[str] = []
     for pack in packs:
         for idx, example in enumerate(pack.examples, start=1):
-            payload = RawExtractionBatch(extractions=list(example.extractions)).model_dump_json(exclude_none=True)
+            payload = RawExtractionBatch(extractions=list(example.extractions)).model_dump_json(exclude_defaults=True)
             example_blocks.append(
                 f"Example ({pack.domain!s} #{idx}):\nPASSAGE:\n{example.text}\nOUTPUT JSON:\n{payload}"
             )
@@ -107,8 +113,10 @@ async def _run_chunk_with_retry(
     system_prompt: str,
     user_prompt: str,
     max_validation_retries: int,
+    schema: type[RawExtractionBatch] = RawExtractionBatch,
+    form: PackForm | None = None,
 ) -> tuple[RawExtractionBatch, int]:
-    """Call structured client with bounded validation-error retry feeding exact Pydantic errors back."""
+    """Call the client, feeding exact schema errors and out-of-list values back for a bounded number of retries."""
     prompt = user_prompt
     retries = 0
     for attempt in range(max_validation_retries + 1):
@@ -116,9 +124,8 @@ async def _run_chunk_with_retry(
             batch = await client.extract_structured(
                 system_prompt=system_prompt,
                 user_prompt=prompt,
-                schema=RawExtractionBatch,
+                schema=schema,
             )
-            return batch, retries
         except (ValidationError, json.JSONDecodeError) as exc:
             if attempt >= max_validation_retries:
                 raise
@@ -128,6 +135,12 @@ async def _run_chunk_with_retry(
                 f"Your previous JSON failed schema validation with error:\n{exc}\n"
                 "Return valid JSON matching RawExtractionBatch strictly."
             )
+            continue
+        problems = sorted({p for item in batch.extractions if (p := form.out_of_list(item))}) if form else []
+        if not problems or attempt >= max_validation_retries:
+            return batch, retries  # Any item still outside the lists is rejected on its own by the caller
+        retries += 1
+        prompt = f"{user_prompt}\n\nYour previous JSON used values outside the schema's enums:\n" + "\n".join(problems)
     raise RuntimeError("Unreachable retry loop exit")
 
 
@@ -161,6 +174,8 @@ async def extract_pages(
 
     primary_domain: ExtractionDomain | str = packs[0].domain
     system_prompt = build_system_prompt(packs, extra_instructions=extra_instructions)
+    form = pack_form(packs)
+    schema = build_extraction_schema(packs)
     sem = semaphore if semaphore is not None else asyncio.Semaphore(max_concurrency)
 
     pages_skipped = 0
@@ -201,6 +216,8 @@ async def extract_pages(
                         system_prompt=system_prompt,
                         user_prompt=user_prompt,
                         max_validation_retries=max_validation_retries,
+                        schema=schema,
+                        form=form,
                     )
                 except (ExtractionClientError, ValidationError, json.JSONDecodeError, KeyError, TimeoutError, OSError) as exc:
                     return (
@@ -215,14 +232,25 @@ async def extract_pages(
                         0,
                     )
 
+            outside = [(item, problem) for item in batch.extractions if (problem := form.out_of_list(item))]
             grounded, rejected = ground_candidates(
-                batch.extractions,
+                [item for item in batch.extractions if form.out_of_list(item) is None],
                 domain=primary_domain,
                 page_text=page.text,
                 page_number=page.page_number,
                 chunk=chunk,
                 document_id=document_id,
                 source_label=page.source_label,
+            )
+            rejected.extend(
+                RejectedCandidate(
+                    page_number=page.page_number,
+                    metric_or_field=item.metric_or_field,
+                    verbatim_quote=item.verbatim_quote,
+                    reason=RejectionReason.VALUE_NOT_IN_PACK,
+                    detail=problem,
+                )
+                for item, problem in outside
             )
             return grounded, rejected, None, retries
 

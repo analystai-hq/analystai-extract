@@ -35,6 +35,38 @@ REAL_ASSETS_PACK = DomainPack(
         "development_capex",
         "utilization_pct",
     ),
+    fields=("qualifier", "geography", "party_name", "party_role", "role_as_published", "attributes"),
+    categories=(
+        "real_asset_metric",
+        "financial_metric",
+        "deal_transaction",
+        "counterparty_role",
+        "timeline_milestone",
+        "tenure_regulatory",
+    ),
+    party_roles=(
+        "developer",
+        "operator",
+        "tenant",
+        "landlord",
+        "buyer",
+        "seller",
+        "jv_partner",
+        "lender",
+        "sponsor_gp",
+    ),
+    qualifiers=(
+        "actual",
+        "forecast",
+        "guidance",
+        "asking",
+        "effective",
+        "average",
+        "median",
+        "target",
+        "committed",
+        "yoy",
+    ),
     examples=(
         FewShotExample(
             text=(

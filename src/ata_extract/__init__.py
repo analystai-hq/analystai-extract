@@ -47,6 +47,7 @@ from .runner import (
     build_system_prompt,
     extract_pages,
 )
+from .schema import build_extraction_schema
 from .tables import (
     TableCellRef,
     TableColumnSpec,
@@ -104,6 +105,7 @@ __all__ = [
     "apply_table_spec",
     "apply_table_spec_detailed",
     "build_chunk_user_prompt",
+    "build_extraction_schema",
     "build_system_prompt",
     "build_table_spec_prompts",
     "chunk_page_text",

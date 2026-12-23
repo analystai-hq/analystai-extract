@@ -7,7 +7,7 @@ from collections import defaultdict
 
 from .contracts import ExtractionRun, FactCategory, GroundedFact, PageInput
 
-_CATEGORY_COLORS: dict[FactCategory, str] = {
+_CATEGORY_COLORS: dict[str, str] = {
     FactCategory.FINANCIAL_METRIC: "#dbeafe",
     FactCategory.DEAL_TRANSACTION: "#dcfce7",
     FactCategory.PE_FUND_OR_LP: "#f3e8ff",
@@ -32,11 +32,11 @@ def _render_highlighted_page(page_text: str, facts: list[GroundedFact]) -> str:
         if start > cursor:
             out.append(html.escape(page_text[cursor:start]))
         color = _CATEGORY_COLORS.get(fact.category, "#e2e8f0")
-        tooltip_parts = [f"{fact.category.value}: {fact.metric_or_field}"]
+        tooltip_parts = [f"{fact.category}: {fact.metric_or_field}"]
         if fact.subject:
             tooltip_parts.append(f"subject={fact.subject}")
         if fact.party_name:
-            role = fact.party_role.value if fact.party_role else "party"
+            role = str(fact.party_role) if fact.party_role else "party"
             tooltip_parts.append(f"{role}={fact.party_name}")
         if fact.value_numeric is not None:
             tooltip_parts.append(f"value={fact.value_numeric} {fact.unit or ''}".strip())

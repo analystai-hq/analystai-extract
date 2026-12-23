@@ -27,7 +27,7 @@ def get_domain_pack(domain: ExtractionDomain | str) -> DomainPack:
 
 
 def get_domain_packs(domains: list[ExtractionDomain | str] | None = None) -> list[DomainPack]:
-    """Return selected domain packs, or all five built-in packs when `domains` is None."""
+    """Return selected domain packs, or all built-in packs when `domains` is None."""
     if domains is None:
         return list(_REGISTRY.values())
     if not domains:

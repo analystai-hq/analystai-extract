@@ -17,7 +17,7 @@ from .contracts import (
     SourceSpan,
 )
 
-_CATEGORY_TO_DOMAIN: dict[FactCategory, ExtractionDomain] = {
+_CATEGORY_TO_DOMAIN: dict[str, ExtractionDomain] = {
     FactCategory.FINANCIAL_METRIC: ExtractionDomain.FINANCE,
     FactCategory.DEAL_TRANSACTION: ExtractionDomain.MA,
     FactCategory.PE_FUND_OR_LP: ExtractionDomain.PRIVATE_EQUITY,

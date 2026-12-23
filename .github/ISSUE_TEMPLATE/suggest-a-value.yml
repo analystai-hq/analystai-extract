@@ -1,0 +1,37 @@
+name: Suggest a sector or an allowed value
+description: A role, qualifier, category, metric or whole sector the built-in packs do not cover
+title: "Suggest: "
+body:
+  - type: dropdown
+    id: sector
+    attributes:
+      label: Sector
+      options: [finance, private_equity, institutional_lp, ma, real_assets, real_estate, A new sector]
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What are you suggesting?
+      options: [Party role, Qualifier, Category, Metric, A whole sector]
+    validations:
+      required: true
+  - type: input
+    id: value
+    attributes:
+      label: Value or sector name
+      description: Lower case with underscores
+      placeholder: sublessor
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: A sentence that uses it
+      description: Public or invented text only. Do not paste from a private document.
+    validations:
+      required: true
+  - type: textarea
+    id: closest
+    attributes:
+      label: Closest existing value, and why it does not fit

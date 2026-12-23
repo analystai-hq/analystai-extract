@@ -42,6 +42,38 @@ PRIVATE_EQUITY_PACK = DomainPack(
         "preferred_return_pct",
         "vintage_year",
     ),
+    fields=("qualifier", "geography", "party_name", "party_role", "role_as_published", "attributes"),
+    categories=(
+        "pe_fund_or_lp",
+        "financial_metric",
+        "deal_transaction",
+        "counterparty_role",
+        "strategy_mandate",
+        "timeline_milestone",
+    ),
+    party_roles=(
+        "investor_lp",
+        "sponsor_gp",
+        "co_investor",
+        "buyer",
+        "seller",
+        "target",
+        "lender",
+        "financial_advisor",
+        "legal_advisor",
+    ),
+    qualifiers=(
+        "actual",
+        "ltm",
+        "forecast",
+        "target",
+        "hard_cap",
+        "committed",
+        "drawn",
+        "average",
+        "median",
+        "pro_forma",
+    ),
     examples=(
         FewShotExample(
             text=(

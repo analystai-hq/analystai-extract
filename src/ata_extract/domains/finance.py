@@ -17,7 +17,7 @@ FINANCE_PACK = DomainPack(
     instructions=(
         "Extract corporate financial metrics, margins, cash flows, balance-sheet items, leverage, and guidance "
         "from earnings decks, financial statements, and research reports. Always preserve scale headers such as "
-        "'USD millions' or 'S$m' in unit/attributes, keep GAAP vs Adjusted/Pro Forma in qualifier, and keep "
+        "'USD millions' or 'S$m' in unit, keep GAAP vs Adjusted/Pro Forma in qualifier, and keep "
         "parenthesized negative numbers (e.g. '(14.2)') negative in value_numeric."
     ),
     canonical_metrics=(
@@ -46,6 +46,25 @@ FINANCE_PACK = DomainPack(
         "ev_to_revenue",
         "pe_ratio",
         "p_to_nav",
+    ),
+    fields=("qualifier", "geography"),
+    categories=("financial_metric", "deal_transaction", "timeline_milestone"),
+    party_roles=(),
+    qualifiers=(
+        "actual",
+        "ltm",
+        "ntm",
+        "forecast",
+        "guidance",
+        "pro_forma",
+        "adjusted",
+        "effective",
+        "average",
+        "target",
+        "committed",
+        "drawn",
+        "yoy",
+        "qoq",
     ),
     examples=(
         FewShotExample(
