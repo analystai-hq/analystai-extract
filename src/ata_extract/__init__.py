@@ -28,9 +28,11 @@ from .contracts import (
     RejectionReason,
     ReviewItem,
     ReviewReason,
+    SkippedFigure,
     SourceSpan,
     ValueQualifier,
 )
+from .coverage import find_figures, find_skipped_figures
 from .domains import (
     FINANCE_PACK,
     INSTITUTIONAL_LP_PACK,
@@ -54,6 +56,7 @@ from .runner import (
     ExtractionClientError,
     StructuredModelClient,
     build_chunk_user_prompt,
+    build_recheck_prompt,
     build_system_prompt,
     extract_pages,
 )
@@ -104,6 +107,7 @@ __all__ = [
     "RejectionReason",
     "ReviewItem",
     "ReviewReason",
+    "SkippedFigure",
     "SourceSpan",
     "StructuredModelClient",
     "TableCellRef",
@@ -120,12 +124,15 @@ __all__ = [
     "apply_table_spec_detailed",
     "build_chunk_user_prompt",
     "build_extraction_schema",
+    "build_recheck_prompt",
     "build_system_prompt",
     "build_table_spec_prompts",
     "chunk_page_text",
     "create_client",
     "extract_pages",
     "extract_tables",
+    "find_figures",
+    "find_skipped_figures",
     "get_domain_pack",
     "get_domain_packs",
     "ground_candidates",

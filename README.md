@@ -263,6 +263,23 @@ for item in run.needs_review:
 
 `run.facts` stays strict, so you can ignore `needs_review` if you only want figures with an exact place.
 
+## What did the model skip?
+
+A model can read past a figure without telling you. After every `extract_pages()` run, plain code lists the figures printed on the page and compares them with the answers. Anything never returned is in `run.skipped_figures`, with its place and the words around it. This makes no model call.
+
+```python
+for figure in run.skipped_figures:
+    print(figure.page_number, figure.text, figure.surrounding_text)
+```
+
+Set `recheck_skipped=True` to ask about those figures once more. Passages with nothing skipped get no extra call, and new answers go through the same checks.
+
+```python
+run = await extract_pages(pages, client=client, packs=packs, recheck_skipped=True)
+```
+
+The list covers amounts, percentages, decimals and counts with a common unit, such as `35 days`. Years, dates and note numbers are left out. So are whole numbers with no known unit, such as `781 professional service employees`, so an empty list is a good sign, not proof that nothing is missing.
+
 ## Interactive Demo
 
 A strict BYOK Gradio demo is included in [`hf_space/app.py`](hf_space/app.py). It never reads server environment variables and routes each key strictly to the selected provider.

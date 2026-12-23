@@ -20,7 +20,10 @@ from .contracts import (
     RejectedCandidate,
     RejectionReason,
     ReviewItem,
+    SkippedFigure,
+    SourceSpan,
 )
+from .coverage import find_skipped_figures
 from .grounding import (
     ground_candidates_detailed,
     merge_grounded_facts,
@@ -119,6 +122,20 @@ def build_chunk_user_prompt(chunk: TextChunk, *, pass_number: int = 1) -> str:
     return "\n\n".join(parts)
 
 
+def build_recheck_prompt(chunk: TextChunk, skipped: list[SkippedFigure]) -> str:
+    """Ask again about the figures code found in the passage that the first answer left out."""
+    listed = "\n".join(
+        f"- {' '.join(figure.text.split())!r} in: {' '.join(figure.surrounding_text.split())}" for figure in skipped
+    )
+    return (
+        f"{build_chunk_user_prompt(chunk)}\n\n"
+        "SECOND LOOK: the PASSAGE was already extracted once. These printed figures were left out:\n"
+        f"{listed}\n"
+        "Return one extraction for each listed figure that states a fact, with the words shown around it as context_snippet. "
+        "Leave out a listed figure that is only a date, a reference or a label. Do not return any figure that is not listed."
+    )
+
+
 async def _run_chunk_with_retry(
     client: StructuredModelClient,
     *,
@@ -170,12 +187,17 @@ async def extract_pages(
     extraction_passes: int = 1,
     max_validation_retries: int = 1,
     extra_instructions: str | None = None,
+    recheck_skipped: bool = False,
     semaphore: asyncio.Semaphore | None = None,
 ) -> ExtractionRun:
     """Run strict, source-grounded extraction across document pages in parallel.
 
     Never silently swallows chunk failures: any failed chunk is recorded in `run.chunk_failures`
     and sets `run.is_partial == True`.
+
+    Figures printed on a page that the model never returned are listed in `run.skipped_figures`; plain code finds
+    them, at no model cost. With `recheck_skipped=True`, a passage with skipped figures gets one more call that asks
+    about those figures only, and whatever is still missing stays in the list.
     """
     if not packs:
         raise ValueError("At least one DomainPack is required.")
@@ -213,15 +235,16 @@ async def extract_pages(
     all_rejected: list[RejectedCandidate] = []
     all_failures: list[ChunkFailure] = []
     chunks_processed = 0
+    chunks_rechecked = 0
+    unread_pages: set[int] = set()
     retries_used = 0
 
     for pass_num in range(1, extraction_passes + 1):
         pass_facts: list[GroundedFact] = []
 
-        async def _process_one(
-            page: PageInput, chunk: TextChunk, current_pass: int
+        async def _ask(
+            page: PageInput, chunk: TextChunk, user_prompt: str
         ) -> tuple[list[GroundedFact], list[ReviewItem], list[RejectedCandidate], ChunkFailure | None, int]:
-            user_prompt = build_chunk_user_prompt(chunk, pass_number=current_pass)
             async with sem:
                 try:
                     batch, retries = await _run_chunk_with_retry(
@@ -233,18 +256,13 @@ async def extract_pages(
                         form=form,
                     )
                 except (ExtractionClientError, ValidationError, json.JSONDecodeError, KeyError, TimeoutError, OSError) as exc:
-                    return (
-                        [],
-                        [],
-                        [],
-                        ChunkFailure(
-                            page_number=page.page_number,
-                            chunk_index=chunk.chunk_index,
-                            error_type=type(exc).__name__,
-                            message=str(exc),
-                        ),
-                        0,
+                    failure = ChunkFailure(
+                        page_number=page.page_number,
+                        chunk_index=chunk.chunk_index,
+                        error_type=type(exc).__name__,
+                        message=str(exc),
                     )
+                    return [], [], [], failure, 0
 
             outside = [(item, problem) for item in batch.extractions if (problem := form.out_of_list(item))]
             grounded, review, rejected = ground_candidates_detailed(
@@ -268,14 +286,51 @@ async def extract_pages(
             )
             return grounded, review, rejected, None, retries
 
+        async def _process_one(
+            page: PageInput, chunk: TextChunk, current_pass: int
+        ) -> tuple[list[GroundedFact], list[ReviewItem], list[RejectedCandidate], ChunkFailure | None, int, int]:
+            """Read one chunk, then ask once more about figures it skipped. The last item is how many follow-ups ran."""
+            answer = await _ask(page, chunk, build_chunk_user_prompt(chunk, pass_number=current_pass))
+            facts, review, rejected, failure, retries = answer
+            if failure is not None:
+                unread_pages.add(page.page_number)
+            if failure is not None or not recheck_skipped:
+                return *answer, 0
+            skipped = find_skipped_figures(
+                page.text,
+                page_number=page.page_number,
+                facts=facts,
+                needs_review=review,
+                start=chunk.char_start,
+                end=chunk.char_end,
+            )
+            if not skipped:
+                return *answer, 0
+            more_facts, more_review, more_rejected, failure, more_retries = await _ask(
+                page, chunk, build_recheck_prompt(chunk, skipped)
+            )
+
+            def _was_asked(spots: list[SourceSpan]) -> bool:
+                return any(s.char_start < g.char_end and s.char_end > g.char_start for s in spots for g in skipped)
+
+            return (
+                facts + [f for f in more_facts if _was_asked([f.source])],
+                review + [i for i in more_review if _was_asked(list(i.possible_sources))],
+                rejected + more_rejected,
+                failure,  # the first answer is kept even if the follow-up call failed
+                retries + more_retries,
+                1,
+            )
+
         tasks = [
             _process_one(page, chunk, pass_num)
             for page, chunks in active_pages
             for chunk in chunks
         ]
         results = await asyncio.gather(*tasks)
-        for grounded, review, rejected, failure, retries in results:
+        for grounded, review, rejected, failure, retries, asked_again in results:
             chunks_processed += 1
+            chunks_rechecked += asked_again
             retries_used += retries
             pass_facts.extend(grounded)
             all_review.extend(review)
@@ -286,15 +341,21 @@ async def extract_pages(
         all_pass_facts.append(pass_facts)
 
     merged_facts = merge_grounded_facts(all_pass_facts)
-    failed_pages = {f.page_number for f in all_failures}
-    pages_read = sum(1 for page, _ in active_pages if page.page_number not in failed_pages)
+    merged_review = merge_review_items(all_review, merged_facts)
+    pages_read = sum(1 for page, _ in active_pages if page.page_number not in unread_pages)
+    skipped_figures = [
+        figure
+        for page, _ in active_pages
+        for figure in find_skipped_figures(page.text, page_number=page.page_number, facts=merged_facts, needs_review=merged_review)
+    ]
 
     return ExtractionRun(
         document_id=document_id,
         domains=tuple(p.domain for p in packs),
         facts=tuple(merged_facts),
-        needs_review=tuple(merge_review_items(all_review, merged_facts)),
+        needs_review=tuple(merged_review),
         rejected=tuple(all_rejected),
+        skipped_figures=tuple(skipped_figures),
         chunk_failures=tuple(all_failures),
         pages_total=len(pages),
         pages_read=pages_read,
@@ -302,5 +363,5 @@ async def extract_pages(
         chunks_processed=chunks_processed,
         retries_used=retries_used,
         model_id=getattr(client, "model_id", None),
-        metadata={"extraction_passes": extraction_passes, "max_char_buffer": max_char_buffer},
+        metadata={"extraction_passes": extraction_passes, "max_char_buffer": max_char_buffer, "chunks_rechecked": chunks_rechecked},
     )

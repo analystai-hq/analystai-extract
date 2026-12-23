@@ -433,6 +433,19 @@ class DomainPack(BaseModel):
         )
 
 
+class SkippedFigure(BaseModel):
+    """A figure printed on the page that no fact or review item reports. Found by code, so it has no metric name."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    page_number: int = Field(gt=0)
+    char_start: int = Field(ge=0)
+    char_end: int = Field(gt=0)
+    text: str = Field(min_length=1)
+    value: float
+    surrounding_text: str
+
+
 class ChunkFailure(BaseModel):
     """Explicit record of a failed chunk call; never silently swallowed."""
 
@@ -454,6 +467,7 @@ class ExtractionRun(BaseModel):
     facts: tuple[GroundedFact, ...] = ()
     needs_review: tuple[ReviewItem, ...] = ()
     rejected: tuple[RejectedCandidate, ...] = ()
+    skipped_figures: tuple[SkippedFigure, ...] = ()
     chunk_failures: tuple[ChunkFailure, ...] = ()
     pages_total: int = 0
     pages_read: int = 0

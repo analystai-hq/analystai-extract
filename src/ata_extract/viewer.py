@@ -68,6 +68,17 @@ def _render_review(run: ExtractionRun) -> str:
     return f"<section class='page'><h3>Needs review ({len(run.needs_review)})</h3><ul>{rows}</ul></section>"
 
 
+def _render_skipped(run: ExtractionRun) -> str:
+    """List the printed figures that the model never returned."""
+    if not run.skipped_figures:
+        return ""
+    rows = "".join(
+        f"<li>Page {figure.page_number}: <b>{html.escape(figure.text)}</b> in: {html.escape(' '.join(figure.surrounding_text.split()))}</li>"
+        for figure in run.skipped_figures
+    )
+    return f"<section class='page'><h3>Printed but not extracted ({len(run.skipped_figures)})</h3><ul>{rows}</ul></section>"
+
+
 def render_audit_html(run: ExtractionRun, pages: list[PageInput]) -> str:
     """Render a clean, self-contained HTML report showing every grounded fact on its source page."""
     facts_by_page: dict[int, list[GroundedFact]] = defaultdict(list)
@@ -96,8 +107,9 @@ def render_audit_html(run: ExtractionRun, pages: list[PageInput]) -> str:
         ".text{white-space:pre-wrap;font-family:ui-monospace,SFMono-Regular,monospace;font-size:13px;line-height:1.6;margin:0;}"
         "</style></head><body>"
         f"<h1>{doc_title}</h1>"
-        f"<div class='meta'>Domains: {domains} | Grounded: {len(run.facts)} | Needs review: {len(run.needs_review)} | Rejected: {len(run.rejected)} | Chunk failures: {len(run.chunk_failures)}</div>"
+        f"<div class='meta'>Domains: {domains} | Grounded: {len(run.facts)} | Needs review: {len(run.needs_review)} | Rejected: {len(run.rejected)} | Not extracted: {len(run.skipped_figures)} | Chunk failures: {len(run.chunk_failures)}</div>"
         + _render_review(run)
+        + _render_skipped(run)
         + "".join(page_blocks)
         + "</body></html>"
     )
