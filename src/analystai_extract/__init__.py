@@ -114,7 +114,6 @@ __all__ = [
     "TextChunk",
     "ValueQualifier",
     "__version__",
-    "__version__",
     "apply_table_spec",
     "apply_table_spec_detailed",
     "build_chunk_user_prompt",
