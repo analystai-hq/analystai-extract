@@ -54,7 +54,7 @@ Script: [`run_equal_prompt_bench.py`](benchmarks/run_equal_prompt_bench.py). Eve
 
 ### Real SEC filings
 
-30 full pages from 10-K and 10-Q filings: income statements, balance sheets and cash flows from 3M, Block, Coca-Cola, Nike and others, taken from [FinanceBench](https://github.com/patronus-ai/financebench). 1,680 numbers are scored. A number is right when its size, sign and year are right. Two runs each on 2026-12-23, averages, `openai/gpt-6-luna`.
+30 full pages, 29 from 10-K annual reports and one from an earnings release: income statements, balance sheets and cash flows from 3M, Block, Coca-Cola, Nike and others, taken from [FinanceBench](https://github.com/patronus-ai/financebench). 1,680 numbers are scored. A number is right when its size, sign and year are right. Two runs each on 2026-12-23, averages, `openai/gpt-6-luna`.
 
 | Table with its columns intact | Right, of 1,680 | Returned without a year | Cost, 30 pages | Seconds |
 |---|---:|---:|---:|---:|

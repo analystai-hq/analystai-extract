@@ -1,4 +1,4 @@
-"""Income statements, balance sheets and cash flows from real 10-K and 10-Q filings, both libraries, every number scored.
+"""Income statements, balance sheets and cash flows from real company filings, both libraries, every number scored.
 
 Pages come from FinanceBench at a pinned commit; `sec_pages.py` works out the right answers with plain rules.
 
