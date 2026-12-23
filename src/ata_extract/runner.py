@@ -278,7 +278,7 @@ async def extract_pages(
     max_validation_retries: int = 1,
     extra_instructions: str | None = None,
     recheck_skipped: bool = False,
-    rebuild_tables: bool = False,
+    rebuild_tables: bool | None = None,
     semaphore: asyncio.Semaphore | None = None,
 ) -> ExtractionRun:
     """Run strict, source-grounded extraction across document pages in parallel.
@@ -290,9 +290,10 @@ async def extract_pages(
     them, at no model cost. With `recheck_skipped=True`, a passage with skipped figures gets one more call that asks
     about those figures only, and whatever is still missing stays in the list.
 
-    With `rebuild_tables=True`, tables that can be read with certainty from the page text take the `extract_tables`
-    route: one short call explains the columns, then code copies the numbers. Those facts are named after their row
-    label. Everything else on the page is read by the model as usual.
+    Tables that can be read with certainty from the page text take the `extract_tables` route: one short call explains
+    the columns, then code copies the numbers. Those facts are named after their row label. Everything else on the page
+    is read by the model. `rebuild_tables=False` switches this off. Left unset, it is also off when
+    `extra_instructions` are given, because copied tables do not follow them; `rebuild_tables=True` forces it on.
     """
     if not packs:
         raise ValueError("At least one DomainPack is required.")
@@ -307,6 +308,8 @@ async def extract_pages(
     schema = build_extraction_schema(packs)
     sem = semaphore if semaphore is not None else asyncio.Semaphore(max_concurrency)
 
+    if rebuild_tables is None:
+        rebuild_tables = not (extra_instructions and extra_instructions.strip())
     found = {
         page.page_number: find_text_tables(page.text, page_number=page.page_number, source_label=page.source_label)
         for page in pages

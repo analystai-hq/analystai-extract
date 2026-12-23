@@ -90,8 +90,8 @@ class _Model:
         return schema.model_validate({"row_is_metric": True, "columns": columns})
 
 
-async def _run(model: _Model) -> Any:
-    return await extract_pages([PageInput(page_number=4, text=BY_LINE)], client=model, packs=[FINANCE_PACK], rebuild_tables=True)
+async def _run(model: _Model, **settings: Any) -> Any:
+    return await extract_pages([PageInput(page_number=4, text=BY_LINE)], client=model, packs=[FINANCE_PACK], **settings)
 
 
 async def test_code_copies_the_numbers_and_the_model_reads_the_rest() -> None:
@@ -115,12 +115,23 @@ async def test_table_that_is_not_read_completely_goes_to_the_model(model: _Model
 
 async def test_per_share_rows_take_their_unit_from_the_heading() -> None:
     text = "Years ended December 31, 2018 2017 2016\nRevenue 900 800 700\nCosts 1 2 3\nBasic earnings per share:\nNet income $ 6.96 $ 3.91 $ 3.43\nDiluted 6.95 3.90 3.42\n"
-    run = await extract_pages([PageInput(page_number=1, text=text)], client=_Model(), packs=[FINANCE_PACK], rebuild_tables=True)
+    run = await extract_pages([PageInput(page_number=1, text=text)], client=_Model(), packs=[FINANCE_PACK])
     units = {f.source.verbatim_quote: f.unit for f in run.facts}
     assert (units["900"], units["$ 6.96"], units["6.95"]) == ("USD millions", "USD/share", "USD/share")
 
 
-async def test_off_by_default() -> None:
+@pytest.mark.parametrize(
+    ("settings", "rebuilt"),
+    [
+        ({}, 1),
+        ({"rebuild_tables": False}, 0),
+        ({"extra_instructions": "Only extract net income."}, 0),  # copied tables cannot follow instructions
+        ({"extra_instructions": "  "}, 1),
+        ({"extra_instructions": "Only extract net income.", "rebuild_tables": True}, 1),
+    ],
+)
+async def test_automatic_with_an_off_switch(settings: dict[str, Any], rebuilt: int) -> None:
     model = _Model()
-    run = await extract_pages([PageInput(page_number=4, text=BY_LINE)], client=model, packs=[FINANCE_PACK])
-    assert run.metadata["tables_rebuilt"] == 0 and "5,363" in model.page_prompts[0]
+    run = await _run(model, **settings)
+    assert run.metadata["tables_rebuilt"] == rebuilt
+    assert ("5,363" in "".join(model.page_prompts)) == (rebuilt == 0)

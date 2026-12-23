@@ -74,17 +74,17 @@ Script: [`run_equal_prompt_bench.py`](benchmarks/run_equal_prompt_bench.py). Eve
 
 | Raw page text, columns lost | Right, of 1,680 | Returned without a year | Cost, 30 pages | Seconds |
 |---|---:|---:|---:|---:|
-| `analystai-extract`, `extract_pages` | 1,605 | 0 | $0.160 | 343 |
-| with `recheck_skipped=True` | 1,651 | 0 | $0.176 | 373 |
-| with `rebuild_tables=True` | **1,679** | 0 | **$0.047** | **112** |
+| `analystai-extract`, `extract_pages` | **1,679** | 0 | **$0.047** | **112** |
+| with `rebuild_tables=False` | 1,605 | 0 | $0.160 | 343 |
+| with `rebuild_tables=False, recheck_skipped=True` | 1,651 | 0 | $0.176 | 373 |
 | `langextract`, whole page in one call | 1,141 | 539 | $0.094 | 179 |
 | `langextract`, 2,500-character chunks | 1,114 | 506 | $0.101 | 181 |
 | **Both told to think less, `reasoning_effort="low"`** | | | | |
-| `analystai-extract`, `rebuild_tables=True` | **1,679** | 0 | **$0.030** | **66** |
+| `analystai-extract`, `extract_pages` | **1,679** | 0 | **$0.030** | **66** |
 | `langextract`, whole page in one call | 1,114 | 564 | $0.067 | 104 |
 
 - **`langextract` finds nearly every number**, with the right sign. What it loses is the year. When a page is cut into chunks, later chunks no longer show the column headers. `analystai-extract` sends the top of the page with every chunk.
-- **By default raw pages are slow and costly for us**, because the model has to write out every number. With `rebuild_tables=True`, code finds the table in the text and copies the numbers. See [Tables inside plain page text](#tables-inside-plain-page-text).
+- **Code copies the table numbers.** It finds the table in the raw text, so the model does not have to write out every number. With `rebuild_tables=False` the model writes them all, which is slower and costs more. See [Tables inside plain page text](#tables-inside-plain-page-text).
 - **Dense raw pages need our default 1,200-character chunks.** At 2,500, some answers passed the 8,192-token output limit, and those chunks were reported in `run.chunk_failures`.
 - The right answers were worked out by plain rules from pages with clear year columns, so harder layouts are not covered. Row labels and the PDF table parsing step are not scored.
 
@@ -315,10 +315,10 @@ The list covers amounts, percentages, decimals and counts with a common unit, su
 
 ## Tables inside plain page text
 
-PDF text loses table columns. With `rebuild_tables=True`, plain code looks for year columns in the page text and rebuilds the table. The model gets one short call to explain the columns, and code copies the numbers.
+PDF text loses table columns. By default, plain code looks for year columns in the page text and rebuilds the table. The model gets one short call to explain the columns, and code copies the numbers.
 
 ```python
-run = await extract_pages(pages, client=client, packs=packs, rebuild_tables=True)
+run = await extract_pages(pages, client=client, packs=packs, rebuild_tables=False)  # let the model read everything
 ```
 
 - Only tables with clear, different years as columns are rebuilt, and only rows with one number for each column. Everything else is read by the model as before.
@@ -326,7 +326,7 @@ run = await extract_pages(pages, client=client, packs=packs, rebuild_tables=True
 - These facts are named after their printed row label, not a name from the sector pack, and have `source.grounding_method == "table_cell"`.
 - Checked without a model on 89 filing pages: code placed 4,816 of 4,963 numbers, all with the right sign and year. We also printed 576 tables from TAT-QA and FinQA as plain text in two layouts. No cell was given a wrong year.
 
-It is off by default. `find_text_tables(text)` returns the rebuilt tables on their own.
+Copied tables do not follow `extra_instructions`, so when you pass any, the model reads the tables too. Set `rebuild_tables=True` to copy them anyway. `find_text_tables(text)` returns the rebuilt tables on their own.
 
 ## Cheaper and faster runs
 

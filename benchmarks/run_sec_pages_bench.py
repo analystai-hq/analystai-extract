@@ -11,7 +11,7 @@ Instructions, model and 5 workers are the same as in `run_equal_prompt_bench.py`
 part of a page loses its year headers.
 A number counts as right when its size, sign and year are right. The year must be in the period field that came back.
 Whether the row label is right is not scored.
-`ours+rebuilt-tables` finds tables with its own code, not with `sec_pages.py`, but both rely on clear year columns.
+`ours` runs with `rebuild_tables=False`. `ours+rebuilt-tables` is the library default: it finds tables with its own code, not with `sec_pages.py`, but both rely on clear year columns.
 
 Run:
     PYTHONPATH=.:src uv run --with pydantic --with "langextract[openai]==1.7.2" python benchmarks/run_sec_pages_bench.py --input raw
