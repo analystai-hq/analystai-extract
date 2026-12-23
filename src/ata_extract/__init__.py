@@ -39,6 +39,7 @@ from .domains import (
     list_domains,
 )
 from .grounding import ground_candidates, locate_verbatim_span, merge_grounded_facts
+from .packs import load_pack, save_pack
 from .providers import create_client
 from .runner import (
     ExtractionClientError,
@@ -116,9 +117,11 @@ __all__ = [
     "get_domain_packs",
     "ground_candidates",
     "list_domains",
+    "load_pack",
     "locate_verbatim_span",
     "merge_grounded_facts",
     "parse_table_cell_number",
     "render_audit_html",
+    "save_pack",
     "strip_json_fence",
 ]

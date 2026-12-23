@@ -16,15 +16,18 @@ pack = get_domain_pack("real_estate").extend(party_roles=["sublessor"], canonica
 
 ## Suggest a sector
 
-Copy [`real_estate.py`](src/ata_extract/domains/real_estate.py) and change five things:
+A sector is one file. No Python needed.
 
-1. **Instructions:** what to look for, and what is easy to confuse.
-2. **`canonical_metrics`:** the names each figure should be filed under.
-3. **`fields`:** the optional blanks this sector needs. Leave out the rest, because every field costs tokens on every call.
-4. **`categories`, `party_roles`, `qualifiers`:** the allowed answers. Names are lower case with underscores.
-5. **One example:** a short invented passage with its correct answers. Do not paste text from a private document.
+Copy [`real_estate.toml`](src/ata_extract/domains/real_estate.toml) in the same folder, name it after your sector, and change:
 
-Then add the sector to `ExtractionDomain` in `contracts.py` and to the registry in `domains/__init__.py`.
+1. **`domain` and `title`:** `domain` must match the file name.
+2. **`instructions`:** what to look for, and what is easy to confuse.
+3. **`canonical_metrics`:** the names each figure should be filed under.
+4. **`fields`:** the optional blanks this sector needs. Leave out the rest, because every field costs tokens on every call.
+5. **`categories`, `party_roles`, `qualifiers`:** the allowed answers. Use existing names where they fit, or add your own in lower case with underscores.
+6. **`examples`:** a short invented passage with its correct answers. Do not paste text from a private document.
+
+The library finds the file by itself, and the tests check it.
 
 ## What we check before merging
 

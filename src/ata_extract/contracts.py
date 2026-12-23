@@ -254,7 +254,7 @@ class DomainPack(BaseModel):
 
     model_config = ConfigDict(frozen=True, extra="forbid")
 
-    domain: ExtractionDomain | str = Field(min_length=1)
+    domain: ExtractionDomain | str = Field(union_mode="left_to_right")
     title: str
     instructions: str
     canonical_metrics: tuple[str, ...]
@@ -326,6 +326,56 @@ class DomainPack(BaseModel):
             categories=_add(self.categories, categories, FactCategory),
             party_roles=_add(self.party_roles, roles, PartyRole),
             qualifiers=_add(self.qualifiers, quals, ValueQualifier),
+        )
+
+    def without(
+        self,
+        *,
+        canonical_metrics: Iterable[str] = (),
+        fields: Iterable[str] = (),
+        categories: Iterable[str] = (),
+        party_roles: Iterable[str] = (),
+        qualifiers: Iterable[str] = (),
+    ) -> DomainPack:
+        """Return a copy without these metrics, fields or allowed values. Examples that use them are left out too."""
+
+        def _drop(name: str, current: Iterable[str], extra: Iterable[str]) -> tuple[str, ...]:
+            have, gone = tuple(str(v) for v in current), {str(v) for v in extra}
+            if gone - set(have):
+                raise ValueError(f"{sorted(gone - set(have))} not in this pack's {name}.")
+            return tuple(v for v in have if v not in gone)
+
+        lists: dict[str, tuple[Iterable[str], Iterable[str]]] = {
+            "fields": (fields, OPTIONAL_FIELDS),
+            "categories": (categories, FactCategory),
+            "party_roles": (party_roles, PartyRole),
+            "qualifiers": (qualifiers, ValueQualifier),
+        }
+        changes: dict[str, Any] = {}
+        gone_values: dict[str, set[str]] = {}
+        for name, (extra, everything) in lists.items():
+            removed = tuple(extra)
+            if removed:
+                current = getattr(self, name)
+                changes[name] = _drop(name, everything if current is None else current, removed)
+                gone_values[name] = {str(v) for v in removed}
+
+        def _still_fits(item: RawExtractionCandidate) -> bool:
+            used = item.model_dump(mode="json", exclude_defaults=True)
+            return not (
+                gone_values.get("fields", set()) & set(used)
+                or used["category"] in gone_values.get("categories", set())
+                or used.get("party_role") in gone_values.get("party_roles", set())
+                or used.get("qualifier") in gone_values.get("qualifiers", set())
+            )
+
+        return DomainPack(
+            **{
+                **{name: getattr(self, name) for name in type(self).model_fields},
+                "canonical_metrics": _drop("canonical_metrics", self.canonical_metrics, canonical_metrics),
+                "examples": tuple(s for s in self.examples if all(map(_still_fits, s.extractions))),
+                **changes,
+            }
         )
 
 

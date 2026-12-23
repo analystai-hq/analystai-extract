@@ -214,21 +214,32 @@ vllm_client = OpenAICompatibleStructuredClient(
 
 A pack decides which fields the model fills in and which answers it may choose from. Finance asks about `guidance` and `pro_forma`. Real estate asks about `asking` rents, tenants and landlords. With several packs, the model gets the lists of all of them.
 
-Add your own values to a built-in pack:
+**Change a line in your code.** Add what is missing, remove what you do not need:
 
 ```python
-from analystai_extract import build_extraction_schema, get_domain_pack
+from analystai_extract import get_domain_pack
 
-pack = get_domain_pack("real_estate").extend(
-    party_roles=["sublessor"],
-    canonical_metrics=["parking_ratio"],
+pack = (
+    get_domain_pack("real_estate")
+    .extend(party_roles=["sublessor"], canonical_metrics=["parking_ratio"])
+    .without(qualifiers=["prime"])
 )
-print(build_extraction_schema([pack]).model_json_schema())  # exactly what the model is asked to fill in
 ```
+
+**Or keep your sector in a file.** Every built-in sector is one plain [TOML file](src/ata_extract/domains/real_estate.toml). Save a copy, edit it, load it:
+
+```python
+from analystai_extract import get_domain_pack, load_pack, save_pack
+
+save_pack(get_domain_pack("real_estate"), "hotels.toml")  # edit this file, starting with its domain name
+pack = load_pack("hotels.toml")  # mistakes are named here, before any model call
+```
+
+Pass the result in `packs=[...]`, alone or next to a built-in sector. `build_extraction_schema([pack]).model_json_schema()` shows exactly what the model is asked to fill in.
 
 If the model answers with a value outside the lists, `extract_pages` asks once more. If it still does not fit, that fact goes to `run.rejected` with the reason `value_not_in_pack`, and the other facts are kept. For `extract_tables`, the table is recorded in `failures`.
 
-For a new sector, pass your own `DomainPack(domain="your_domain", ...)`. A pack that declares no lists gets every built-in field and value.
+A pack that declares no lists gets every built-in field and value.
 
 **Missing a role, a qualifier or a whole sector?** [Suggest it](https://github.com/analystai-hq/analystai-extract/issues/new?template=suggest-a-value.yml), or see [`CONTRIBUTING.md`](CONTRIBUTING.md).
 

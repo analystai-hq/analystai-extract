@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -25,7 +26,9 @@ from ata_extract import (
     get_domain_pack,
     get_domain_packs,
     list_domains,
+    load_pack,
     render_audit_html,
+    save_pack,
 )
 
 TEXT = "Harbor Clinic Trust reported 412 enrolled patients in 2025, with Norwick Labs as sublessor of the site."
@@ -154,3 +157,55 @@ def test_pack_mistakes_are_caught_when_the_pack_is_created(change: dict[str, Any
 def test_all_packs_together_never_exceed_the_full_form() -> None:
     together = json.dumps(build_extraction_schema(get_domain_packs()).model_json_schema())
     assert len(together) < len(json.dumps(RawExtractionBatch.model_json_schema()))
+
+
+@pytest.mark.parametrize("domain", list_domains())
+def test_a_sector_survives_saving_and_loading(domain: str, tmp_path: Path) -> None:
+    pack = get_domain_pack(domain)
+    assert load_pack(save_pack(pack, tmp_path / "copy.toml")) == pack
+
+
+def test_every_sector_file_is_named_after_its_domain() -> None:
+    folder = Path(__file__).parents[1] / "src/ata_extract/domains"
+    assert {f.stem for f in folder.glob("*.toml")} == {str(d) for d in list_domains()}
+
+
+def test_saving_never_overwrites_and_mistakes_in_a_file_are_named(tmp_path: Path) -> None:
+    path = save_pack(get_domain_pack("real_estate"), tmp_path / "hotels.toml")
+    with pytest.raises(FileExistsError):
+        save_pack(get_domain_pack("finance"), path)
+    good = path.read_text(encoding="utf-8")
+    for old, new, message in (
+        ("party_roles", "party_rolls", "party_rolls"),
+        ('party_role = "tenant"', 'party_role = "tennant"', "tennant"),
+        ('verbatim_quote = "7.6%"', 'verbatim_quote = "7.7%"', "7.7%"),
+        ("title =", "title", "not valid TOML"),
+    ):
+        path.write_text(good.replace(old, new), encoding="utf-8")
+        with pytest.raises(ValueError, match=message):
+            load_pack(path)
+
+
+@pytest.mark.asyncio
+async def test_edited_file_runs_next_to_a_built_in_sector(tmp_path: Path) -> None:
+    path = save_pack(get_domain_pack("real_estate"), tmp_path / "hotels.toml")
+    text = path.read_text(encoding="utf-8").replace('domain = "real_estate"', 'domain = "hotels"').replace('"landlord"', '"franchisor"')
+    path.write_text(text, encoding="utf-8")
+    client = _Client({"extractions": [{"category": "counterparty_role", "metric_or_field": "franchisor", "verbatim_quote": "Norwick Labs", "party_role": "franchisor"}]})
+    run = await extract_pages([PageInput(page_number=1, text=TEXT)], client=client, packs=[load_pack(path), get_domain_pack("finance")])
+    assert (run.facts[0].domain, run.facts[0].party_role) == ("hotels", "franchisor")
+
+
+def test_without_removes_values_and_the_examples_that_used_them() -> None:
+    pack = get_domain_pack("real_estate")
+    assert "prime" not in _properties([pack.without(qualifiers=["prime"])])["qualifier"]["enum"]
+    assert pack.without(qualifiers=["prime"]).examples == pack.examples
+    slim = pack.without(fields=["attributes"], party_roles=["tenant"])
+    assert "attributes" not in _properties([slim]) and slim.examples == ()
+    with pytest.raises(ValueError, match="sublessor"):
+        pack.without(party_roles=["sublessor"])
+
+
+def test_unknown_sector_name_lists_the_choices() -> None:
+    with pytest.raises(ValueError, match="real_estate"):
+        get_domain_pack("hotels")
