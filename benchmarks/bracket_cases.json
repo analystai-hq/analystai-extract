@@ -1,0 +1,82 @@
+[
+ {
+  "text": "Net result for the year was (3.4) million euro.",
+  "value": -3.4,
+  "meaning": "negative"
+ },
+ {
+  "text": "Operating profit was ($12.6 million) in 2023, against $4.1 million in 2022.",
+  "value": -12.6,
+  "meaning": "negative"
+ },
+ {
+  "text": "Adjusted EBITDA came to $(8.2) million for the quarter.",
+  "value": -8.2,
+  "meaning": "negative"
+ },
+ {
+  "text": "Free cash flow was (USD 47.5 million) after the plant expansion.",
+  "value": -47.5,
+  "meaning": "negative"
+ },
+ {
+  "text": "Operating margin was (6.3)% compared with 2.1% a year earlier.",
+  "value": -6.3,
+  "meaning": "negative"
+ },
+ {
+  "text": "Net income (loss) was ($21.9 million) for fiscal 2024.",
+  "value": -21.9,
+  "meaning": "negative"
+ },
+ {
+  "text": "Cash flow from operations: £(15.7)m.",
+  "value": -15.7,
+  "meaning": "negative"
+ },
+ {
+  "text": "Return on equity was (9.8%) in the second half.",
+  "value": -9.8,
+  "meaning": "negative"
+ },
+ {
+  "text": "We invested 3.0 million Euro ($3.4 million) in a robotics company.",
+  "value": 3.4,
+  "meaning": "not negative"
+ },
+ {
+  "text": "Share-based payment amounted to $4.3 million in total (2018 $19.6 million).",
+  "value": 19.6,
+  "meaning": "not negative"
+ },
+ {
+  "text": "The plant cost GBP 52 million (USD 66.3 million) to build.",
+  "value": 66.3,
+  "meaning": "not negative"
+ },
+ {
+  "text": "Services made up most of revenue ($71.8 million) in 2024.",
+  "value": 71.8,
+  "meaning": "not negative"
+ },
+ {
+  "text": "Net debt fell to $310 million (2022: $455 million).",
+  "value": 455,
+  "meaning": "not negative"
+ },
+ {
+  "text": "One customer (14% of sales) renewed its contract.",
+  "value": 14,
+  "meaning": "not negative"
+ },
+ {
+  "text": "The dividend was SEK 6.50 ($0.62) per share.",
+  "value": 0.62,
+  "meaning": "not negative"
+ },
+ {
+  "text": "The purchase price (EUR 88.4 million) was paid in cash.",
+  "value": 88.4,
+  "meaning": "not negative"
+ }
+]

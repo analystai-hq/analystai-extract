@@ -67,16 +67,17 @@ def build_system_prompt(packs: list[DomainPack], *, extra_instructions: str | No
         "4. Only extract facts explicitly printed in the PASSAGE. Use PAGE_HEADER and PREVIOUS_TAIL only to inherit table column headers, currency/scale banners (e.g. '$ in millions'), or subject names.",
         "5. Never extract numbers from rhetorical questions, hypotheticals, or empty boilerplate.",
         "6. Leave out any field that is not printed or does not apply.",
+        "7. Brackets have two meanings. A result printed in brackets, such as 'net result (7.1)', is negative: quote it with its brackets and give a negative value. A conversion, an earlier year or a side note, such as 'CHF 20 million ($22 million)' or 'one tenant (31% of rent)', is not negative: quote the number without the brackets and give a positive value.",
     ]
     fields = pack_form(packs).fields
     if {"precision", "change"} & fields:
         sections.append(
-            "7. Copy the words that change a number's meaning into verbatim_quote: 'approximately 13%', 'over $1 billion', 'decreased $352 million', 'net loss of $5 million'. Do this only when those words stand next to the number. If they are further away, quote the number alone and still set the field. "
+            "8. Copy the words that change a number's meaning into verbatim_quote: 'approximately 13%', 'over $1 billion', 'decreased $352 million', 'net loss of $5 million'. Do this only when those words stand next to the number. If they are further away, quote the number alone and still set the field. "
             "For a change, value_numeric is the number as printed and change gives the direction."
         )
     if {"stand_in", "stand_in_definition_quote"} <= fields:
         sections.append(
-            "8. If a company refers to itself as 'we' or 'the Company', set stand_in and copy the defining sentence into stand_in_definition_quote."
+            "9. If a company refers to itself as 'we' or 'the Company', set stand_in and copy the defining sentence into stand_in_definition_quote."
         )
 
     for pack in packs:

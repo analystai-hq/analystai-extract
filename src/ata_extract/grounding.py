@@ -68,8 +68,28 @@ _NON_NEGATIVE_METRICS = frozenset(
 
 
 _CURRENCY_CODES = "USD|EUR|GBP|SGD|VND|AUD|CAD|CHF|JPY|CNY|HKD"
-_CODE_FIRST_RE = re.compile(rf"(?:{_CURRENCY_CODES})\b")
-_CODE_LAST_RE = re.compile(rf"\b(?:{_CURRENCY_CODES})\s*$")
+_CODE_FIRST_RE = re.compile(rf"(?:{_CURRENCY_CODES})\b|(?:US|HK|A|C|S)\$")
+_CODE_LAST_RE = re.compile(rf"\b(?:(?:{_CURRENCY_CODES})|(?:US|HK|A|C|S)(?=\$|$))[$€£¥₫\s]*$")
+
+
+_CURRENCY_NAMES = {"$": "USD", "US$": "USD", "€": "EUR", "EURO": "EUR", "EUROS": "EUR", "£": "GBP", "¥": "JPY", "₫": "VND"}
+_CURRENCY = rf"(?:US\$|[$€£¥₫]|\b(?:{_CURRENCY_CODES}|SEK|NOK|DKK|INR|TRY|THB|euros?)\b)"
+_AMOUNT = r"\d[\d,]*(?:\.\d+)?(?:\s?(?:thousand|million|billion|trillion|bn|mn|m|k)\b)?"
+_MONEY = rf"(?:(?P<before>{_CURRENCY})\s?{_AMOUNT}|{_AMOUNT}\s?(?P<after>{_CURRENCY}))"
+_MONEY_THEN_BRACKET_RE = re.compile(rf"(?<![-\u2212(\d.,]){_MONEY}\s?$", re.IGNORECASE)
+_MONEY_ONLY_RE = re.compile(rf"\s*{_MONEY}\s*$", re.IGNORECASE)
+
+
+def _is_conversion(text: str, bracket: int) -> bool:
+    """True for 'SEK 6.50 ($0.62)': an amount, then the same amount in brackets in another currency. Not a minus."""
+    close = text.find(")", bracket)
+    first = _MONEY_THEN_BRACKET_RE.search(text[max(0, bracket - 40) : bracket])
+    second = _MONEY_ONLY_RE.match(text[bracket + 1 : close]) if close > 0 else None
+    if not first or not second:
+        return False
+    names = [(m["before"] or m["after"]).upper() for m in (first, second)]
+    one, two = (_CURRENCY_NAMES.get(name, name) for name in names)
+    return one != two
 
 
 def _is_valid_match_boundary(haystack: str, needle: str, start: int, end: int, *, allow_brackets: bool = False) -> bool:
@@ -96,7 +116,7 @@ def _is_valid_match_boundary(haystack: str, needle: str, start: int, end: int, *
             if scan >= 0 and haystack[scan] in {"-", "\u2212"} and (scan == 0 or not haystack[scan - 1].isalnum()):
                 # Reject dropped unary minus (but allow range separator like '$450M-$475M' where a digit/unit precedes '-')
                 return False
-            if scan >= 0 and haystack[scan] == "(" and not allow_brackets:
+            if scan >= 0 and haystack[scan] == "(" and not allow_brackets and not _is_conversion(haystack, scan):
                 # Check if a matching ')' closes right after this number/unit (e.g. '($14.2)' or '(15%)')
                 rscan = end
                 while rscan < len(haystack) and haystack[rscan] in "%x \t":

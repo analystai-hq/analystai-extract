@@ -259,7 +259,7 @@ for item in run.needs_review:
 ```
 
 - `location_unclear`: the same figure is printed more than once and the answer does not say which one. Every possible place is listed.
-- `sign_unclear`: the figure sits in brackets with words, such as `3.0 million Euro ($3.4 million)`. Brackets can mean a negative figure, so the printed value is kept and flagged. A bare `(3.4)` read as positive is still rejected.
+- `sign_unclear`: the figure sits in brackets with words, such as `most of revenue ($71.8 million)`. Brackets can mean a negative figure, so the printed value is kept and flagged. A currency conversion such as `3.0 million Euro ($3.4 million)` is recognised and stays a normal fact. A bare `(3.4)` read as positive is still rejected.
 
 `run.facts` stays strict, so you can ignore `needs_review` if you only want figures with an exact place.
 

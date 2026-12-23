@@ -54,8 +54,8 @@ def test_clear_context_is_still_a_fact() -> None:
 @pytest.mark.parametrize(
     ("text", "quote", "value"),
     [
-        ("We invested 3.0 million Euro ($3.4 million) in a company.", "$3.4 million", 3.4),
-        ("We invested 3.0 million Euro ($3.4 million) in a company.", "($3.4 million)", 3.4),
+        ("Most of revenue ($71.8 million) came from services.", "$71.8 million", 71.8),
+        ("Most of revenue ($71.8 million) came from services.", "($71.8 million)", 71.8),
         ("Amortisation was $4.3 million in total (2018 $19.6 million).", "2018 $19.6 million", 19.6),
         ("Net result for the year was ($3.4 million).", "$3.4 million", 3.4),
     ],
@@ -66,7 +66,36 @@ def test_words_in_brackets_are_kept_with_the_sign_flagged(text: str, quote: str,
     assert review[0].reason == "sign_unclear" and review[0].fact.value_numeric == value
 
 
-@pytest.mark.parametrize("text", ["Loss (3.4) in 2019.", "Loss ($3.4) in 2019.", "Loss (USD 3.4) in 2019."])
+@pytest.mark.parametrize(
+    ("text", "quote", "value"),
+    [
+        ("We invested 3.0 million Euro ($3.4 million) in a company.", "$3.4 million", 3.4),
+        ("The dividend was SEK 6.50 ($0.62) per share.", "$0.62", 0.62),
+        ("The plant cost £52 million (USD 66.3 million).", "USD 66.3 million", 66.3),
+        ("The plant cost £52 million (USD 66.3 million).", "66.3 million", 66.3),
+    ],
+)
+def test_a_conversion_is_a_plain_fact(text: str, quote: str, value: float) -> None:
+    facts, review, rejected = _split(text, _answer(quote, value))
+    assert [f.value_numeric for f in facts] == [value] and not review and not rejected
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Results were $5.1 ($3.4) and $2.0.",  # Same currency: two years side by side
+        "Results were $5.1 (US$3.4).",
+        "In 2023 ($3.4) was lost.",  # A year, not an amount
+        "Result EUR (5.0) ($3.4).",  # The first amount is negative too
+        "Result -€5.0 ($3.4).",
+    ],
+)
+def test_other_brackets_after_a_number_are_not_conversions(text: str) -> None:
+    facts, review, rejected = _split(text, _answer("3.4", 3.4))
+    assert not facts and not review and rejected
+
+
+@pytest.mark.parametrize("text", ["Loss (3.4) in 2019.", "Loss ($3.4) in 2019.", "Loss (USD 3.4) in 2019.", "Loss (US$3.4) in 2019.", "Loss (US$ 3.4) in 2019."])
 def test_bare_number_in_brackets_is_never_read_as_positive(text: str) -> None:
     inside = text[text.index("(") + 1 : text.index(")")]
     for quote in {inside, f"({inside})", "3.4"}:
