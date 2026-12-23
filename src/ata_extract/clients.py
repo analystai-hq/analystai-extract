@@ -24,7 +24,7 @@ from typing import Any, TypeVar
 
 from pydantic import BaseModel
 
-from .runner import ExtractionClientError
+from .errors import ExtractionClientError
 
 logger = logging.getLogger(__name__)
 _RETRY_AFTER_NUM_RE = re.compile(r"^\d+(?:\.\d+)?$")
@@ -372,6 +372,7 @@ class OpenAICompatibleStructuredClient:
         timeout_seconds: float = 90.0,
         use_json_object_format: bool = True,
         disable_reasoning: bool = False,
+        reasoning_effort: str | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> None:
         self._api_key = _validate_api_key(api_key, "OpenAICompatible")
@@ -380,7 +381,9 @@ class OpenAICompatibleStructuredClient:
         self._max_tokens = max_tokens
         self._timeout_seconds = timeout_seconds
         self._use_json_object_format = use_json_object_format
-        self._disable_reasoning = disable_reasoning
+        if disable_reasoning and reasoning_effort:
+            raise ValueError("Set disable_reasoning or reasoning_effort, not both.")
+        self._reasoning_effort = "none" if disable_reasoning else reasoning_effort
         self._extra_headers = dict(extra_headers or {})
         self.input_tokens_total = 0
         self.output_tokens_total = 0
@@ -421,14 +424,14 @@ class OpenAICompatibleStructuredClient:
         }
         if self._use_json_object_format:
             payload["response_format"] = {"type": "json_object"}
-        if self._disable_reasoning:
+        if self._reasoning_effort:
             # Prevents DeepSeek / Qwen / GLM thinking models on OpenRouter from burning 40k+
             # hidden reasoning tokens and hitting finish_reason='length' on structured extraction.
             # OpenAI itself names this field differently, and some of its models refuse "none" (HTTP 400).
             if is_openai_direct:
-                payload["reasoning_effort"] = "none"
+                payload["reasoning_effort"] = self._reasoning_effort
             else:
-                payload["reasoning"] = {"effort": "none"}
+                payload["reasoning"] = {"effort": self._reasoning_effort}
 
         headers = {
             "content-type": "application/json",

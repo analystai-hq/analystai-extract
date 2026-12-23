@@ -189,8 +189,9 @@ def _run_langextract(cases: list[TatqaCase], args: argparse.Namespace, key: str,
     original = Completions.create
 
     def _counted(self: Any, **kwargs: Any) -> Any:
-        if args.no_reasoning:
-            kwargs["extra_body"] = {"reasoning": {"effort": "none"}}
+        effort = "none" if args.no_reasoning else args.reasoning_effort
+        if effort:
+            kwargs["extra_body"] = {"reasoning": {"effort": effort}}
         reply = original(self, **kwargs)
         usage.add(reply.usage.model_dump() if reply.usage else {})
         return reply
@@ -238,13 +239,14 @@ def _run_langextract(cases: list[TatqaCase], args: argparse.Namespace, key: str,
     return [i for o in outputs if o for i in o], usage, failures, elapsed
 
 
-def _run_ours(cases: list[TatqaCase], args: argparse.Namespace, key: str, *, second_look: bool = False) -> tuple[list[Item], Usage, int, float]:
+def _run_ours(cases: list[TatqaCase], args: argparse.Namespace, key: str, *, second_look: bool = False, rebuild: bool = False) -> tuple[list[Item], Usage, int, float]:
     usage = Usage()
     client = OpenAICompatibleStructuredClient(
         api_key=key,
         model_id=args.model,
         base_url=f"{args.base_url}/chat/completions",
         disable_reasoning=args.no_reasoning,
+        reasoning_effort=args.reasoning_effort,
         timeout_seconds=300,
     )
     original = ata_clients._post_json_sync
@@ -262,7 +264,7 @@ def _run_ours(cases: list[TatqaCase], args: argparse.Namespace, key: str, *, sec
     async def _both() -> tuple[Any, Any]:
         sem = InstrumentedSemaphore(WORKERS)
         return await asyncio.gather(
-            extract_pages(pages, client=client, packs=packs, max_concurrency=WORKERS, min_page_chars=20, max_char_buffer=args.our_chunk_chars, semaphore=sem, recheck_skipped=second_look),
+            extract_pages(pages, client=client, packs=packs, max_concurrency=WORKERS, min_page_chars=20, max_char_buffer=args.our_chunk_chars, semaphore=sem, recheck_skipped=second_look, rebuild_tables=rebuild),
             extract_tables(tables, client=client, packs=packs, max_concurrency=WORKERS, semaphore=sem),
         )
 
@@ -405,6 +407,7 @@ def main() -> None:
     parser.add_argument("--base-url", default="https://openrouter.ai/api/v1")
     parser.add_argument("--our-chunk-chars", type=int, default=2_500, help="1200 is the library default")
     parser.add_argument("--no-reasoning", action="store_true")
+    parser.add_argument("--reasoning-effort", help="how much the model thinks first, e.g. low; sent for both libraries")
     parser.add_argument("--only", choices=ENGINES, nargs="+", help="run only these engines")
     parser.add_argument("--items", type=Path, help="append every returned figure here, so runs can be rescored")
     parser.add_argument("--out", type=Path)
@@ -444,6 +447,7 @@ def main() -> None:
             print(json.dumps({k: v for k, v in row.items() if k != "answers"}), flush=True)
             report = {
                 "mode": args.mode,
+                "reasoning_effort": "none" if args.no_reasoning else args.reasoning_effort or "model default",
                 "model": args.model,
                 "excerpts": len(cases),
                 "dataset_commit": TATQA_COMMIT,

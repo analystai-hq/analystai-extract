@@ -131,6 +131,7 @@ class GroundingMethod(StrEnum):
     UNIQUE_EXACT = "unique_exact"
     CONTEXT_DISAMBIGUATED = "context_disambiguated"
     CHUNK_EXACT = "chunk_exact"
+    TABLE_CELL = "table_cell"
     UNRESOLVED = "unresolved"
 
 

@@ -43,6 +43,16 @@ General-purpose extraction libraries (such as `google/langextract`) work well on
 | Seconds | 120 | 121 | 74 | 150 |
 | Model cost, 50 excerpts | $0.052 | $0.054 | $0.041 | $0.081 |
 
+**Text only, both told to think less with `reasoning_effort="low"`**
+
+| | `analystai-extract` | with `recheck_skipped=True` | `langextract` 1.7.2 |
+|---|---:|---:|---:|
+| Known answers found, of 30 | 28.3 | 28 | 27.7 |
+| Printed figures with no exact answer, of 335 | 22 | 10 | 5 |
+| Same, after counting `needs_review` as returned | 13 | 1.3 | 5 |
+| Seconds | 66 | 71 | 52 |
+| Model cost, 50 excerpts | $0.034 | $0.037 | $0.028 |
+
 - **Both find the values.** With a good prompt the difference in known answers is about one, which is within normal variation between runs.
 - **Tables are where we are better.** `langextract` returns the figure but often not its year: about 200 of 646 came back without one.
 - **On plain text `langextract` is faster and cheaper**, and it gives more figures an exact place. We send a figure to `needs_review` when it is printed more than once and the answer does not say which one is meant.
@@ -50,7 +60,7 @@ General-purpose extraction libraries (such as `google/langextract`) work well on
 
 The list of printed figures comes from our own `find_figures()`, applied to both libraries by the same rule. It does not see whole numbers without a known unit. These scores measure what was found, not whether every extra figure or label is right. This is one model and one dataset.
 
-Script: [`run_equal_prompt_bench.py`](benchmarks/run_equal_prompt_bench.py). Every run: [text plus tables](benchmarks/results/equal_prompt_2026-12-23_mixed.json), [text only](benchmarks/results/equal_prompt_2026-12-23_text.json).
+Script: [`run_equal_prompt_bench.py`](benchmarks/run_equal_prompt_bench.py). Every run: [text plus tables](benchmarks/results/equal_prompt_2026-12-23_mixed.json), [text only](benchmarks/results/equal_prompt_2026-12-23_text.json), [text only, low effort](benchmarks/results/equal_prompt_2026-12-23_text_low_effort.json).
 
 ### Real SEC filings
 
@@ -65,16 +75,20 @@ Script: [`run_equal_prompt_bench.py`](benchmarks/run_equal_prompt_bench.py). Eve
 | Raw page text, columns lost | Right, of 1,680 | Returned without a year | Cost, 30 pages | Seconds |
 |---|---:|---:|---:|---:|
 | `analystai-extract`, `extract_pages` | 1,605 | 0 | $0.160 | 343 |
-| with `recheck_skipped=True` | **1,651** | 0 | $0.176 | 373 |
-| `langextract`, whole page in one call | 1,141 | 539 | **$0.094** | **179** |
+| with `recheck_skipped=True` | 1,651 | 0 | $0.176 | 373 |
+| with `rebuild_tables=True` | **1,679** | 0 | **$0.047** | **112** |
+| `langextract`, whole page in one call | 1,141 | 539 | $0.094 | 179 |
 | `langextract`, 2,500-character chunks | 1,114 | 506 | $0.101 | 181 |
+| **Both told to think less, `reasoning_effort="low"`** | | | | |
+| `analystai-extract`, `rebuild_tables=True` | **1,679** | 0 | **$0.030** | **66** |
+| `langextract`, whole page in one call | 1,114 | 564 | $0.067 | 104 |
 
 - **`langextract` finds nearly every number**, with the right sign. What it loses is the year. When a page is cut into chunks, later chunks no longer show the column headers. `analystai-extract` sends the top of the page with every chunk.
-- **Raw pages are slow and costly for us**, because the model has to write out every number. Use a table parser and `extract_tables` when you can.
+- **By default raw pages are slow and costly for us**, because the model has to write out every number. With `rebuild_tables=True`, code finds the table in the text and copies the numbers. See [Tables inside plain page text](#tables-inside-plain-page-text).
 - **Dense raw pages need our default 1,200-character chunks.** At 2,500, some answers passed the 8,192-token output limit, and those chunks were reported in `run.chunk_failures`.
 - The right answers were worked out by plain rules from pages with clear year columns, so harder layouts are not covered. Row labels and the PDF table parsing step are not scored.
 
-Script: [`run_sec_pages_bench.py`](benchmarks/run_sec_pages_bench.py). Every run: [columns intact](benchmarks/results/sec_pages_2026-12-23_grid.json), [raw text](benchmarks/results/sec_pages_2026-12-23_raw.json).
+Script: [`run_sec_pages_bench.py`](benchmarks/run_sec_pages_bench.py). Every run: [columns intact](benchmarks/results/sec_pages_2026-12-23_grid.json), [raw text](benchmarks/results/sec_pages_2026-12-23_raw.json), [rebuilt tables](benchmarks/results/sec_pages_2026-12-23_raw_rebuilt.json), [low effort](benchmarks/results/sec_pages_2026-12-23_raw_low_effort.json).
 
 ### What a bigger table costs
 
@@ -298,6 +312,31 @@ run = await extract_pages(pages, client=client, packs=packs, recheck_skipped=Tru
 ```
 
 The list covers amounts, percentages, decimals and counts with a common unit, such as `35 days`. Years, dates and note numbers are left out. So are whole numbers with no known unit, such as `781 professional service employees`, so an empty list is a good sign, not proof that nothing is missing.
+
+## Tables inside plain page text
+
+PDF text loses table columns. With `rebuild_tables=True`, plain code looks for year columns in the page text and rebuilds the table. The model gets one short call to explain the columns, and code copies the numbers.
+
+```python
+run = await extract_pages(pages, client=client, packs=packs, rebuild_tables=True)
+```
+
+- Only tables with clear, different years as columns are rebuilt, and only rows with one number for each column. Everything else is read by the model as before.
+- A table that cannot be read completely goes back to the model.
+- These facts are named after their printed row label, not a name from the sector pack, and have `source.grounding_method == "table_cell"`.
+- Checked without a model on 89 filing pages: code placed 4,816 of 4,963 numbers, all with the right sign and year. We also printed 576 tables from TAT-QA and FinQA as plain text in two layouts. No cell was given a wrong year.
+
+It is off by default. `find_text_tables(text)` returns the rebuilt tables on their own.
+
+## Cheaper and faster runs
+
+Thinking models spend much of their output on hidden reasoning, about 45% on our raw filing pages. Lower it when you create the client:
+
+```python
+client = create_client("openrouter", "openai/gpt-6-luna", reasoning_effort="low")
+```
+
+In our tests `low` cut cost by about a third and time by 40% or more. On plain text it skipped a few more figures, which `recheck_skipped=True` recovered. Turning reasoning off completely lost about a quarter of the numbers on raw filing pages, so we do not recommend it for this model.
 
 ## Interactive Demo
 

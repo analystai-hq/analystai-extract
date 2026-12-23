@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import re
 from typing import Protocol, TypeVar
 
 from pydantic import BaseModel, ValidationError
@@ -15,6 +16,7 @@ from .contracts import (
     ExtractionDomain,
     ExtractionRun,
     GroundedFact,
+    GroundingMethod,
     PageInput,
     RawExtractionBatch,
     RejectedCandidate,
@@ -24,12 +26,15 @@ from .contracts import (
     SourceSpan,
 )
 from .coverage import find_skipped_figures
+from .errors import ExtractionClientError
 from .grounding import (
     ground_candidates_detailed,
     merge_grounded_facts,
     merge_review_items,
 )
 from .schema import PackForm, build_extraction_schema, pack_form
+from .tables import TableExtractionRun, extract_tables
+from .text_tables import TextTable, find_text_tables, leftover_chunks
 
 T = TypeVar("T", bound=BaseModel)
 
@@ -50,10 +55,6 @@ class StructuredModelClient(Protocol):
         user_prompt: str,
         schema: type[T],
     ) -> T: ...
-
-
-class ExtractionClientError(RuntimeError):
-    """Raised by a StructuredModelClient on transport, rate-limit, or unrecoverable provider errors."""
 
 
 def build_system_prompt(packs: list[DomainPack], *, extra_instructions: str | None = None) -> str:
@@ -173,6 +174,95 @@ async def _run_chunk_with_retry(
     raise RuntimeError("Unreachable retry loop exit")
 
 
+def _table_facts_on_page(run: TableExtractionRun, table: TextTable, page_text: str) -> tuple[list[GroundedFact], list[RejectedCandidate]] | None:
+    """Give each copied cell its exact place on the page. None when any printed cell was not read."""
+    index = table.table.table_index
+    facts: list[GroundedFact] = []
+    for f in run.facts:
+        if (f.cell.page_number, f.cell.table_index) != (table.table.page_number, index):
+            continue
+        spot = (f.cell.row_index, f.cell.col_index)
+        if spot not in table.cells:
+            return None
+        start, end = table.cells[spot]
+        year = table.table.headers[spot[1]]
+        facts.append(
+            GroundedFact(
+                domain=f.domain,
+                category=f.category,
+                metric_or_field=f.metric_or_field,
+                source=SourceSpan(
+                    page_number=f.cell.page_number,
+                    char_start=start,
+                    char_end=end,
+                    verbatim_quote=page_text[start:end],
+                    grounding_method=GroundingMethod.TABLE_CELL,
+                    document_id=run.document_id,
+                    source_label=f.cell.source_label,
+                ),
+                subject=f.subject,
+                value_numeric=f.value_numeric,
+                value_min=f.value_min,
+                value_max=f.value_max,
+                unit=f.unit,
+                currency=f.currency,
+                period=f.period if f.period and year in f.period else year,  # the column header is certain
+                qualifier=f.qualifier,
+                precision=f.precision,
+                attributes={"row_label": f.cell.row_label, "column_header": year},
+            )
+        )
+    rejected = [
+        RejectedCandidate(
+            page_number=c.page_number,
+            metric_or_field=c.row_label or "unnamed_row",
+            verbatim_quote=c.cell_text,
+            reason=RejectionReason.VALUE_QUOTE_MISMATCH,
+            detail=c.reason,
+        )
+        for c in run.rejected_cells
+        if (c.page_number, c.table_index) == (table.table.page_number, index)
+    ]
+    printed = sum(bool(re.search(r"\d", page_text[s:e])) for s, e in table.cells.values())
+    return (facts, rejected) if len(facts) + len(rejected) >= printed else None
+
+
+async def _read_text_tables(
+    found: dict[int, list[TextTable]],
+    pages: list[PageInput],
+    *,
+    client: StructuredModelClient,
+    packs: list[DomainPack],
+    document_id: str | None,
+    max_validation_retries: int,
+    semaphore: asyncio.Semaphore,
+) -> tuple[dict[int, list[TextTable]], list[GroundedFact], list[RejectedCandidate], int]:
+    """Read rebuilt tables. One that cannot be read completely is left out, so the model reads its text instead."""
+    tables = [t for on_page in found.values() for t in on_page]
+    if not tables:
+        return {}, [], [], 0
+    run = await extract_tables(
+        [t.table for t in tables],
+        client=client,
+        packs=packs,
+        document_id=document_id,
+        max_validation_retries=max_validation_retries,
+        semaphore=semaphore,
+    )
+    text = {page.page_number: page.text for page in pages}
+    done: dict[int, list[TextTable]] = {}
+    facts: list[GroundedFact] = []
+    rejected: list[RejectedCandidate] = []
+    for table in tables:
+        page_number = table.table.page_number
+        result = _table_facts_on_page(run, table, text[page_number])
+        if result is not None:
+            done.setdefault(page_number, []).append(table)
+            facts += result[0]
+            rejected += result[1]
+    return done, facts, rejected, run.retries_used
+
+
 async def extract_pages(
     pages: list[PageInput],
     *,
@@ -188,6 +278,7 @@ async def extract_pages(
     max_validation_retries: int = 1,
     extra_instructions: str | None = None,
     recheck_skipped: bool = False,
+    rebuild_tables: bool = False,
     semaphore: asyncio.Semaphore | None = None,
 ) -> ExtractionRun:
     """Run strict, source-grounded extraction across document pages in parallel.
@@ -198,6 +289,10 @@ async def extract_pages(
     Figures printed on a page that the model never returned are listed in `run.skipped_figures`; plain code finds
     them, at no model cost. With `recheck_skipped=True`, a passage with skipped figures gets one more call that asks
     about those figures only, and whatever is still missing stays in the list.
+
+    With `rebuild_tables=True`, tables that can be read with certainty from the page text take the `extract_tables`
+    route: one short call explains the columns, then code copies the numbers. Those facts are named after their row
+    label. Everything else on the page is read by the model as usual.
     """
     if not packs:
         raise ValueError("At least one DomainPack is required.")
@@ -212,11 +307,30 @@ async def extract_pages(
     schema = build_extraction_schema(packs)
     sem = semaphore if semaphore is not None else asyncio.Semaphore(max_concurrency)
 
+    found = {
+        page.page_number: find_text_tables(page.text, page_number=page.page_number, source_label=page.source_label)
+        for page in pages
+        if rebuild_tables and len(page.text.strip()) >= min_page_chars
+    }
+    read_tables, table_facts, table_rejected, table_retries = await _read_text_tables(
+        found, pages, client=client, packs=packs, document_id=document_id, max_validation_retries=max_validation_retries, semaphore=sem
+    )
+
     pages_skipped = 0
     active_pages: list[tuple[PageInput, list[TextChunk]]] = []
     for page in pages:
         if len(page.text.strip()) < min_page_chars:
             pages_skipped += 1
+            continue
+        if read_tables.get(page.page_number):
+            leftover = leftover_chunks(
+                page.text,
+                read_tables[page.page_number],
+                page_number=page.page_number,
+                max_char_buffer=max_char_buffer,
+                page_head_chars=page_head_chars,
+            )
+            active_pages.append((page, leftover))
             continue
         chunks = chunk_page_text(
             page.text,
@@ -232,12 +346,12 @@ async def extract_pages(
 
     all_pass_facts: list[list[GroundedFact]] = []
     all_review: list[ReviewItem] = []
-    all_rejected: list[RejectedCandidate] = []
+    all_rejected: list[RejectedCandidate] = [*table_rejected]
     all_failures: list[ChunkFailure] = []
     chunks_processed = 0
     chunks_rechecked = 0
     unread_pages: set[int] = set()
-    retries_used = 0
+    retries_used = table_retries
 
     for pass_num in range(1, extraction_passes + 1):
         pass_facts: list[GroundedFact] = []
@@ -340,7 +454,7 @@ async def extract_pages(
 
         all_pass_facts.append(pass_facts)
 
-    merged_facts = merge_grounded_facts(all_pass_facts)
+    merged_facts = merge_grounded_facts([table_facts, *all_pass_facts])
     merged_review = merge_review_items(all_review, merged_facts)
     pages_read = sum(1 for page, _ in active_pages if page.page_number not in unread_pages)
     skipped_figures = [
@@ -363,5 +477,5 @@ async def extract_pages(
         chunks_processed=chunks_processed,
         retries_used=retries_used,
         model_id=getattr(client, "model_id", None),
-        metadata={"extraction_passes": extraction_passes, "max_char_buffer": max_char_buffer, "chunks_rechecked": chunks_rechecked},
+        metadata={"extraction_passes": extraction_passes, "max_char_buffer": max_char_buffer, "chunks_rechecked": chunks_rechecked, "tables_rebuilt": sum(map(len, read_tables.values()))},
     )

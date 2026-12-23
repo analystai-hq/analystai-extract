@@ -44,6 +44,7 @@ from .domains import (
     get_domain_packs,
     list_domains,
 )
+from .errors import ExtractionClientError
 from .grounding import (
     ground_candidates,
     ground_candidates_detailed,
@@ -53,7 +54,6 @@ from .grounding import (
 from .packs import load_pack, save_pack
 from .providers import create_client
 from .runner import (
-    ExtractionClientError,
     StructuredModelClient,
     build_chunk_user_prompt,
     build_recheck_prompt,
@@ -76,6 +76,7 @@ from .tables import (
     extract_tables,
     parse_table_cell_number,
 )
+from .text_tables import find_text_tables
 from .viewer import render_audit_html
 
 __all__ = [
@@ -133,6 +134,7 @@ __all__ = [
     "extract_tables",
     "find_figures",
     "find_skipped_figures",
+    "find_text_tables",
     "get_domain_pack",
     "get_domain_packs",
     "ground_candidates",

@@ -11,6 +11,7 @@ Instructions, model and 5 workers are the same as in `run_equal_prompt_bench.py`
 part of a page loses its year headers.
 A number counts as right when its size, sign and year are right. The year must be in the period field that came back.
 Whether the row label is right is not scored.
+`ours+rebuilt-tables` finds tables with its own code, not with `sec_pages.py`, but both rely on clear year columns.
 
 Run:
     PYTHONPATH=.:src uv run --with pydantic --with "langextract[openai]==1.7.2" python benchmarks/run_sec_pages_bench.py --input raw
@@ -71,18 +72,20 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--input", choices=("raw", "grid"), required=True)
     parser.add_argument("--every", type=int, default=2, help="use every Nth page")
+    parser.add_argument("--start", type=int, default=0, help="first page to use")
     parser.add_argument("--limit", type=int, default=100)
     parser.add_argument("--repeats", type=int, default=2)
-    parser.add_argument("--only", nargs="+", choices=("ours", "ours+second-look", "langextract", "langextract-1200", "langextract-whole-page"))
+    parser.add_argument("--only", nargs="+", choices=("ours", "ours+second-look", "ours+rebuilt-tables", "langextract", "langextract-1200", "langextract-whole-page"))
     parser.add_argument("--model", default="openai/gpt-6-luna")
     parser.add_argument("--base-url", default="https://openrouter.ai/api/v1")
     parser.add_argument("--our-chunk-chars", type=int, default=1_200)
     parser.add_argument("--no-reasoning", action="store_true")
+    parser.add_argument("--reasoning-effort", help="how much the model thinks first, e.g. low; sent for both libraries")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
     key = os.environ["OPENROUTER_API_KEY"]
 
-    cases = load_sec_pages(500)[:: args.every][: args.limit]
+    cases = load_sec_pages(500)[args.start :: args.every][: args.limit]
     right = truth(cases)
     if args.input == "raw":
         cases = [replace(c, plain_combined=c.prose_text) for c in cases]
@@ -92,6 +95,7 @@ def main() -> None:
     engines["langextract-whole-page"] = (_run_langextract, {"chunk_chars": 20_000, "max_output": 32_000})
     if args.input == "raw":
         engines["ours+second-look"] = (_run_ours, {"second_look": True})
+        engines["ours+rebuilt-tables"] = (_run_ours, {"rebuild": True})
         engines["langextract-1200"] = (_run_langextract, {"chunk_chars": 1_200})
     runs = []
     for repeat in range(1, args.repeats + 1):
@@ -117,7 +121,7 @@ def main() -> None:
             }
             runs.append(row)
             print(json.dumps(row), flush=True)
-            report = {"input": args.input, "model": args.model, "pages": [c.uid for c in cases], "runs": runs}
+            report = {"input": args.input, "reasoning_effort": args.reasoning_effort or "model default", "model": args.model, "pages": [c.uid for c in cases], "runs": runs}
             args.out.write_text(json.dumps(report, indent=1) + "\n", encoding="utf-8")
             if failures > max(3, len(cases) // 5):
                 raise SystemExit(f"Stopping: {failures} failures in one run.")

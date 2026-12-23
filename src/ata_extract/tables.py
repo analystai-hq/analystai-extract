@@ -28,7 +28,7 @@ from .contracts import (
     Role,
     ValueQualifier,
 )
-from .runner import ExtractionClientError
+from .errors import ExtractionClientError
 from .schema import PackForm, build_table_schema, pack_form
 
 T = TypeVar("T", bound=BaseModel)
@@ -86,6 +86,8 @@ _SHARE_COUNT_ROW_RE = re.compile(
     re.IGNORECASE,
 )
 _BASIC_OR_DILUTED_ROW_RE = re.compile(r"^\W*(?:basic|diluted)\b", re.IGNORECASE)
+_UNIT_EXCEPTION_RE = re.compile(r"[\s,;(]*\bexcept\b.*$", re.IGNORECASE)
+_SMALL_DECIMAL_CELL_RE = re.compile(r"\D*\d{1,3}\.\d+\D*")
 _RATIO_OR_PCT_ROW_RE = re.compile(r"(?:%|\b(?:margin|ratio|multiple|rate|yield|irr|tvpi|dpi|rvpi|pue)\b)", re.IGNORECASE)
 
 
@@ -117,13 +119,16 @@ def _resolve_cell_unit_and_currency(
         if tok in {"thousand", "million", "billion"}:
             return (f"{resolved_currency} {tok}" if resolved_currency else tok), resolved_currency
 
-    base_unit = col_unit or scale_note
+    base_unit = _UNIT_EXCEPTION_RE.sub("", col_unit or scale_note or "").strip() or None  # 'USD millions, except per share data'
     if row_is_metric and row_label:
         if _PER_SHARE_ROW_RE.search(row_label):
             return (f"{resolved_currency}/share" if resolved_currency else "per_share"), resolved_currency
         has_scaled_unit = bool(base_unit) and any(s in str(base_unit).lower() for s in ("million", "billion", "thousand"))
         if has_scaled_unit and _SHARE_COUNT_ROW_RE.search(row_label):
             return None, None
+        if has_scaled_unit and _PER_SHARE_ROW_RE.search(section_label) and _SMALL_DECIMAL_CELL_RE.fullmatch(raw_cell):
+            # 'Net income  6.96' under the heading 'Basic earnings per share'
+            return (f"{resolved_currency}/share" if resolved_currency else "per_share"), resolved_currency
         if has_scaled_unit and _BASIC_OR_DILUTED_ROW_RE.match(row_label):
             # A bare 'Basic' / 'Diluted' row is per-share only if its section heading says so; otherwise leave the unit unset
             if _PER_SHARE_ROW_RE.search(section_label):

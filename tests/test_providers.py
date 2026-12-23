@@ -92,3 +92,11 @@ def test_clear_errors_for_missing_key_and_unknown_provider() -> None:
         create_client("openrouter", "m")
     with pytest.raises(ValueError, match="openrouter"):
         create_client("open-router", "m", api_key="k")  # type: ignore[arg-type]
+
+
+async def test_reasoning_effort_uses_each_providers_field() -> None:
+    _, direct, _ = await _sent(create_client("openai", "m", api_key="k", reasoning_effort="low"), _CHAT_REPLY)
+    _, routed, _ = await _sent(create_client("openrouter", "m", api_key="k", reasoning_effort="low"), _CHAT_REPLY)
+    assert direct["reasoning_effort"] == "low" and routed["reasoning"]["effort"] == "low"
+    with pytest.raises(ValueError, match="not both"):
+        create_client("openrouter", "m", api_key="k", reasoning_effort="low", disable_reasoning=True)
