@@ -18,7 +18,6 @@ from ata_extract import (
     RawExtractionCandidate,
     RejectionReason,
     TableInput,
-    TableSemanticSpec,
     build_extraction_schema,
     build_system_prompt,
     extract_pages,
@@ -132,9 +131,11 @@ async def test_tables_use_the_same_lists_and_record_an_unknown_value_as_a_failur
     good = _Client({"subject_column_index": 0, "columns": columns})
     run = await extract_tables([table], client=good, packs=[get_domain_pack("real_estate")])
     assert run.facts[0].value_numeric == 142 and not run.failures
-    sent = good.schemas[0]["properties"]["columns"]["items"]["properties"]
-    assert "financial_metric" in sent["category"]["enum"] and "hard_cap" not in sent["qualifier"]["enum"]
-    assert len(json.dumps(good.schemas[0])) < len(json.dumps(TableSemanticSpec.model_json_schema()))
+    defs = good.schemas[0]["$defs"]
+    assert defs["PartyRole"]["enum"] == [r.value for r in PartyRole]  # Tables keep the full form
+    own = _Client({"subject_column_index": 0, "columns": [{**columns[0], "qualifier": "headline"}]})
+    run = await extract_tables([table], client=own, packs=[get_domain_pack("real_estate").extend(qualifiers=["headline"])])
+    assert run.facts[0].qualifier == "headline" and "headline" in own.schemas[0]["$defs"]["ValueQualifier"]["enum"]
 
     bad = _Client({"subject_column_index": 0, "columns": [{**columns[0], "qualifier": "headline"}]})
     run = await extract_tables([table], client=bad, packs=[get_domain_pack("real_estate")])

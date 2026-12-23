@@ -7,10 +7,10 @@ and an answer outside the lists is reported by name, so the caller can record it
 from __future__ import annotations
 
 from collections.abc import Sequence
+from copy import deepcopy
 from typing import Any, NamedTuple, TypeVar
 
-from pydantic import BaseModel, GetJsonSchemaHandler
-from pydantic_core import CoreSchema
+from pydantic import BaseModel
 
 from .contracts import (
     OPTIONAL_FIELDS,
@@ -50,7 +50,11 @@ class PackForm(NamedTuple):
 
 
 def pack_form(packs: Sequence[DomainPack], *, for_tables: bool = False) -> PackForm:
-    """Combine what each pack declares. A pack that declares nothing keeps every built-in field and value."""
+    """Combine what each pack declares. A pack that declares nothing keeps every built-in field and value.
+
+    Tables always keep every built-in value and only gain the packs' own. A table is one short call, so trimming saves
+    little, and in testing the trimmed form once lost a whole table.
+    """
     fields: set[str] = set()
     values: dict[str, tuple[str, ...]] = {}
     for pack in packs:
@@ -59,9 +63,8 @@ def pack_form(packs: Sequence[DomainPack], *, for_tables: bool = False) -> PackF
         wanted: dict[str, None] = {}
         for pack in packs:
             declared = getattr(pack, _PACK_LIST[field])
-            wanted.update(dict.fromkeys(core if declared is None else declared))
-        if field == "category" and for_tables:
-            wanted[FactCategory.FINANCIAL_METRIC.value] = None  # The table prompt uses it for financial statements
+            wanted.update(dict.fromkeys(core if declared is None or for_tables else declared))
+            wanted.update(dict.fromkeys(declared or ()))
         if field == "party_role":
             wanted[PartyRole.UNKNOWN.value] = None
         if field == "qualifier":
@@ -105,20 +108,33 @@ def compact_form_schema(base: type[BaseModel], items_field: str, form: PackForm)
             properties.pop(field, None)
     for field, allowed in form.values.items():
         if field in properties:
-            properties[field] = {"type": "string", "enum": list(allowed)}
+            properties[field] = {"enum": list(allowed), "type": "string"}
     return schema
 
 
-def with_form(base: type[M], items_field: str, form: PackForm) -> type[M]:
-    """A subclass of `base` that parses the same way but shows the model the smaller schema."""
-    schema = compact_form_schema(base, items_field, form)
+def _with_schema(base: type[M], schema: dict[str, Any]) -> type[M]:
+    """A subclass of `base` that parses the same way but shows the model `schema`."""
 
-    def _schema(cls: type[BaseModel], core_schema: CoreSchema, handler: GetJsonSchemaHandler) -> dict[str, Any]:
-        return schema
+    def _schema(cls: type[BaseModel], *args: Any, **kwargs: Any) -> dict[str, Any]:
+        return deepcopy(schema)
 
-    return type(base.__name__, (base,), {"__module__": base.__module__, "__get_pydantic_json_schema__": classmethod(_schema)})
+    return type(base.__name__, (base,), {"__module__": base.__module__, "model_json_schema": classmethod(_schema)})
+
+
+def build_table_schema(base: type[M], column: type[BaseModel], form: PackForm) -> type[M]:
+    """The full table form, with any values of the packs' own added to its lists."""
+    schema = base.model_json_schema()
+    defs = schema["$defs"]
+    for field, enum in (("category", FactCategory), ("party_role", PartyRole), ("qualifier", ValueQualifier)):
+        prop = defs[column.__name__]["properties"][field]
+        # Values outside the lists are parsed, so they can be reported, but the model is only shown the lists
+        options = [o for o in prop.pop("anyOf") if o != {"type": "string"}]
+        prop.pop("title", None)
+        prop.update(options[0] if len(options) == 1 else {"anyOf": options})
+        defs[enum.__name__]["enum"] = list(form.values[field])
+    return _with_schema(base, schema)
 
 
 def build_extraction_schema(packs: Sequence[DomainPack]) -> type[RawExtractionBatch]:
     """The answer form `extract_pages` sends for these packs. Print `.model_json_schema()` to see it."""
-    return with_form(RawExtractionBatch, "extractions", pack_form(packs))
+    return _with_schema(RawExtractionBatch, compact_form_schema(RawExtractionBatch, "extractions", pack_form(packs)))

@@ -28,7 +28,7 @@ from .contracts import (
     ValueQualifier,
 )
 from .runner import ExtractionClientError
-from .schema import PackForm, pack_form, with_form
+from .schema import PackForm, build_table_schema, pack_form
 
 T = TypeVar("T", bound=BaseModel)
 
@@ -620,7 +620,7 @@ async def extract_tables(
         raise ValueError("max_concurrency must be >= 1")
     primary_domain = packs[0].domain
     form = pack_form(packs, for_tables=True)
-    schema = with_form(TableSemanticSpec, "columns", form)
+    schema = build_table_schema(TableSemanticSpec, TableColumnSpec, form)
     sem = semaphore if semaphore is not None else asyncio.Semaphore(max_concurrency)
 
     async def _process_table(
