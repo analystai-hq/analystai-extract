@@ -1,0 +1,1173 @@
+{
+ "model": "openai/gpt-6-luna",
+ "cases": 24,
+ "found": [
+  24,
+  24,
+  24
+ ],
+ "precision_right": [
+  24,
+  23,
+  24
+ ],
+ "change_right": [
+  24,
+  24,
+  24
+ ],
+ "rows": [
+  {
+   "repeat": 1,
+   "text": "The Company holds approximately 13% of Talmere Robotics.",
+   "number": 13,
+   "precision": "approximate",
+   "change": null,
+   "found": true,
+   "precision_right": true,
+   "change_right": true,
+   "got": [
+    "approximately 13%",
+    "approximate",
+    null
+   ],
+   "rejected": []
+  },
+  {
+   "repeat": 1,
+   "text": "Nearly $40 million of the facility was drawn at year end.",
+   "number": 40,
+   "precision": "approximate",
+   "change": null,
+   "found": true,
+   "precision_right": true,
+   "change_right": true,
+   "got": [
+    "Nearly $40 million",
+    "approximate",
+    null
+   ],
+   "rejected": []
+  },
+  {
+   "repeat": 1,
+   "text": "Receivables are collected in roughly 25 days.",
+   "number": 25,
+   "precision": "approximate",
+   "change": null,
+   "found": true,
+   "precision_right": true,
+   "change_right": true,
+   "got": [
+    "roughly 25 days",
+    "approximate",
+    null
+   ],
+   "rejected": []
+  },
+  {
+   "repeat": 1,
+   "text": "Gross margin was ~41% in the third quarter.",
+   "number": 41,
+   "precision": "approximate",
+   "change": null,
+   "found": true,
+   "precision_right": true,
+   "change_right": true,
+   "got": [
+    "~41%",
+    "approximate",
+    null
+   ],
+   "rejected": []
+  },
+  {
+   "repeat": 1,
+   "text": "Revenue from software exceeded $90 million in fiscal 2024.",
+   "number": 90,
+   "precision": "above",
+   "change": null,
+   "found": true,
+   "precision_right": true,
+   "change_right": true,
+   "got": [
+    "exceeded $90 million",
+    "above",
+    null
+   ],
+   "rejected": []
+  },
+  {
+   "repeat": 1,
+   "text": "The group employs capital of more than EUR 2.4 billion.",
+   "number": 2.4,
+   "precision": "above",
+   "change": null,
+   "found": true,
+   "precision_right": true,
+   "change_right": true,
+   "got": [
+    "more than EUR 2.4 billion",
+    "above",
+    null
+   ],
+   "rejected": []
+  },
+  {
+   "repeat": 1,
+   "text": "No single customer represented over 10% of net sales.",
+   "number": 10,
+   "precision": "above",
+   "change": null,
+   "found": true,
+   "precision_right": true,
+   "change_right": true,
+   "got": [
+    "over 10%",
+    "above",
+    null
+   ],
+   "rejected": []
+  },
+  {
+   "repeat": 1,
+   "text": "Bad debt expense was less than 1% of revenue.",
+   "number": 1,
+   "precision": "below",
+   "change": null,
+   "found": true,
+   "precision_right": true,
+   "change_right": true,
+   "got": [
+    "less than 1%",
+    "below",
+    null
+   ],
+   "rejected": []
+  },
+  {
+   "repeat": 1,
+   "text": "Net leverage finished the year under 2.5x.",
+   "number": 2.5,
+   "precision": "below",
+   "change": null,
+   "found": true,
+   "precision_right": true,
+   "change_right": true,
+   "got": [
+    "under 2.5x",
+    "below",
+    null
+   ],
+   "rejected": []
+  },
+  {
+   "repeat": 1,
+   "text": "The covenant requires interest coverage of at least 3.0x.",
+   "number": 3.0,
+   "precision": "at_least",
+   "change": null,
+   "found": true,
+   "precision_right": true,
+   "change_right": true,
+   "got": [
+    "at least 3.0x",
+    "at_least",
+    null
+   ],
+   "rejected": []
+  },
+  {
+   "repeat": 1,
+   "text": "Minimum liquidity of $75 million must be maintained.",
+   "number": 75,
+   "precision": "at_least",
+   "change": null,
+   "found": true,
+   "precision_right": true,
+   "change_right": true,
+   "got": [
+    "Minimum liquidity of $75 million",
+    "at_least",
+    null
+   ],
+   "rejected": []
+  },
+  {
+   "repeat": 1,
+   "text": "The board authorized repurchases of up to $500 million.",
+   "number": 500,
+   "precision": "at_most",
+   "change": null,
+   "found": true,
+   "precision_right": true,
+   "change_right": true,
+   "got": [
+    "up to $500 million",
+    "at_most",
+    null
+   ],
+   "rejected": []
+  },
+  {
+   "repeat": 1,
+   "text": "Capital expenditure is capped at a maximum of $60 million for 2025.",
+   "number": 60,
+   "precision": "at_most",
+   "change": null,
+   "found": true,
+   "precision_right": true,
+   "change_right": true,
+   "got": [
+    "maximum of $60 million",
+    "at_most",
+    null
+   ],
+   "rejected": []
+  },
+  {
+   "repeat": 1,
+   "text": "Operating income decreased $352 million in fiscal 2019.",
+   "number": 352,
+   "precision": null,
+   "change": "decrease",
+   "found": true,
+   "precision_right": true,
+   "change_right": true,
+   "got": [
+    "decreased $352 million",
+    null,
+    "decrease"
+   ],
+   "rejected": []
+  },
+  {
+   "repeat": 1,
+   "text": "Operating income decreased to $352 million in fiscal 2019.",
+   "number": 352,
+   "precision": null,
+   "change": null,
+   "found": true,
+   "precision_right": true,
+   "change_right": true,
+   "got": [
+    "decreased to $352 million",
+    null,
+    null
+   ],
+   "rejected": []
+  },
+  {
+   "repeat": 1,
+   "text": "Interest expense fell by $4.5 million compared with 2022.",
+   "number": 4.5,
+   "precision": null,
+   "change": "decrease",
+   "found": true,
+   "precision_right": true,
+   "change_right": true,
+   "got": [
+    "fell by $4.5 million",
+    null,
+    "decrease"
+   ],
+   "rejected": []
+  },
+  {
+   "repeat": 1,
+   "text": "Interest expense fell to $4.5 million in 2023.",
+   "number": 4.5,
+   "precision": null,
+   "change": null,
+   "found": true,
+   "precision_right": true,
+   "change_right": true,
+   "got": [
+    "$4.5 million",
+    null,
+    null
+   ],
+   "rejected": []
+  },
+  {
+   "repeat": 1,
+   "text": "Research spending rose $18 million during the year.",
+   "number": 18,
+   "precision": null,
+   "change": "increase",
+   "found": true,
+   "precision_right": true,
+   "change_right": true,
+   "got": [
+    "rose $18 million",
+    null,
+    "increase"
+   ],
+   "rejected": []
+  },
+  {
+   "repeat": 1,
+   "text": "Research spending rose to $18 million during the year.",
+   "number": 18,
+   "precision": null,
+   "change": null,
+   "found": true,
+   "precision_right": true,
+   "change_right": true,
+   "got": [
+    "$18 million",
+    null,
+    null
+   ],
+   "rejected": []
+  },
+  {
+   "repeat": 1,
+   "text": "Net sales grew 7.2% in fiscal 2024.",
+   "number": 7.2,
+   "precision": null,
+   "change": "increase",
+   "found": true,
+   "precision_right": true,
+   "change_right": true,
+   "got": [
+    "grew 7.2%",
+    null,
+    "increase"
+   ],
+   "rejected": []
+  },
+  {
+   "repeat": 1,
+   "text": "Selling prices declined about 6% in the quarter.",
+   "number": 6,
+   "precision": "approximate",
+   "change": "decrease",
+   "found": true,
+   "precision_right": true,
+   "change_right": true,
+   "got": [
+    "declined about 6%",
+    "approximate",
+    "decrease"
+   ],
+   "rejected": []
+  },
+  {
+   "repeat": 1,
+   "text": "Freight costs increased by more than $30 million.",
+   "number": 30,
+   "precision": "above",
+   "change": "increase",
+   "found": true,
+   "precision_right": true,
+   "change_right": true,
+   "got": [
+    "increased by more than $30 million",
+    "above",
+    "increase"
+   ],
+   "rejected": []
+  },
+  {
+   "repeat": 1,
+   "text": "Total assets were $812 million at December 31, 2023.",
+   "number": 812,
+   "precision": null,
+   "change": null,
+   "found": true,
+   "precision_right": true,
+   "change_right": true,
+   "got": [
+    "$812 million",
+    null,
+    null
+   ],
+   "rejected": []
+  },
+  {
+   "repeat": 1,
+   "text": "The effective tax rate was 21.4% in 2023.",
+   "number": 21.4,
+   "precision": null,
+   "change": null,
+   "found": true,
+   "precision_right": true,
+   "change_right": true,
+   "got": [
+    "21.4%",
+    null,
+    null
+   ],
+   "rejected": []
+  },
+  {
+   "repeat": 2,
+   "text": "The Company holds approximately 13% of Talmere Robotics.",
+   "number": 13,
+   "precision": "approximate",
+   "change": null,
+   "found": true,
+   "precision_right": true,
+   "change_right": true,
+   "got": [
+    "approximately 13%",
+    "approximate",
+    null
+   ],
+   "rejected": []
+  },
+  {
+   "repeat": 2,
+   "text": "Nearly $40 million of the facility was drawn at year end.",
+   "number": 40,
+   "precision": "approximate",
+   "change": null,
+   "found": true,
+   "precision_right": true,
+   "change_right": true,
+   "got": [
+    "Nearly $40 million",
+    "approximate",
+    null
+   ],
+   "rejected": []
+  },
+  {
+   "repeat": 2,
+   "text": "Receivables are collected in roughly 25 days.",
+   "number": 25,
+   "precision": "approximate",
+   "change": null,
+   "found": true,
+   "precision_right": true,
+   "change_right": true,
+   "got": [
+    "roughly 25 days",
+    "approximate",
+    null
+   ],
+   "rejected": []
+  },
+  {
+   "repeat": 2,
+   "text": "Gross margin was ~41% in the third quarter.",
+   "number": 41,
+   "precision": "approximate",
+   "change": null,
+   "found": true,
+   "precision_right": true,
+   "change_right": true,
+   "got": [
+    "~41%",
+    "approximate",
+    null
+   ],
+   "rejected": []
+  },
+  {
+   "repeat": 2,
+   "text": "Revenue from software exceeded $90 million in fiscal 2024.",
+   "number": 90,
+   "precision": "above",
+   "change": null,
+   "found": true,
+   "precision_right": true,
+   "change_right": true,
+   "got": [
+    "exceeded $90 million",
+    "above",
+    null
+   ],
+   "rejected": []
+  },
+  {
+   "repeat": 2,
+   "text": "The group employs capital of more than EUR 2.4 billion.",
+   "number": 2.4,
+   "precision": "above",
+   "change": null,
+   "found": true,
+   "precision_right": true,
+   "change_right": true,
+   "got": [
+    "more than EUR 2.4 billion",
+    "above",
+    null
+   ],
+   "rejected": []
+  },
+  {
+   "repeat": 2,
+   "text": "No single customer represented over 10% of net sales.",
+   "number": 10,
+   "precision": "above",
+   "change": null,
+   "found": true,
+   "precision_right": false,
+   "change_right": true,
+   "got": [
+    "No single customer represented over 10%",
+    "below",
+    null
+   ],
+   "rejected": []
+  },
+  {
+   "repeat": 2,
+   "text": "Bad debt expense was less than 1% of revenue.",
+   "number": 1,
+   "precision": "below",
+   "change": null,
+   "found": true,
+   "precision_right": true,
+   "change_right": true,
+   "got": [
+    "less than 1%",
+    "below",
+    null
+   ],
+   "rejected": []
+  },
+  {
+   "repeat": 2,
+   "text": "Net leverage finished the year under 2.5x.",
+   "number": 2.5,
+   "precision": "below",
+   "change": null,
+   "found": true,
+   "precision_right": true,
+   "change_right": true,
+   "got": [
+    "under 2.5x",
+    "below",
+    null
+   ],
+   "rejected": []
+  },
+  {
+   "repeat": 2,
+   "text": "The covenant requires interest coverage of at least 3.0x.",
+   "number": 3.0,
+   "precision": "at_least",
+   "change": null,
+   "found": true,
+   "precision_right": true,
+   "change_right": true,
+   "got": [
+    "at least 3.0x",
+    "at_least",
+    null
+   ],
+   "rejected": []
+  },
+  {
+   "repeat": 2,
+   "text": "Minimum liquidity of $75 million must be maintained.",
+   "number": 75,
+   "precision": "at_least",
+   "change": null,
+   "found": true,
+   "precision_right": true,
+   "change_right": true,
+   "got": [
+    "Minimum liquidity of $75 million",
+    "at_least",
+    null
+   ],
+   "rejected": []
+  },
+  {
+   "repeat": 2,
+   "text": "The board authorized repurchases of up to $500 million.",
+   "number": 500,
+   "precision": "at_most",
+   "change": null,
+   "found": true,
+   "precision_right": true,
+   "change_right": true,
+   "got": [
+    "up to $500 million",
+    "at_most",
+    null
+   ],
+   "rejected": []
+  },
+  {
+   "repeat": 2,
+   "text": "Capital expenditure is capped at a maximum of $60 million for 2025.",
+   "number": 60,
+   "precision": "at_most",
+   "change": null,
+   "found": true,
+   "precision_right": true,
+   "change_right": true,
+   "got": [
+    "maximum of $60 million",
+    "at_most",
+    null
+   ],
+   "rejected": []
+  },
+  {
+   "repeat": 2,
+   "text": "Operating income decreased $352 million in fiscal 2019.",
+   "number": 352,
+   "precision": null,
+   "change": "decrease",
+   "found": true,
+   "precision_right": true,
+   "change_right": true,
+   "got": [
+    "decreased $352 million",
+    null,
+    "decrease"
+   ],
+   "rejected": []
+  },
+  {
+   "repeat": 2,
+   "text": "Operating income decreased to $352 million in fiscal 2019.",
+   "number": 352,
+   "precision": null,
+   "change": null,
+   "found": true,
+   "precision_right": true,
+   "change_right": true,
+   "got": [
+    "decreased to $352 million",
+    null,
+    null
+   ],
+   "rejected": []
+  },
+  {
+   "repeat": 2,
+   "text": "Interest expense fell by $4.5 million compared with 2022.",
+   "number": 4.5,
+   "precision": null,
+   "change": "decrease",
+   "found": true,
+   "precision_right": true,
+   "change_right": true,
+   "got": [
+    "fell by $4.5 million",
+    null,
+    "decrease"
+   ],
+   "rejected": []
+  },
+  {
+   "repeat": 2,
+   "text": "Interest expense fell to $4.5 million in 2023.",
+   "number": 4.5,
+   "precision": null,
+   "change": null,
+   "found": true,
+   "precision_right": true,
+   "change_right": true,
+   "got": [
+    "$4.5 million",
+    null,
+    null
+   ],
+   "rejected": []
+  },
+  {
+   "repeat": 2,
+   "text": "Research spending rose $18 million during the year.",
+   "number": 18,
+   "precision": null,
+   "change": "increase",
+   "found": true,
+   "precision_right": true,
+   "change_right": true,
+   "got": [
+    "rose $18 million",
+    null,
+    "increase"
+   ],
+   "rejected": []
+  },
+  {
+   "repeat": 2,
+   "text": "Research spending rose to $18 million during the year.",
+   "number": 18,
+   "precision": null,
+   "change": null,
+   "found": true,
+   "precision_right": true,
+   "change_right": true,
+   "got": [
+    "rose to $18 million",
+    null,
+    null
+   ],
+   "rejected": []
+  },
+  {
+   "repeat": 2,
+   "text": "Net sales grew 7.2% in fiscal 2024.",
+   "number": 7.2,
+   "precision": null,
+   "change": "increase",
+   "found": true,
+   "precision_right": true,
+   "change_right": true,
+   "got": [
+    "grew 7.2%",
+    null,
+    "increase"
+   ],
+   "rejected": []
+  },
+  {
+   "repeat": 2,
+   "text": "Selling prices declined about 6% in the quarter.",
+   "number": 6,
+   "precision": "approximate",
+   "change": "decrease",
+   "found": true,
+   "precision_right": true,
+   "change_right": true,
+   "got": [
+    "declined about 6%",
+    "approximate",
+    "decrease"
+   ],
+   "rejected": []
+  },
+  {
+   "repeat": 2,
+   "text": "Freight costs increased by more than $30 million.",
+   "number": 30,
+   "precision": "above",
+   "change": "increase",
+   "found": true,
+   "precision_right": true,
+   "change_right": true,
+   "got": [
+    "increased by more than $30 million",
+    "above",
+    "increase"
+   ],
+   "rejected": []
+  },
+  {
+   "repeat": 2,
+   "text": "Total assets were $812 million at December 31, 2023.",
+   "number": 812,
+   "precision": null,
+   "change": null,
+   "found": true,
+   "precision_right": true,
+   "change_right": true,
+   "got": [
+    "$812 million",
+    null,
+    null
+   ],
+   "rejected": []
+  },
+  {
+   "repeat": 2,
+   "text": "The effective tax rate was 21.4% in 2023.",
+   "number": 21.4,
+   "precision": null,
+   "change": null,
+   "found": true,
+   "precision_right": true,
+   "change_right": true,
+   "got": [
+    "21.4%",
+    null,
+    null
+   ],
+   "rejected": []
+  },
+  {
+   "repeat": 3,
+   "text": "The Company holds approximately 13% of Talmere Robotics.",
+   "number": 13,
+   "precision": "approximate",
+   "change": null,
+   "found": true,
+   "precision_right": true,
+   "change_right": true,
+   "got": [
+    "approximately 13%",
+    "approximate",
+    null
+   ],
+   "rejected": []
+  },
+  {
+   "repeat": 3,
+   "text": "Nearly $40 million of the facility was drawn at year end.",
+   "number": 40,
+   "precision": "approximate",
+   "change": null,
+   "found": true,
+   "precision_right": true,
+   "change_right": true,
+   "got": [
+    "Nearly $40 million",
+    "approximate",
+    null
+   ],
+   "rejected": []
+  },
+  {
+   "repeat": 3,
+   "text": "Receivables are collected in roughly 25 days.",
+   "number": 25,
+   "precision": "approximate",
+   "change": null,
+   "found": true,
+   "precision_right": true,
+   "change_right": true,
+   "got": [
+    "roughly 25 days",
+    "approximate",
+    null
+   ],
+   "rejected": []
+  },
+  {
+   "repeat": 3,
+   "text": "Gross margin was ~41% in the third quarter.",
+   "number": 41,
+   "precision": "approximate",
+   "change": null,
+   "found": true,
+   "precision_right": true,
+   "change_right": true,
+   "got": [
+    "~41%",
+    "approximate",
+    null
+   ],
+   "rejected": []
+  },
+  {
+   "repeat": 3,
+   "text": "Revenue from software exceeded $90 million in fiscal 2024.",
+   "number": 90,
+   "precision": "above",
+   "change": null,
+   "found": true,
+   "precision_right": true,
+   "change_right": true,
+   "got": [
+    "exceeded $90 million",
+    "above",
+    null
+   ],
+   "rejected": []
+  },
+  {
+   "repeat": 3,
+   "text": "The group employs capital of more than EUR 2.4 billion.",
+   "number": 2.4,
+   "precision": "above",
+   "change": null,
+   "found": true,
+   "precision_right": true,
+   "change_right": true,
+   "got": [
+    "more than EUR 2.4 billion",
+    "above",
+    null
+   ],
+   "rejected": []
+  },
+  {
+   "repeat": 3,
+   "text": "No single customer represented over 10% of net sales.",
+   "number": 10,
+   "precision": "above",
+   "change": null,
+   "found": true,
+   "precision_right": true,
+   "change_right": true,
+   "got": [
+    "over 10%",
+    "above",
+    null
+   ],
+   "rejected": []
+  },
+  {
+   "repeat": 3,
+   "text": "Bad debt expense was less than 1% of revenue.",
+   "number": 1,
+   "precision": "below",
+   "change": null,
+   "found": true,
+   "precision_right": true,
+   "change_right": true,
+   "got": [
+    "less than 1%",
+    "below",
+    null
+   ],
+   "rejected": []
+  },
+  {
+   "repeat": 3,
+   "text": "Net leverage finished the year under 2.5x.",
+   "number": 2.5,
+   "precision": "below",
+   "change": null,
+   "found": true,
+   "precision_right": true,
+   "change_right": true,
+   "got": [
+    "under 2.5x",
+    "below",
+    null
+   ],
+   "rejected": []
+  },
+  {
+   "repeat": 3,
+   "text": "The covenant requires interest coverage of at least 3.0x.",
+   "number": 3.0,
+   "precision": "at_least",
+   "change": null,
+   "found": true,
+   "precision_right": true,
+   "change_right": true,
+   "got": [
+    "at least 3.0x",
+    "at_least",
+    null
+   ],
+   "rejected": []
+  },
+  {
+   "repeat": 3,
+   "text": "Minimum liquidity of $75 million must be maintained.",
+   "number": 75,
+   "precision": "at_least",
+   "change": null,
+   "found": true,
+   "precision_right": true,
+   "change_right": true,
+   "got": [
+    "Minimum liquidity of $75 million",
+    "at_least",
+    null
+   ],
+   "rejected": []
+  },
+  {
+   "repeat": 3,
+   "text": "The board authorized repurchases of up to $500 million.",
+   "number": 500,
+   "precision": "at_most",
+   "change": null,
+   "found": true,
+   "precision_right": true,
+   "change_right": true,
+   "got": [
+    "up to $500 million",
+    "at_most",
+    null
+   ],
+   "rejected": []
+  },
+  {
+   "repeat": 3,
+   "text": "Capital expenditure is capped at a maximum of $60 million for 2025.",
+   "number": 60,
+   "precision": "at_most",
+   "change": null,
+   "found": true,
+   "precision_right": true,
+   "change_right": true,
+   "got": [
+    "maximum of $60 million",
+    "at_most",
+    null
+   ],
+   "rejected": []
+  },
+  {
+   "repeat": 3,
+   "text": "Operating income decreased $352 million in fiscal 2019.",
+   "number": 352,
+   "precision": null,
+   "change": "decrease",
+   "found": true,
+   "precision_right": true,
+   "change_right": true,
+   "got": [
+    "decreased $352 million",
+    null,
+    "decrease"
+   ],
+   "rejected": []
+  },
+  {
+   "repeat": 3,
+   "text": "Operating income decreased to $352 million in fiscal 2019.",
+   "number": 352,
+   "precision": null,
+   "change": null,
+   "found": true,
+   "precision_right": true,
+   "change_right": true,
+   "got": [
+    "decreased to $352 million",
+    null,
+    null
+   ],
+   "rejected": []
+  },
+  {
+   "repeat": 3,
+   "text": "Interest expense fell by $4.5 million compared with 2022.",
+   "number": 4.5,
+   "precision": null,
+   "change": "decrease",
+   "found": true,
+   "precision_right": true,
+   "change_right": true,
+   "got": [
+    "fell by $4.5 million",
+    null,
+    "decrease"
+   ],
+   "rejected": []
+  },
+  {
+   "repeat": 3,
+   "text": "Interest expense fell to $4.5 million in 2023.",
+   "number": 4.5,
+   "precision": null,
+   "change": null,
+   "found": true,
+   "precision_right": true,
+   "change_right": true,
+   "got": [
+    "fell to $4.5 million",
+    null,
+    null
+   ],
+   "rejected": []
+  },
+  {
+   "repeat": 3,
+   "text": "Research spending rose $18 million during the year.",
+   "number": 18,
+   "precision": null,
+   "change": "increase",
+   "found": true,
+   "precision_right": true,
+   "change_right": true,
+   "got": [
+    "rose $18 million",
+    null,
+    "increase"
+   ],
+   "rejected": []
+  },
+  {
+   "repeat": 3,
+   "text": "Research spending rose to $18 million during the year.",
+   "number": 18,
+   "precision": null,
+   "change": null,
+   "found": true,
+   "precision_right": true,
+   "change_right": true,
+   "got": [
+    "$18 million",
+    null,
+    null
+   ],
+   "rejected": []
+  },
+  {
+   "repeat": 3,
+   "text": "Net sales grew 7.2% in fiscal 2024.",
+   "number": 7.2,
+   "precision": null,
+   "change": "increase",
+   "found": true,
+   "precision_right": true,
+   "change_right": true,
+   "got": [
+    "grew 7.2%",
+    null,
+    "increase"
+   ],
+   "rejected": []
+  },
+  {
+   "repeat": 3,
+   "text": "Selling prices declined about 6% in the quarter.",
+   "number": 6,
+   "precision": "approximate",
+   "change": "decrease",
+   "found": true,
+   "precision_right": true,
+   "change_right": true,
+   "got": [
+    "declined about 6%",
+    "approximate",
+    "decrease"
+   ],
+   "rejected": []
+  },
+  {
+   "repeat": 3,
+   "text": "Freight costs increased by more than $30 million.",
+   "number": 30,
+   "precision": "above",
+   "change": "increase",
+   "found": true,
+   "precision_right": true,
+   "change_right": true,
+   "got": [
+    "increased by more than $30 million",
+    "above",
+    "increase"
+   ],
+   "rejected": []
+  },
+  {
+   "repeat": 3,
+   "text": "Total assets were $812 million at December 31, 2023.",
+   "number": 812,
+   "precision": null,
+   "change": null,
+   "found": true,
+   "precision_right": true,
+   "change_right": true,
+   "got": [
+    "$812 million",
+    null,
+    null
+   ],
+   "rejected": []
+  },
+  {
+   "repeat": 3,
+   "text": "The effective tax rate was 21.4% in 2023.",
+   "number": 21.4,
+   "precision": null,
+   "change": null,
+   "found": true,
+   "precision_right": true,
+   "change_right": true,
+   "got": [
+    "21.4%",
+    null,
+    null
+   ],
+   "rejected": []
+  }
+ ]
+}

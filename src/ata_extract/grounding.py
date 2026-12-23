@@ -7,6 +7,7 @@ import re
 
 from .chunking import TextChunk
 from .contracts import (
+    Change,
     ExtractionDomain,
     FactCategory,
     GroundedFact,
@@ -216,6 +217,17 @@ def _number_matches_quote(value: float, quote_numbers: list[float], *, has_negat
         if has_negative_cue and qnum > 0 and value < 0 and math.isclose(abs(value), qnum, rel_tol=1e-6, abs_tol=1e-9):
             return True
     return False
+
+
+def _change_as_printed(candidate: RawExtractionCandidate) -> RawExtractionCandidate:
+    """'decreased $352 million' is 352 with change=decrease, whether the model answered 352 or -352."""
+    value = candidate.value_numeric
+    if candidate.change != Change.DECREASE or value is None or value >= 0:
+        return candidate
+    printed, _ = _extract_quote_numbers(candidate.verbatim_quote)
+    if value in printed or -value not in printed:
+        return candidate
+    return candidate.model_copy(update={"value_numeric": -value})
 
 
 def _validate_value_against_quote(candidate: RawExtractionCandidate) -> tuple[RejectionReason, str] | None:
@@ -440,7 +452,8 @@ def ground_candidates(
     grounded: list[GroundedFact] = []
     rejected: list[RejectedCandidate] = []
 
-    for candidate in candidates:
+    for raw in candidates:
+        candidate = _change_as_printed(raw)
         sanity_error = _sanity_check_candidate(candidate)
         if sanity_error is not None:
             reason, detail = sanity_error
@@ -507,6 +520,8 @@ def ground_candidates(
                 currency=candidate.currency,
                 period=candidate.period,
                 qualifier=candidate.qualifier,
+                precision=candidate.precision,
+                change=candidate.change,
                 geography=candidate.geography,
                 party_name=candidate.party_name,
                 party_role=candidate.party_role,

@@ -21,6 +21,8 @@ canonical_metrics = [
 ]
 fields = [
     "qualifier",
+    "precision",
+    "change",
     "geography",
     "party_name",
     "party_role",

@@ -10,6 +10,7 @@ from .clients import (
     strip_json_fence,
 )
 from .contracts import (
+    Change,
     ChunkFailure,
     DomainPack,
     ExtractionDomain,
@@ -20,6 +21,7 @@ from .contracts import (
     GroundingMethod,
     PageInput,
     PartyRole,
+    Precision,
     RawExtractionBatch,
     RawExtractionCandidate,
     RejectedCandidate,
@@ -74,6 +76,7 @@ __all__ = [
     "REAL_ASSETS_PACK",
     "REAL_ESTATE_PACK",
     "AnthropicStructuredClient",
+    "Change",
     "ChunkFailure",
     "DomainPack",
     "ExtractionClientError",
@@ -87,6 +90,7 @@ __all__ = [
     "OpenAICompatibleStructuredClient",
     "PageInput",
     "PartyRole",
+    "Precision",
     "RawExtractionBatch",
     "RawExtractionCandidate",
     "RejectedCandidate",

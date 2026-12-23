@@ -19,7 +19,7 @@ canonical_metrics = [
     "remaining_lease_years",
     "clear_height_m",
 ]
-fields = ["qualifier", "geography", "party_name", "party_role", "role_as_published", "attributes"]
+fields = ["qualifier", "precision", "change", "geography", "party_name", "party_role", "role_as_published", "attributes"]
 categories = [
     "real_estate_metric",
     "financial_metric",

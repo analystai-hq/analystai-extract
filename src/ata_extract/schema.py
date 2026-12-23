@@ -14,9 +14,11 @@ from pydantic import BaseModel
 
 from .contracts import (
     OPTIONAL_FIELDS,
+    Change,
     DomainPack,
     FactCategory,
     PartyRole,
+    Precision,
     RawExtractionBatch,
     ValueQualifier,
 )
@@ -27,6 +29,10 @@ _CORE_VALUES: dict[str, tuple[str, ...]] = {
     "category": tuple(v.value for v in FactCategory),
     "party_role": tuple(v.value for v in PartyRole),
     "qualifier": tuple(v.value for v in ValueQualifier),
+}
+_FIXED_VALUES: dict[str, tuple[str, ...]] = {
+    "precision": tuple(v.value for v in Precision),
+    "change": tuple(v.value for v in Change),
 }
 _PACK_LIST = {"category": "categories", "party_role": "party_roles", "qualifier": "qualifiers"}
 
@@ -46,6 +52,10 @@ class PackForm(NamedTuple):
             if field != "category" and field not in self.fields and value in _CORE_VALUES[field]:
                 continue  # Not asked for, but a known value: harmless
             return f"{field}={str(value)!r} is not an allowed value for these packs. Add it with DomainPack.extend({_PACK_LIST[field]}=...)."
+        for field, allowed in _FIXED_VALUES.items():
+            value = getattr(item, field, None)
+            if value is not None and value not in allowed:
+                return f"{field}={str(value)!r} is not one of {list(allowed)}."
         return None
 
 
@@ -109,6 +119,9 @@ def compact_form_schema(base: type[BaseModel], items_field: str, form: PackForm)
     for field, allowed in form.values.items():
         if field in properties:
             properties[field] = {"enum": list(allowed), "type": "string"}
+    for field, allowed in _FIXED_VALUES.items():
+        if field in properties:
+            properties[field] = {"description": properties[field]["description"], "enum": list(allowed), "type": "string"}
     return schema
 
 

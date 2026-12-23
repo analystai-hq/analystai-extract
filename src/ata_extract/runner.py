@@ -63,9 +63,15 @@ def build_system_prompt(packs: list[DomainPack], *, extra_instructions: str | No
         "5. Never extract numbers from rhetorical questions, hypotheticals, or empty boilerplate.",
         "6. Leave out any field that is not printed or does not apply.",
     ]
-    if {"stand_in", "stand_in_definition_quote"} <= pack_form(packs).fields:
+    fields = pack_form(packs).fields
+    if {"precision", "change"} & fields:
         sections.append(
-            "7. If a company refers to itself as 'we' or 'the Company', set stand_in and copy the defining sentence into stand_in_definition_quote."
+            "7. Copy the words that change a number's meaning into verbatim_quote: 'approximately 13%', 'over $1 billion', 'decreased $352 million', 'net loss of $5 million'. "
+            "For a change, value_numeric is the number as printed and change gives the direction."
+        )
+    if {"stand_in", "stand_in_definition_quote"} <= fields:
+        sections.append(
+            "8. If a company refers to itself as 'we' or 'the Company', set stand_in and copy the defining sentence into stand_in_definition_quote."
         )
 
     for pack in packs:

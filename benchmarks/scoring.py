@@ -46,12 +46,29 @@ def parse_strict_signed_number(raw: str) -> float | None:
     return val
 
 
+_ANY_NUMBER_RE = re.compile(r"\d[\d,]*(?:\.\d+)?")
+
+
+def _same_number_with_more_or_fewer_words(gold: str, candidate: str) -> bool:
+    """'approximately 2.5 years' and '2.5 years' are one answer. Both must hold the same single number and sign."""
+    short, long = sorted((" ".join(t.lower().replace("\u2212", "-").split()) for t in (gold, candidate)), key=len)
+    if not short or len(_ANY_NUMBER_RE.findall(short)) != 1 or _ANY_NUMBER_RE.findall(short) != _ANY_NUMBER_RE.findall(long):
+        return False
+    at = long.find(short)
+    before, after = long[:at].rstrip(" $€£¥"), long[at + len(short) :]
+    return at >= 0 and not before.endswith(("-", "(")) and not (before and long[at - 1].isalnum()) and not after[:1].isalnum()
+
+
 def strict_value_matches(gold_ans: str, candidate_text: str, candidate_num: float | None = None) -> bool:
     """Return True ONLY on exact signed numeric equality or normalized exact text equality.
+
+    A quote may carry more or fewer words than the gold answer, as long as it holds the same single number.
 
     - `_span_matches("120", "12")` -> False (no bidirectional substring matching).
     - `_span_matches("-100", "100", 100.0)` -> False (no abs() sign-ignoring).
     """
+    if _same_number_with_more_or_fewer_words(gold_ans, candidate_text):
+        return True
     gold_num = parse_strict_signed_number(gold_ans)
     if gold_num is not None:
         if candidate_num is not None and math.isclose(gold_num, candidate_num, rel_tol=0.0, abs_tol=1e-6):

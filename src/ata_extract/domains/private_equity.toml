@@ -22,7 +22,7 @@ canonical_metrics = [
     "preferred_return_pct",
     "vintage_year",
 ]
-fields = ["qualifier", "geography", "party_name", "party_role", "role_as_published", "attributes"]
+fields = ["qualifier", "precision", "change", "geography", "party_name", "party_role", "role_as_published", "attributes"]
 categories = [
     "pe_fund_or_lp",
     "financial_metric",

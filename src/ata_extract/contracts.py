@@ -83,13 +83,35 @@ class ValueQualifier(StrEnum):
     UNSPECIFIED = "unspecified"
 
 
+class Precision(StrEnum):
+    """What a printed word or sign says about how exact a figure is. Empty means nothing was printed."""
+
+    APPROXIMATE = "approximate"
+    ABOVE = "above"
+    BELOW = "below"
+    AT_LEAST = "at_least"
+    AT_MOST = "at_most"
+
+
+class Change(StrEnum):
+    """Direction, when the figure is the size of a change ('fell $5 million') and not a level ('fell to $5 million')."""
+
+    INCREASE = "increase"
+    DECREASE = "decrease"
+
+
 # Built-in values parse to their enum member. Values a domain pack adds of its own stay plain strings.
 Category = Annotated[FactCategory | str, Field(union_mode="left_to_right")]
 Role = Annotated[PartyRole | str, Field(union_mode="left_to_right")]
 Qualifier = Annotated[ValueQualifier | str, Field(union_mode="left_to_right")]
 
+PrecisionValue = Annotated[Precision | str, Field(union_mode="left_to_right")]
+ChangeValue = Annotated[Change | str, Field(union_mode="left_to_right")]
+
 OPTIONAL_FIELDS = (
     "qualifier",
+    "precision",
+    "change",
     "geography",
     "party_name",
     "party_role",
@@ -145,6 +167,14 @@ class RawExtractionCandidate(BaseModel):
     currency: str | None = Field(default=None, description="3-letter ISO currency code when printed or stated in header (e.g. 'USD', 'EUR', 'SGD', 'VND').")
     period: str | None = Field(default=None, description="Fiscal or calendar period as printed (e.g. 'FY2025', 'Q2 2026', 'LTM Q3 2026', 'Vintage 2024').")
     qualifier: Qualifier = ValueQualifier.UNSPECIFIED
+    precision: PrecisionValue | None = Field(
+        default=None,
+        description="Only when printed: approximate (about, nearly, ~), above (over, more than), below (under, less than), at_least (or more, minimum), at_most (up to, maximum).",
+    )
+    change: ChangeValue | None = Field(
+        default=None,
+        description="Only when the number is the size of a change ('fell $5 million', 'up 3%'). Leave out for a level reached ('fell to $5 million').",
+    )
     geography: str | None = Field(default=None, description="Country, region, province, or city when printed.")
     party_name: str | None = Field(default=None, description="Named buyer, seller, target, LP, GP, tenant, or advisor as printed.")
     party_role: Role | None = None
@@ -202,6 +232,8 @@ class GroundedFact(BaseModel):
     currency: str | None = None
     period: str | None = None
     qualifier: Qualifier = ValueQualifier.UNSPECIFIED
+    precision: PrecisionValue | None = None
+    change: ChangeValue | None = None
     geography: str | None = None
     party_name: str | None = None
     party_role: Role | None = None

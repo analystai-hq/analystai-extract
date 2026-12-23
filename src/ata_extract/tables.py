@@ -23,6 +23,7 @@ from .contracts import (
     Category,
     DomainPack,
     ExtractionDomain,
+    Precision,
     Qualifier,
     Role,
     ValueQualifier,
@@ -134,6 +135,28 @@ def _resolve_cell_unit_and_currency(
     return base_unit, resolved_currency
 
 
+_PRECISION_SIGNS = {
+    "~": Precision.APPROXIMATE,
+    "≈": Precision.APPROXIMATE,
+    ">=": Precision.AT_LEAST,
+    "≥": Precision.AT_LEAST,
+    "<=": Precision.AT_MOST,
+    "≤": Precision.AT_MOST,
+    ">": Precision.ABOVE,
+    "<": Precision.BELOW,
+}
+
+
+def _split_precision_sign(cell: str) -> tuple[str, Precision | None]:
+    """Separate a printed sign from its number: '>60%' is 60% and above, '10+' is 10 and at_least."""
+    for sign, meaning in _PRECISION_SIGNS.items():
+        if cell.startswith(sign):
+            return cell[len(sign) :].strip(), meaning
+    if cell.endswith("+") and cell[:-1].strip():
+        return cell[:-1].strip(), Precision.AT_LEAST
+    return cell, None
+
+
 class _StructuredClient(Protocol):
     model_id: str
 
@@ -242,6 +265,7 @@ class TableGroundedFact(BaseModel):
     currency: str | None = None
     period: str | None = None
     qualifier: Qualifier = ValueQualifier.UNSPECIFIED
+    precision: Precision | None = None
     geography: str | None = None
     party_name: str | None = None
     party_role: Role | None = None
@@ -423,6 +447,7 @@ def apply_table_spec_detailed(
             val_min: float | None = None
             val_max: float | None = None
             val_text: str | None = None
+            precision: Precision | None = None
             party_name: str | None = None
             cell_currency = _detect_cell_currency(raw_cell)
             resolved_currency = col.currency or cell_currency
@@ -445,7 +470,8 @@ def apply_table_spec_detailed(
                         )
                     )
                     continue
-                val_num, val_min, val_max = parse_table_cell_number(raw_cell)
+                number_text, precision = _split_precision_sign(raw_cell)
+                val_num, val_min, val_max = parse_table_cell_number(number_text)
                 if val_num is None and val_min is None and val_max is None:
                     rejected_cells.append(
                         TableRejectedCell(
@@ -502,6 +528,7 @@ def apply_table_spec_detailed(
                     currency=final_currency,
                     period=period,
                     qualifier=col.qualifier,
+                    precision=precision,
                     geography=row_geo,
                     party_name=party_name,
                     party_role=col.party_role,

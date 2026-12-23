@@ -2,7 +2,7 @@
 
 What is made equal:
 - Instructions: `langextract` gets the finance pack's own instructions, metric list and worked example, our wording of
-  the copying rules, and the same fields to fill in (metric, subject, period, unit, currency, qualifier).
+  the copying rules, and the same fields to fill in (metric, subject, period, unit, currency, qualifier, precision, change).
 - Model, 2,500-character chunks unless --our-chunk-chars is given, 5 excerpts at a time, and the same 50 pinned TAT-QA excerpts.
 - Scoring: one rule for both. A figure from running text may take its year and labels from the fields returned or
   from the sentence it sits in. A figure from a table must carry them in what the library returned.
@@ -28,7 +28,7 @@ import re
 import threading
 import time
 from collections import Counter
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
 from unittest.mock import patch
@@ -106,7 +106,9 @@ def _langextract_prompt() -> tuple[str, list[Any]]:
         "3. Never average a printed range.\n"
         "4. Never extract numbers from rhetorical questions, hypotheticals or empty boilerplate.\n"
         "5. For tables, extract every numeric cell. metric is the exact row label and period is the exact column header.\n"
-        "Set these attributes when printed: metric, subject, period, unit, currency, qualifier.\n\n"
+        "6. Copy the words that change a number's meaning into extraction_text: 'approximately 13%', 'decreased $352 million'. "
+        "precision is approximate, above, below, at_least or at_most. change is increase or decrease, only for the size of a change.\n"
+        "Set these attributes when printed: metric, subject, period, unit, currency, qualifier, precision, change.\n\n"
         f"{pack.instructions}\nCanonical metrics: {', '.join(pack.canonical_metrics)}"
     )
     examples = [
@@ -125,6 +127,8 @@ def _langextract_prompt() -> tuple[str, list[Any]]:
                             ("unit", e.unit),
                             ("currency", e.currency),
                             ("qualifier", e.qualifier.value),
+                            ("precision", e.precision),
+                            ("change", e.change),
                         )
                         if v
                     },
@@ -330,6 +334,7 @@ def main() -> None:
     parser.add_argument("--our-chunk-chars", type=int, default=2_500, help="1200 is the library default")
     parser.add_argument("--no-reasoning", action="store_true")
     parser.add_argument("--only", choices=("analystai-extract", "langextract"), help="run one engine")
+    parser.add_argument("--items", type=Path, help="append every returned figure here, so runs can be rescored")
     parser.add_argument("--out", type=Path)
     args = parser.parse_args()
     key = os.environ["OPENROUTER_API_KEY"] if "openrouter.ai" in args.base_url else "local"
@@ -363,6 +368,9 @@ def main() -> None:
                 **_score(cases, gold, items, args.mode),
             }
             runs.append(row)
+            if args.items:
+                with args.items.open("a", encoding="utf-8") as handle:
+                    handle.writelines(json.dumps({"engine": name, "repeat": repeat, **asdict(i)}) + "\n" for i in items)
             print(json.dumps({k: v for k, v in row.items() if k != "answers"}), flush=True)
             report = {
                 "mode": args.mode,

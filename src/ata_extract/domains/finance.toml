@@ -1,6 +1,6 @@
 domain = "finance"
 title = "Corporate Finance & Valuation"
-instructions = "Extract corporate financial metrics, margins, cash flows, balance-sheet items, leverage, and guidance from earnings decks, financial statements, and research reports. Always preserve scale headers such as 'USD millions' or 'S$m' in unit, keep GAAP vs Adjusted/Pro Forma in qualifier, and keep parenthesized negative numbers (e.g. '(14.2)') negative in value_numeric."
+instructions = "Extract corporate financial metrics, margins, cash flows, balance-sheet items, leverage, durations (maturities, vesting and collection periods), and guidance from earnings decks, financial statements, and research reports. Always preserve scale headers such as 'USD millions' or 'S$m' in unit, keep GAAP vs Adjusted/Pro Forma in qualifier, and keep parenthesized negative numbers (e.g. '(14.2)') negative in value_numeric."
 canonical_metrics = [
     "revenue",
     "gross_profit",
@@ -27,8 +27,10 @@ canonical_metrics = [
     "ev_to_revenue",
     "pe_ratio",
     "p_to_nav",
+    "days_sales_outstanding",
+    "remaining_term_years",
 ]
-fields = ["qualifier", "geography"]
+fields = ["qualifier", "precision", "change", "geography"]
 categories = ["financial_metric", "deal_transaction", "timeline_milestone"]
 party_roles = []
 qualifiers = [
@@ -49,7 +51,7 @@ qualifiers = [
 ]
 
 [[examples]]
-text = "Apex Logistics Corp (USD millions). FY2025 revenue reached $412.5M, up 14.2% YoY, while Adjusted EBITDA was $98.4M (23.9% margin). Net debt stood at $215.0M (2.2x Net Debt/EBITDA). Management guided FY2026 revenue of $450M-$475M."
+text = "Apex Logistics Corp (USD millions). FY2025 revenue reached $412.5M, up 14.2% YoY, while Adjusted EBITDA was $98.4M (23.9% margin). Net debt stood at $215.0M (2.2x Net Debt/EBITDA). Management guided FY2026 revenue of $450M-$475M. Operating costs decreased $12.1M to approximately $310M."
 
 [[examples.extractions]]
 category = "financial_metric"
@@ -94,3 +96,27 @@ unit = "USD million"
 currency = "USD"
 period = "FY2026"
 qualifier = "guidance"
+
+[[examples.extractions]]
+category = "financial_metric"
+metric_or_field = "operating_costs"
+verbatim_quote = "decreased $12.1M"
+subject = "Apex Logistics Corp"
+value_numeric = 12.1
+unit = "USD million"
+currency = "USD"
+period = "FY2025"
+qualifier = "actual"
+change = "decrease"
+
+[[examples.extractions]]
+category = "financial_metric"
+metric_or_field = "operating_costs"
+verbatim_quote = "approximately $310M"
+subject = "Apex Logistics Corp"
+value_numeric = 310.0
+unit = "USD million"
+currency = "USD"
+period = "FY2025"
+qualifier = "actual"
+precision = "approximate"
