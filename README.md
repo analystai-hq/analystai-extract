@@ -2,7 +2,7 @@
 
 **Strict, source-grounded financial, private equity, M&A, real-asset, and real-estate extraction engine.**
 
-[PyPI (`v0.3.0`)](https://pypi.org/project/analystai-extract/) · [Live BYOK Demo (2D Tables + Prose)](https://huggingface.co/spaces/Bitzuist/analystai-extract) · [Watch 2-Min Overview (MP4)](https://github.com/analystai-hq/analystai-extract/releases/download/v0.1.2/20261218_analystai_extract_editorial_16x9_v03.mp4)
+[PyPI (`v0.4.0`)](https://pypi.org/project/analystai-extract/) · [Live BYOK Demo (2D Tables + Prose)](https://huggingface.co/spaces/Bitzuist/analystai-extract) · [Watch 2-Min Overview (MP4)](https://github.com/analystai-hq/analystai-extract/releases/download/v0.1.2/20261218_analystai_extract_editorial_16x9_v03.mp4)
 
 `analystai-extract` extracts structured, typed facts from financial prose and parsed tables with **character-exact span grounding**, **quote-to-value consistency checks**, and **deterministic table cell copying**. Built on Pydantic v2 with zero vendor SDK lock-in (`Anthropic`, `Gemini`, `OpenAI`, `OpenRouter`, `DeepSeek`, `Qwen`, `vLLM`, `Ollama`).
 
@@ -18,7 +18,7 @@ General-purpose extraction libraries (such as `google/langextract`) work well on
 
 ## Benchmark against LangExtract
 
-50 excerpts from real annual reports, taken from the public [`NExTplusplus/TAT-QA`](https://github.com/NExTplusplus/TAT-QA) set at a pinned commit. Both libraries used `openai/gpt-6-luna`, the same finance instructions, the same worked example from the finance pack, the same 2,500-character chunks and one scoring rule. Three runs each on 2026-12-23. The numbers are averages, and ours are from the unreleased code after 0.3.0.
+50 excerpts from real annual reports, taken from the public [`NExTplusplus/TAT-QA`](https://github.com/NExTplusplus/TAT-QA) set at a pinned commit. Both libraries used `openai/gpt-6-luna`, the same finance instructions, the same worked example from the finance pack, the same 2,500-character chunks and one scoring rule. Three runs each on 2026-12-23. The numbers are averages, and ours are from the code that became 0.4.0.
 
 **Text plus tables**
 
@@ -103,7 +103,7 @@ Script: [`run_sec_pages_bench.py`](benchmarks/run_sec_pages_bench.py). Every run
 
 These are token counts from both libraries' real prompts with a stand-in model that always answers correctly, so you can reproduce them free, with no API key. They cover tables only: on prose there is no such saving, and on very small tables `langextract` can be cheaper.
 
-See [`benchmarks/PUBLIC_BENCHMARKS_SUMMARY.md`](benchmarks/PUBLIC_BENCHMARKS_SUMMARY.md) for reproduction commands and full benchmark notes.
+See [`benchmarks/PUBLIC_BENCHMARKS_SUMMARY.md`](benchmarks/PUBLIC_BENCHMARKS_SUMMARY.md) for reproduction commands and full benchmark notes, and [`CHANGELOG.md`](CHANGELOG.md) for what changed in each version.
 
 ## Quickstart
 
@@ -295,6 +295,24 @@ for item in run.needs_review:
 - `sign_unclear`: the figure sits in brackets with words, such as `most of revenue ($71.8 million)`. Brackets can mean a negative figure, so the printed value is kept and flagged. A currency conversion such as `3.0 million Euro ($3.4 million)` is recognised and stays a normal fact. A bare `(3.4)` read as positive is still rejected.
 
 `run.facts` stays strict, so you can ignore `needs_review` if you only want figures with an exact place.
+
+## About 13%, over $1 billion, down $5 million
+
+A figure often comes with a word that changes what it means. Two fields keep it:
+
+| On the page | `value_numeric` | `precision` | `change` |
+|---|---:|---|---|
+| `approximately 13%` | 13 | `approximate` | |
+| `over $1 billion` | 1 | `above` | |
+| `up to 40 MW` | 40 | `at_most` | |
+| `fell $5 million` | 5 | | `decrease` |
+| `fell to $5 million` | 5 | | |
+
+- `precision` is `approximate`, `above`, `below`, `at_least` or `at_most`. Empty means nothing was printed.
+- `change` is `increase` or `decrease`, and only when the figure is the size of a change. The value stays as printed, so a fall of $5 million is `5` with `change="decrease"`, not `-5`.
+- In tables, code reads the sign in the cell: `~13%`, `>60%`, `<1%`, `10+`.
+
+On 24 invented test sentences, three runs with `openai/gpt-6-luna`, `precision` was right 71 of 72 times and `change` 72 of 72. Script: [`run_nuance_bench.py`](benchmarks/run_nuance_bench.py).
 
 ## What did the model skip?
 

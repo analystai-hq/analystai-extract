@@ -250,7 +250,9 @@ def run_demo(text: str, provider: str, model_id: str, api_key: str, selected_dom
     )
     summary = {
         "grounded_facts": len(run.facts),
+        "needs_review": [i.model_dump(mode="json") for i in run.needs_review],
         "rejected": len(run.rejected),
+        "skipped_figures": [f.model_dump(mode="json") for f in run.skipped_figures],
         "chunk_failures": len(run.chunk_failures),
         "errors": [{"error_type": f.error_type, "message": f.message} for f in run.chunk_failures],
         "facts": [f.model_dump(mode="json") for f in run.facts],

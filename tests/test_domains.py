@@ -172,3 +172,11 @@ async def test_custom_domain_pack_works_without_modifying_core_enums() -> None:
             canonical_metrics=("mandate",),
             examples=(),
         )
+
+
+def test_both_import_names_offer_the_same_things() -> None:
+    import analystai_extract
+    import ata_extract
+
+    assert set(analystai_extract.__all__) == set(ata_extract.__all__)
+    assert all(getattr(analystai_extract, name) is getattr(ata_extract, name) for name in ata_extract.__all__)

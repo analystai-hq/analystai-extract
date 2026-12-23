@@ -89,7 +89,7 @@ On the 30-row table `langextract` found 89 of the 90 numbers, but labelled 32 of
 
 Both libraries get the finance pack's instructions, metric list and worked example, the same model and the same chunk size, and are scored by one rule: a figure from running text may take its year and labels from the returned fields or its own sentence, and a figure from a table must carry them in what was returned.
 
-**Latest: 2026-12-23**, three runs, unreleased code at commit `58ecc53`. Averages are in the README. Each run:
+**Latest: 2026-12-23**, three runs, pre-release 0.4.0 code at commit `58ecc53`. Averages are in the README. Each run:
 
 | Text plus tables | Values, of 108 | Value, year and label, of 86 | Right table years, of 646 | Seconds | Cost |
 |---|---:|---:|---:|---:|---:|
@@ -104,14 +104,48 @@ Both libraries get the finance pack's instructions, metric list and worked examp
 | `langextract` 1.7.2 | 28, 28, 28 | 7, 6, 4 | 7, 6, 4 | 77, 74, 71 | $0.042, $0.040, $0.040 |
 | `langextract`, `extraction_passes=2` | 28, 28, 28 | 5, 4, 4 | 5, 4, 4 | 156, 160, 134 | $0.081, $0.082, $0.079 |
 
+| Text only, both with `reasoning_effort="low"` | Values, of 30 | Printed figures with no exact answer, of 335 | Same, counting `needs_review` | Seconds | Cost |
+|---|---:|---:|---:|---:|---:|
+| `analystai-extract` | 29, 28, 28 | 21, 22, 23 | 11, 14, 14 | 67, 66, 65 | $0.035, $0.034, $0.035 |
+| with `recheck_skipped=True` | 28, 28, 28 | 9, 12, 9 | 1, 2, 1 | 70, 69, 74 | $0.037, $0.038, $0.038 |
+| `langextract` 1.7.2 | 28, 27, 28 | 6, 5, 4 | 6, 5, 4 | 56, 49, 50 | $0.028, $0.028, $0.029 |
+
 - The text and the text-plus-tables jobs ran at the same time, so compare seconds inside one table only.
 - `langextract` got one extra worked example, for tables, in the text-plus-tables runs.
-- Files: `equal_prompt_2026-12-23_mixed.json`, `equal_prompt_2026-12-23_text.json`.
+- Files: `equal_prompt_2026-12-23_mixed.json`, `equal_prompt_2026-12-23_text.json`, `equal_prompt_2026-12-23_text_low_effort.json`.
 - Older runs, on 0.3.0 with the earlier scorer: `equal_prompt_mixed.json`, `equal_prompt_text.json` and the two `_our_default_chunks` files. Do not compare them directly with the latest run.
 
 Not measured: whether extra figures and labels are correct, beyond table years and signs. The 108 known answers contain no negative numbers; signs are checked on 140 negative table cells instead.
 
-## 5. Additional Reproducible Benchmark Scripts
+## 5. Real SEC Filing Pages (`run_sec_pages_bench.py`)
+
+30 full statement pages from FinanceBench, 1,680 numbers. A number is right when its size, sign and year are right. Two runs each on 2026-12-23, `openai/gpt-6-luna`, 5 workers. Each run:
+
+| Raw page text | Right, of 1,680 | Returned without a year | Seconds | Cost |
+|---|---:|---:|---:|---:|
+| `analystai-extract`, default | 1,678, 1,680 | 0, 0 | 114, 110 | $0.048, $0.046 |
+| with `rebuild_tables=False` | 1,624, 1,586 | 0, 0 | 342, 343 | $0.160, $0.160 |
+| with `rebuild_tables=False, recheck_skipped=True` | 1,675, 1,626 | 0, 0 | 363, 384 | $0.173, $0.180 |
+| `langextract`, whole page in one call | 1,363, 919 | 317, 761 | 182, 177 | $0.096, $0.093 |
+| `langextract`, 2,500-character chunks | 1,057, 1,170 | 563, 449 | 174, 189 | $0.099, $0.103 |
+| `langextract`, 1,200-character chunks | 853, 697 | 824, 978 | 133, 136 | $0.113, $0.112 |
+| **Both with `reasoning_effort="low"`** | | | | |
+| `analystai-extract`, default | 1,680, 1,678 | 0, 0 | 64, 68 | $0.030, $0.030 |
+| `langextract`, whole page in one call | 1,093, 1,134 | 587, 540 | 107, 100 | $0.069, $0.065 |
+
+| Table with its columns intact | Right, of 1,680 | Returned without a year | Seconds | Cost |
+|---|---:|---:|---:|---:|
+| `analystai-extract`, `extract_tables` | 1,680, 1,680 | 0, 0 | 20, 21 | $0.010, $0.010 |
+| `langextract`, whole page in one call | 1,592, 1,523 | 84, 157 | 107, 111 | $0.058, $0.059 |
+| `langextract`, 2,500-character chunks | 1,051, 1,248 | 579, 432 | 99, 101 | $0.056, $0.058 |
+
+- `langextract` with the whole page in one call varies a lot between runs, 1,363 against 919.
+- The runs were made two to four at a time, so seconds may be slightly high.
+- Every page has clear year columns, which is what `rebuild_tables` needs. Harder layouts are not covered, and row labels are not scored.
+- In the files, `ours` is `rebuild_tables=False` and `ours+rebuilt-tables` is the default.
+- Files: `sec_pages_2026-12-23_grid.json`, `sec_pages_2026-12-23_raw.json`, `sec_pages_2026-12-23_raw_rebuilt.json`, `sec_pages_2026-12-23_raw_low_effort.json`.
+
+## 6. Additional Reproducible Benchmark Scripts
 
 The following scripts are also pinned to immutable upstream dataset commits, use strict signed scoring from [`benchmarks/scoring.py`](scoring.py), and enforce shared 5-worker concurrency:
 

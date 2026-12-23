@@ -1,6 +1,6 @@
 """Strict, source-grounded financial, PE, M&A, real-asset, and real-estate extraction engine."""
 
-__version__ = "0.3.0"
+__version__ = "0.4.0"
 
 from .chunking import TextChunk, chunk_page_text
 from .clients import (
