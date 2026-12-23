@@ -11,6 +11,14 @@ What is made equal:
 `wrong_year` looks at table figures whose text appears once in the table, under a header with one year. It counts
 answers that name a different year. `no_year` counts answers that name none.
 
+`table_signs` looks at cells printed as negative whose number appears once in the table: was the minus kept?
+`text_figures_missed` counts the amounts, percentages and counted quantities in running text, listed by our own
+`find_figures`, that no returned figure with a known place covers. The same rule is applied to every engine.
+Our `needs_review` figures are never counted as found; the `..._with_review` numbers show what they would add.
+
+Second tries: `analystai-extract+second-look` uses `recheck_skipped=True`. `langextract-2-passes` uses that library's
+own `extraction_passes=2`.
+
 Run:
     PYTHONPATH=.:src uv run --with pydantic --with "langextract[openai]==1.7.2" \
         python benchmarks/run_equal_prompt_bench.py --mode text --repeats 3
@@ -29,6 +37,7 @@ import threading
 import time
 from collections import Counter
 from dataclasses import asdict, dataclass
+from functools import partial
 from pathlib import Path
 from typing import Any
 from unittest.mock import patch
@@ -44,6 +53,7 @@ from ata_extract import (
     PageInput,
     extract_pages,
     extract_tables,
+    find_figures,
     get_domain_packs,
 )
 from benchmarks.run_tatqa_50_tuple_bench import StrictGoldTuple, _build_strict_tuples
@@ -51,6 +61,7 @@ from benchmarks.run_tatqa_public_bench import TatqaCase, _load_tatqa_cases
 from benchmarks.scoring import (
     TATQA_COMMIT,
     InstrumentedSemaphore,
+    parse_strict_signed_number,
     strict_keywords_match,
     strict_value_matches,
     strict_year_matches,
@@ -72,6 +83,8 @@ class Item:
     period: str
     label: str
     from_table: bool
+    spans: tuple[tuple[int, int], ...] = ()  # places in the running text, when known
+    review: bool = False
 
 
 class Usage:
@@ -108,6 +121,9 @@ def _langextract_prompt() -> tuple[str, list[Any]]:
         "5. For tables, extract every numeric cell. metric is the exact row label and period is the exact column header.\n"
         "6. Copy the words that change a number's meaning into extraction_text: 'approximately 13%', 'decreased $352 million'. "
         "precision is approximate, above, below, at_least or at_most. change is increase or decrease, only for the size of a change.\n"
+        "7. Brackets have two meanings. A result printed in brackets, such as 'net result (7.1)', is negative: copy it with its brackets. "
+        "A conversion, an earlier year or a side note, such as 'CHF 20 million ($22 million)' or 'one tenant (31% of rent)', "
+        "is not negative: copy the number without the brackets.\n"
         "Set these attributes when printed: metric, subject, period, unit, currency, qualifier, precision, change.\n\n"
         f"{pack.instructions}\nCanonical metrics: {', '.join(pack.canonical_metrics)}"
     )
@@ -158,7 +174,7 @@ def _langextract_table_example() -> Any:
     )
 
 
-def _run_langextract(cases: list[TatqaCase], args: argparse.Namespace, key: str) -> tuple[list[Item], Usage, int, float]:
+def _run_langextract(cases: list[TatqaCase], args: argparse.Namespace, key: str, *, passes: int = 1) -> tuple[list[Item], Usage, int, float]:
     usage, failures = Usage(), 0
     prompt, examples = _langextract_prompt()
     if args.mode == "mixed":
@@ -190,6 +206,7 @@ def _run_langextract(cases: list[TatqaCase], args: argparse.Namespace, key: str)
                 fence_output=True,
                 use_schema_constraints=False,
                 max_char_buffer=2_500,
+                extraction_passes=passes,
                 show_progress=False,
             )
         except Exception:  # noqa: BLE001 - a crash is counted, not hidden
@@ -208,6 +225,7 @@ def _run_langextract(cases: list[TatqaCase], args: argparse.Namespace, key: str)
                     f"{fields.get('period', '')}{around}",
                     f"{fields.get('metric', '')} {fields.get('subject', '')} {e.extraction_text}{around}",
                     not in_prose,
+                    ((start, e.char_interval.end_pos),) if in_prose else (),
                 )
             )
         return items
@@ -220,7 +238,7 @@ def _run_langextract(cases: list[TatqaCase], args: argparse.Namespace, key: str)
     return [i for o in outputs if o for i in o], usage, failures, elapsed
 
 
-def _run_ours(cases: list[TatqaCase], args: argparse.Namespace, key: str) -> tuple[list[Item], Usage, int, float]:
+def _run_ours(cases: list[TatqaCase], args: argparse.Namespace, key: str, *, second_look: bool = False) -> tuple[list[Item], Usage, int, float]:
     usage = Usage()
     client = OpenAICompatibleStructuredClient(
         api_key=key,
@@ -244,7 +262,7 @@ def _run_ours(cases: list[TatqaCase], args: argparse.Namespace, key: str) -> tup
     async def _both() -> tuple[Any, Any]:
         sem = InstrumentedSemaphore(WORKERS)
         return await asyncio.gather(
-            extract_pages(pages, client=client, packs=packs, max_concurrency=WORKERS, min_page_chars=20, max_char_buffer=args.our_chunk_chars, semaphore=sem),
+            extract_pages(pages, client=client, packs=packs, max_concurrency=WORKERS, min_page_chars=20, max_char_buffer=args.our_chunk_chars, semaphore=sem, recheck_skipped=second_look),
             extract_tables(tables, client=client, packs=packs, max_concurrency=WORKERS, semaphore=sem),
         )
 
@@ -253,7 +271,8 @@ def _run_ours(cases: list[TatqaCase], args: argparse.Namespace, key: str) -> tup
         prose, grid = asyncio.run(_both())
     elapsed = time.perf_counter() - start
     items = []
-    for f in prose.facts:
+    found = [(f, (f.source,), False) for f in prose.facts] + [(i.fact, i.possible_sources, True) for i in prose.needs_review]
+    for f, spots, review in found:
         around = _sentence(by_case[f.source.page_number].prose_text, f.source.char_start)
         items.append(
             Item(
@@ -263,6 +282,8 @@ def _run_ours(cases: list[TatqaCase], args: argparse.Namespace, key: str) -> tup
                 f"{f.period or ''} {around}",
                 f"{f.metric_or_field} {f.subject or ''} {f.source.verbatim_quote} {around}",
                 False,
+                tuple((s.char_start, s.char_end) for s in spots),
+                review,
             )
         )
     for f in grid.facts:
@@ -281,6 +302,10 @@ def _run_ours(cases: list[TatqaCase], args: argparse.Namespace, key: str) -> tup
 
 def _bare(text: str) -> str:
     return re.sub(r"[\s$€£]", "", text)
+
+
+def _numbers(text: str) -> set[float]:
+    return {float(n.replace(",", "")) for n in re.findall(r"\d+(?:,\d{3})*(?:\.\d+)?", text)}
 
 
 def _table_years(cases: list[TatqaCase], items: list[Item]) -> dict[str, int]:
@@ -302,26 +327,73 @@ def _table_years(cases: list[TatqaCase], items: list[Item]) -> dict[str, int]:
     return {k: tally[k] for k in ("right_year", "wrong_year", "no_year")}
 
 
-def _score(cases: list[TatqaCase], gold: list[StrictGoldTuple], items: list[Item], mode: str) -> dict[str, Any]:
+def _table_signs(cases: list[TatqaCase], items: list[Item]) -> dict[str, int]:
+    """For table cells printed as negative, count the answers that kept the minus and the ones that lost it."""
+    negative: set[tuple[int, float]] = set()
+    for c in cases:
+        cells = [v for row in c.table.rows for cell in row[1:] if (v := parse_strict_signed_number(cell)) is not None]
+        counts = Counter(abs(v) for v in cells)
+        negative |= {(c.case_index, abs(v)) for v in cells if v < 0 and counts[abs(v)] == 1}
+    tally, seen = Counter[str](), set()
+    for item in items:
+        value = item.number if item.number is not None else parse_strict_signed_number(item.text)
+        if item.from_table and value is not None and (item.case, abs(value)) in negative:
+            seen.add((item.case, abs(value)))
+            tally["kept" if value < 0 else "lost"] += 1
+    return {"negative_cells": len(negative), "kept": tally["kept"], "lost": tally["lost"], "not_returned": len(negative) - len(seen)}
+
+
+def _missed_figures(cases: list[TatqaCase], items: list[Item]) -> int:
+    """Count the figures in running text that no returned item covers by place and number."""
+    missed = 0
+    for c in cases:
+        mine = [i for i in items if i.case == c.case_index]
+        for figure in find_figures(c.prose_text):
+            missed += not any(
+                start < figure.char_end and end > figure.char_start and figure.value in _numbers(i.text)
+                for i in mine
+                for start, end in i.spans
+            )
+    return missed
+
+
+def _score(cases: list[TatqaCase], gold: list[StrictGoldTuple], everything: list[Item], mode: str) -> dict[str, Any]:
+    items = [i for i in everything if not i.review]
     answers = []
     for g in gold:
         same = [i for i in items if i.case == g.case_index and strict_value_matches(g.answer_text, i.text, i.number)]
         full: bool | None = None
         if g.expected_year and g.row_keywords:
             full = any(strict_year_matches(g.expected_year, i.period) and strict_keywords_match(g.row_keywords, i.label) for i in same)
-        answers.append({"case": g.case_index, "gold": g.answer_text, "value": bool(same), "value_year_label": full})
+        reviewed = any(i.review and i.case == g.case_index and strict_value_matches(g.answer_text, i.text, i.number) for i in everything)
+        answers.append({"in_review": reviewed, "case": g.case_index, "gold": g.answer_text, "value": bool(same), "value_year_label": full})
     eligible = [a for a in answers if a["value_year_label"] is not None]
     report: dict[str, Any] = {
         "values_found": sum(a["value"] for a in answers),
         "values_total": len(answers),
         "value_year_label_right": sum(bool(a["value_year_label"]) for a in eligible),
         "value_year_label_total": len(eligible),
+        "values_found_with_review": sum(a["value"] or a["in_review"] for a in answers),
         "figures_returned": len(items),
+        "distinct_figures": len({(i.case, i.text, i.spans, i.from_table, i.period if i.from_table else "") for i in items}),
+        "needs_review": len(everything) - len(items),
+        "text_figures_total": sum(len(find_figures(c.prose_text)) for c in cases),
+        "text_figures_missed": _missed_figures(cases, items),
+        "text_figures_missed_with_review": _missed_figures(cases, everything),
     }
     if mode == "mixed":
         report["table_years"] = _table_years(cases, items)
+        report["table_signs"] = _table_signs(cases, items)
     report["answers"] = answers
     return report
+
+
+ENGINES: dict[str, Any] = {
+    "analystai-extract": _run_ours,
+    "langextract": _run_langextract,
+    "analystai-extract+second-look": partial(_run_ours, second_look=True),
+    "langextract-2-passes": partial(_run_langextract, passes=2),
+}
 
 
 def main() -> None:
@@ -333,7 +405,7 @@ def main() -> None:
     parser.add_argument("--base-url", default="https://openrouter.ai/api/v1")
     parser.add_argument("--our-chunk-chars", type=int, default=2_500, help="1200 is the library default")
     parser.add_argument("--no-reasoning", action="store_true")
-    parser.add_argument("--only", choices=("analystai-extract", "langextract"), help="run one engine")
+    parser.add_argument("--only", choices=ENGINES, nargs="+", help="run only these engines")
     parser.add_argument("--items", type=Path, help="append every returned figure here, so runs can be rescored")
     parser.add_argument("--out", type=Path)
     args = parser.parse_args()
@@ -350,10 +422,8 @@ def main() -> None:
     out = args.out or Path(__file__).resolve().parent / "results" / f"equal_prompt_{args.mode}.json"
     runs: list[dict[str, Any]] = []
     for repeat in range(1, args.repeats + 1):
-        engines = [("analystai-extract", _run_ours), ("langextract", _run_langextract)]
+        engines = [(n, run) for n, run in ENGINES.items() if (n in args.only if args.only else True)]
         for name, run in engines if repeat % 2 else reversed(engines):
-            if args.only not in (None, name):
-                continue
             items, usage, failures, elapsed = run(cases, args, key)
             row = {
                 "engine": name,
@@ -382,6 +452,8 @@ def main() -> None:
                 "versions": {"analystai-extract": ata_extract.__version__, "langextract": importlib.metadata.version("langextract")},
                 "runs": runs,
             }
+            if failures > len(cases) // 5:
+                raise SystemExit(f"Stopping: {failures} failures in one run, so the numbers would not mean anything.")
             out.write_text(json.dumps(report, indent=1) + "\n", encoding="utf-8")
 
 

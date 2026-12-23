@@ -16,46 +16,41 @@ General-purpose extraction libraries (such as `google/langextract`) work well on
 
 > **Important distinction:** Character-exact span grounding proves *where* a quote appears in the source text and checks that structured numeric/sign/currency/scale fields do not contradict that quote. It does not by itself guarantee full domain-level semantic accuracy (such as whether an LLM mapped a line item to the right accounting concept), which still depends on the model and prompt.
 
-## Verified Public Benchmark (50 Pinned TAT-QA Excerpts)
+## Benchmark against LangExtract
 
-Head-to-head on the first 50 qualifying excerpts from the public [`NExTplusplus/TAT-QA`](https://github.com/NExTplusplus/TAT-QA) dev set (pinned commit `870accc4`, 108 numeric gold spans, 86 gold tuples with both a 4-digit year and grounded row keywords).
+50 excerpts from real annual reports, taken from the public [`NExTplusplus/TAT-QA`](https://github.com/NExTplusplus/TAT-QA) set at a pinned commit. Both libraries used `openai/gpt-6-luna`, the same finance instructions, the same worked example from the finance pack, the same 2,500-character chunks and one scoring rule. Three runs each on 2026-12-23. The numbers are averages, and ours are from the unreleased code after 0.3.0.
 
-**Methodology (strict, reproducible):**
-- **Concurrency:** Both engines process 5 excerpts or calls at a time. `langextract` may also run chunks of one excerpt in parallel under its own `max_workers` default. `analystai-extract` uses one shared `InstrumentedSemaphore(5)` across prose + table calls (`max_in_flight == 5` verified in raw results).
-- **Sequential execution:** Each engine ran sequentially to eliminate shared-quota HTTP 429 contamination (the one error below is one chunk or table that failed with `deepseek` and was recorded as a failure).
-- **Strict signed scorer ([`benchmarks/scoring.py`](benchmarks/scoring.py)):** Exact signed numeric equality (rejects wrong signs like `-100` vs `100` and rejects partial substrings like `"12"` vs `"120"`). Author-defined tuple recall requires exact signed value + exact 4-digit year + all grounded row keywords derived from the TAT-QA question (never auto-passes missing years or keywords). Note: these figures measure recall on TAT-QA's gold answers, not full-output precision.
-- **Independent coordinate check:** Every emitted prose `[char_start:char_end]` slice and table `[row][col]` cell is re-verified independently against the source excerpt. Run totals are committed as JSON at [`benchmarks/results/tatqa_50_tuple_latest.json`](benchmarks/results/tatqa_50_tuple_latest.json).
+**Text plus tables**
 
-| Engine + Model (5 workers, sequential) | Strict Signed Value Recall | Strict Tuple Recall (val + 4d year + row kws) | Verified Coordinates | Rejected (Prose / Cells) | Errors | Chunks Omitted (logged) | Elapsed (s/excerpt) | Est. Cost / Excerpt |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| **`analystai-extract` (`deepseek-v4.1-flash` no-think)** | **96/108 (88.9%)** | **53/86 (61.6%)** | 1,318/1,318 (100.0%) | 63 / 72 | 1 | see note | **67.4s (1.35s)** | **$0.00081** |
-| **`analystai-extract` (`openai/gpt-6-luna`)** | **103/108 (95.4%)** | **52/86 (60.5%)** | 1,343/1,343 (100.0%) | 27 / 72 | 0 | see note | 194.5s (3.89s) | $0.00181 |
-| **`google/langextract` 1.7.2 (`openai/gpt-6-luna`)** | 89/108 (82.4%) | 25/86 (29.1%) | 1,269/1,272 (99.8%) | N/A | 0 | 8 | 124.1s (2.48s) | N/A |
-| *No-model deterministic grid baseline (tables only, $0)* | *76/108 (70.4%)* | *44/86 (51.2%)* | *N/A* | *N/A* | *0* | *N/A* | *<0.1s* | *$0.00000* |
+| | `analystai-extract` | with `recheck_skipped=True` | `langextract` 1.7.2 |
+|---|---:|---:|---:|
+| Known answers found, of 108 | 106.7 | 107 | 106 |
+| Answer with the right year and label, of 86 | 64 | 64.3 | 52.3 |
+| Table figures with the right year, of 646 | 630 | 630 | 435 |
+| Table figures with no year / a wrong year | 0 / 0 | 0 / 0 | 200 / 7 |
+| Table figures not returned | 16 | 16 | 4 |
+| Minus signs lost in tables, 140 negative cells | 0 | 0 | 0 |
+| Seconds | 159 | 164 | 153 |
+| Model cost, 50 excerpts | $0.072 | $0.074 | $0.087 |
 
-**Reading the omitted-chunk column:** `langextract` logs a warning for each chunk it cannot parse and leaves it out of the results by default; pass `resolver_params={"suppress_parse_errors": False}` to raise instead. The count is the number of those warnings. `analystai-extract` retries a schema failure once and then records it in `chunk_failures` or `failures`, counted under Errors, so it has no separate count here.
+**Text only**
 
-**Scoring limit:** for prose facts, our tuple match also accepts the year and row keywords from the quoted sentence, while the `langextract` match reads its `metric` and `period` attributes and the extracted figure. That can favor `analystai-extract` on tuple recall, so treat signed value recall as the fairer comparison.
+| | `analystai-extract` | with `recheck_skipped=True` | `langextract` 1.7.2 | `langextract`, 2 passes |
+|---|---:|---:|---:|---:|
+| Known answers found, of 30 | 28.7 | 28 | 28 | 28 |
+| Printed figures with no exact answer, of 335 | 15.7 | 9 | 5.7 | 4.3 |
+| Same, after counting `needs_review` as returned | 11 | 0.7 | 5.7 | 4.3 |
+| Seconds | 120 | 121 | 74 | 150 |
+| Model cost, 50 excerpts | $0.052 | $0.054 | $0.041 | $0.081 |
 
-**Same model, answer by answer:** with `openai/gpt-6-luna`, `analystai-extract` found 14 gold values that `langextract` missed, and `langextract` found none that `analystai-extract` missed. `langextract` finished faster (`124.1s` vs `194.5s`), because `analystai-extract` makes separate prose and table calls under the same 5-worker cap. A plain table copier with no model already gets 76 of 108, so the 108 figures are not all hard.
+- **Both find the values.** With a good prompt the difference in known answers is about one, which is within normal variation between runs.
+- **Tables are where we are better.** `langextract` returns the figure but often not its year: about 200 of 646 came back without one.
+- **On plain text `langextract` is faster and cheaper**, and it gives more figures an exact place. We send a figure to `needs_review` when it is printed more than once and the answer does not say which one is meant.
+- **What we hold back:** the same 16 table cells in every run. 14 are totals in rows with no label, which go to `rejected_cells` because the table does not say what they are. The other 2 are dates.
 
-**How much it moves between runs:** the earlier run, before 0.2.1, gave 104 vs 90 on signed value recall and 51 vs 35 on tuple recall. The value gap was 14 both times. The `langextract` tuple score moved from 35 to 25 with the same scorer, so do not read much into that column. The earlier run also covered `claude-haiku-5-5` (101/108 values, 55/86 tuples), which was not rerun. Both runs are committed: [latest](benchmarks/results/tatqa_50_tuple_latest.json), with every answer marked hit or miss, and [earlier](benchmarks/results/tatqa_50_tuple_before_0.2.1.json).
+The list of printed figures comes from our own `find_figures()`, applied to both libraries by the same rule. It does not see whole numbers without a known unit. These scores measure what was found, not whether every extra figure or label is right. This is one model and one dataset.
 
-### With equal instructions
-
-The table above gives `langextract` a short prompt with one example. Nobody uses it that way, so we reran both libraries on `openai/gpt-6-luna` with the same finance instructions, the same worked example, the same 2,500-character chunk size and one scoring rule. Text only was run three times, text plus tables once.
-
-| | `analystai-extract` | `langextract` 1.7.2 |
-|---|---:|---:|
-| Text plus tables: values found, of 108 | 103 | 97 |
-| Text plus tables: value, year and label right, of 86 | 66 | 58 |
-| Text plus tables: table figures with a wrong year / no year | 0 / 0 | 7 / 32 |
-| Text plus tables: seconds, cost | 154, $0.075 | 141, $0.079 |
-| Text only: values found, of 30 | 24, 25, 23 | 21, 22, 20 |
-| Text only: seconds | 126, 124, 118 | 69, 70, 71 |
-| Text only: cost per run | $0.054 to $0.057 | $0.032 to $0.033 |
-
-A good prompt closes most of the gap. **On plain text the two are close, and `langextract` is faster and cheaper.** The advantage of `analystai-extract` is in tables. An earlier set with our default 1,200-character chunks gave 104 and 103 against 100 and 94 on text plus tables, and 23, 25, 22 against 21, 24, 20 on text, and was slower on our side; pass `max_char_buffer=2500` to `extract_pages` to use the larger size. Script: [`run_equal_prompt_bench.py`](benchmarks/run_equal_prompt_bench.py). Every run: [mixed](benchmarks/results/equal_prompt_mixed.json), [text only](benchmarks/results/equal_prompt_text.json), and with our default chunks [mixed](benchmarks/results/equal_prompt_mixed_our_default_chunks.json), [text only](benchmarks/results/equal_prompt_text_our_default_chunks.json).
+Script: [`run_equal_prompt_bench.py`](benchmarks/run_equal_prompt_bench.py). Every run: [text plus tables](benchmarks/results/equal_prompt_2026-12-23_mixed.json), [text only](benchmarks/results/equal_prompt_2026-12-23_text.json).
 
 ### What a bigger table costs
 

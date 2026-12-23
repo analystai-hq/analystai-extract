@@ -2,7 +2,9 @@
 
 All published numbers below come from committed JSON run totals in [`benchmarks/results/`](results/) using pinned upstream dataset commits, sequential per-engine execution (zero shared-quota HTTP 429 contamination), shared 5-worker concurrency (`InstrumentedSemaphore(5)`), strict signed numeric scoring ([`benchmarks/scoring.py`](scoring.py)), and independent coordinate re-verification.
 
-## 1. 50-Excerpt TAT-QA Head-to-Head (`tatqa_50_tuple_latest.json`)
+## 1. 50-Excerpt TAT-QA Head-to-Head (`tatqa_50_tuple_latest.json`), superseded
+
+> **Do not quote this section as the comparison with `langextract`.** It gave `langextract` a short prompt with one example, and the scorer of that day rejected some correct answers, such as `2.5 years` for `approximately 2.5 years`. Section 4 replaces it. The numbers stay here as a record.
 
 - **Dataset:** [`NExTplusplus/TAT-QA`](https://github.com/NExTplusplus/TAT-QA) `dataset_raw/tatqa_dataset_dev.json`, pinned at commit `870accc41953dcde885aabeb963d94aabdc0fbc3`.
 - **Selection criteria:** First 50 qualifying excerpts (table with >= 4 rows and >= 3 columns, and >= 2 single-span numeric gold answers). Total: 108 non-year numeric gold spans; 86 gold tuples containing both a 4-digit year and grounded row keywords.
@@ -85,9 +87,29 @@ On the 30-row table `langextract` found 89 of the 90 numbers, but labelled 32 of
 
 ## 4. Equal Instructions (`run_equal_prompt_bench.py`)
 
-Section 1 gives `langextract` a short prompt with one example. This run gives it the finance pack's instructions, metric list and worked example, and scores both libraries by one rule: a figure from running text may take its year and labels from the returned fields or its own sentence, and a figure from a table must carry them in what was returned. Results are in the README. Files: `equal_prompt_mixed.json` and `equal_prompt_text.json` at equal chunk size, and, with our default 1,200-character chunks, `equal_prompt_mixed_our_default_chunks.json` and `equal_prompt_text_our_default_chunks.json`.
+Both libraries get the finance pack's instructions, metric list and worked example, the same model and the same chunk size, and are scored by one rule: a figure from running text may take its year and labels from the returned fields or its own sentence, and a figure from a table must carry them in what was returned.
 
-Not measured: wrong or extra figures beyond table years, and negative numbers, which these gold answers do not contain.
+**Latest: 2026-12-23**, three runs, unreleased code at commit `58ecc53`. Averages are in the README. Each run:
+
+| Text plus tables | Values, of 108 | Value, year and label, of 86 | Right table years, of 646 | Seconds | Cost |
+|---|---:|---:|---:|---:|---:|
+| `analystai-extract` | 107, 107, 106 | 63, 65, 64 | 630, 630, 630 | 162, 162, 154 | $0.070, $0.073, $0.072 |
+| with `recheck_skipped=True` | 107, 107, 107 | 64, 66, 63 | 630, 630, 630 | 171, 168, 152 | $0.075, $0.074, $0.073 |
+| `langextract` 1.7.2 | 106, 106, 106 | 54, 57, 46 | 481, 427, 397 | 161, 163, 135 | $0.086, $0.090, $0.087 |
+
+| Text only | Values, of 30 | Printed figures with no exact answer, of 335 | Same, counting `needs_review` | Seconds | Cost |
+|---|---:|---:|---:|---:|---:|
+| `analystai-extract` | 28, 29, 29 | 18, 15, 14 | 12, 14, 7 | 130, 120, 112 | $0.053, $0.052, $0.051 |
+| with `recheck_skipped=True` | 28, 28, 28 | 10, 7, 10 | 1, 0, 1 | 118, 123, 120 | $0.051, $0.055, $0.055 |
+| `langextract` 1.7.2 | 28, 28, 28 | 7, 6, 4 | 7, 6, 4 | 77, 74, 71 | $0.042, $0.040, $0.040 |
+| `langextract`, `extraction_passes=2` | 28, 28, 28 | 5, 4, 4 | 5, 4, 4 | 156, 160, 134 | $0.081, $0.082, $0.079 |
+
+- The text and the text-plus-tables jobs ran at the same time, so compare seconds inside one table only.
+- `langextract` got one extra worked example, for tables, in the text-plus-tables runs.
+- Files: `equal_prompt_2026-12-23_mixed.json`, `equal_prompt_2026-12-23_text.json`.
+- Older runs, on 0.3.0 with the earlier scorer: `equal_prompt_mixed.json`, `equal_prompt_text.json` and the two `_our_default_chunks` files. Do not compare them directly with the latest run.
+
+Not measured: whether extra figures and labels are correct, beyond table years and signs. The 108 known answers contain no negative numbers; signs are checked on 140 negative table cells instead.
 
 ## 5. Additional Reproducible Benchmark Scripts
 

@@ -1,0 +1,7137 @@
+{
+ "mode": "mixed",
+ "model": "openai/gpt-6-luna",
+ "excerpts": 50,
+ "dataset_commit": "870accc41953dcde885aabeb963d94aabdc0fbc3",
+ "workers": 5,
+ "max_chunk_characters": {
+  "analystai-extract": 2500,
+  "langextract": 2500
+ },
+ "versions": {
+  "analystai-extract": "0.3.0",
+  "langextract": "1.7.2"
+ },
+ "runs": [
+  {
+   "engine": "analystai-extract",
+   "repeat": 1,
+   "seconds": 162.3,
+   "calls": 112,
+   "input_tokens": 218768,
+   "output_tokens": 96666,
+   "of_which_reasoning": 60573,
+   "cost_usd_at_luna_prices": 0.07021,
+   "failures": 0,
+   "values_found": 107,
+   "values_total": 108,
+   "value_year_label_right": 63,
+   "value_year_label_total": 86,
+   "values_found_with_review": 107,
+   "figures_returned": 1365,
+   "distinct_figures": 1347,
+   "needs_review": 5,
+   "text_figures_total": 335,
+   "text_figures_missed": 20,
+   "text_figures_missed_with_review": 12,
+   "table_years": {
+    "right_year": 630,
+    "wrong_year": 0,
+    "no_year": 0
+   },
+   "table_signs": {
+    "negative_cells": 140,
+    "kept": 140,
+    "lost": 0,
+    "not_returned": 0
+   },
+   "answers": [
+    {
+     "in_review": false,
+     "case": 1,
+     "gold": "$1,496.5",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 2,
+     "gold": "$1,305",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 3,
+     "gold": "592",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 3,
+     "gold": "5,687",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 4,
+     "gold": "$(9.8) million",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 4,
+     "gold": "$85.1 million",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 4,
+     "gold": "36%",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 5,
+     "gold": "$1.2 billion",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 5,
+     "gold": "2.5 years",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 6,
+     "gold": "$480 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 6,
+     "gold": "1,758",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 6,
+     "gold": "26,276",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 7,
+     "gold": "22,626",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 7,
+     "gold": "22,094",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 7,
+     "gold": "24,264",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 8,
+     "gold": "27.0",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 8,
+     "gold": "$513.3",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 8,
+     "gold": "45.1",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 9,
+     "gold": "13.0%",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 9,
+     "gold": "18.3%",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 10,
+     "gold": "288,764",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 10,
+     "gold": "259,105",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 11,
+     "gold": "$788,948",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 11,
+     "gold": "365,607",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 12,
+     "gold": "3.45 cents per Ordinary share",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 12,
+     "gold": "13.2",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 13,
+     "gold": "547,000",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 13,
+     "gold": "253,203",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 13,
+     "gold": "375,000",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 14,
+     "gold": "1,296,660",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 14,
+     "gold": "294,954",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 15,
+     "gold": "1.6%",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 15,
+     "gold": "2,493",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 15,
+     "gold": "3.6%",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 16,
+     "gold": "$2.0 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 16,
+     "gold": "2,806,364",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 17,
+     "gold": "$140,964",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 17,
+     "gold": "64,858",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 18,
+     "gold": "$53,330",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 18,
+     "gold": "503",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 18,
+     "gold": "2,990",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 19,
+     "gold": "22,201",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 19,
+     "gold": "14,158",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 20,
+     "gold": "$963,947",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 20,
+     "gold": "$0.75",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 22,
+     "gold": "$1.1 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 22,
+     "gold": "65",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 22,
+     "gold": "$4,143",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 23,
+     "gold": "$29.3 million",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 23,
+     "gold": "$9.5 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 24,
+     "gold": "$1.1 billion",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 24,
+     "gold": "2.5 years",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 24,
+     "gold": "$131 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 25,
+     "gold": "$1,949",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 25,
+     "gold": "129,582",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 26,
+     "gold": "$213,654",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 26,
+     "gold": "$239,275",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 27,
+     "gold": "contract assets under ASC 606",
+     "value": false,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 28,
+     "gold": "25 days",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 28,
+     "gold": "$72.3 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 28,
+     "gold": "$54.5 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 29,
+     "gold": "\u2212298",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 30,
+     "gold": "decreased $352 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 31,
+     "gold": "19.0%",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 31,
+     "gold": "\u00a3(8.1m)",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 32,
+     "gold": "83.2",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 33,
+     "gold": "$2.5 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 33,
+     "gold": "$2.6 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 33,
+     "gold": "$2.5 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 34,
+     "gold": "$71.2",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 34,
+     "gold": "15.4",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 35,
+     "gold": "$7,144",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 35,
+     "gold": "2,330",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 36,
+     "gold": "$148.6 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 36,
+     "gold": "$53.1 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 37,
+     "gold": "93.8",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 37,
+     "gold": "120.5",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 38,
+     "gold": "approximately 13%",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 38,
+     "gold": "$8.0 million",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 38,
+     "gold": "8,000",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 39,
+     "gold": "$169",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 40,
+     "gold": "87,128",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 40,
+     "gold": "98,725",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 40,
+     "gold": "59,495",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 41,
+     "gold": "$183,297",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 41,
+     "gold": "7,111",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 41,
+     "gold": "81,731",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 42,
+     "gold": "$1,791,790",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 42,
+     "gold": "$1,562,474",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 42,
+     "gold": "1,289,962",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 43,
+     "gold": "US$261,518",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 43,
+     "gold": "121,041",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 43,
+     "gold": "228,144",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 44,
+     "gold": "1,762",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 44,
+     "gold": "255",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 45,
+     "gold": "$58.2 million",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 45,
+     "gold": "$ 100.1",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 46,
+     "gold": "9,447",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 46,
+     "gold": "12,129",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 46,
+     "gold": "23,363",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 47,
+     "gold": "88,495",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 47,
+     "gold": "93,669",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 47,
+     "gold": "41.5%",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 48,
+     "gold": "25",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 48,
+     "gold": "492",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 49,
+     "gold": "During 2019",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 50,
+     "gold": "1.40",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 50,
+     "gold": "3%",
+     "value": true,
+     "value_year_label": false
+    }
+   ]
+  },
+  {
+   "engine": "langextract",
+   "repeat": 1,
+   "seconds": 160.6,
+   "calls": 68,
+   "input_tokens": 118765,
+   "output_tokens": 147450,
+   "of_which_reasoning": 59766,
+   "cost_usd_at_luna_prices": 0.0856,
+   "failures": 0,
+   "values_found": 106,
+   "values_total": 108,
+   "value_year_label_right": 54,
+   "value_year_label_total": 86,
+   "values_found_with_review": 106,
+   "figures_returned": 1631,
+   "distinct_figures": 1560,
+   "needs_review": 0,
+   "text_figures_total": 335,
+   "text_figures_missed": 4,
+   "text_figures_missed_with_review": 4,
+   "table_years": {
+    "right_year": 481,
+    "wrong_year": 7,
+    "no_year": 203
+   },
+   "table_signs": {
+    "negative_cells": 140,
+    "kept": 171,
+    "lost": 0,
+    "not_returned": 0
+   },
+   "answers": [
+    {
+     "in_review": false,
+     "case": 1,
+     "gold": "$1,496.5",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 2,
+     "gold": "$1,305",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 3,
+     "gold": "592",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 3,
+     "gold": "5,687",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 4,
+     "gold": "$(9.8) million",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 4,
+     "gold": "$85.1 million",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 4,
+     "gold": "36%",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 5,
+     "gold": "$1.2 billion",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 5,
+     "gold": "2.5 years",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 6,
+     "gold": "$480 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 6,
+     "gold": "1,758",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 6,
+     "gold": "26,276",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 7,
+     "gold": "22,626",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 7,
+     "gold": "22,094",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 7,
+     "gold": "24,264",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 8,
+     "gold": "27.0",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 8,
+     "gold": "$513.3",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 8,
+     "gold": "45.1",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 9,
+     "gold": "13.0%",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 9,
+     "gold": "18.3%",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 10,
+     "gold": "288,764",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 10,
+     "gold": "259,105",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 11,
+     "gold": "$788,948",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 11,
+     "gold": "365,607",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 12,
+     "gold": "3.45 cents per Ordinary share",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 12,
+     "gold": "13.2",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 13,
+     "gold": "547,000",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 13,
+     "gold": "253,203",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 13,
+     "gold": "375,000",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 14,
+     "gold": "1,296,660",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 14,
+     "gold": "294,954",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 15,
+     "gold": "1.6%",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 15,
+     "gold": "2,493",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 15,
+     "gold": "3.6%",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 16,
+     "gold": "$2.0 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 16,
+     "gold": "2,806,364",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 17,
+     "gold": "$140,964",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 17,
+     "gold": "64,858",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 18,
+     "gold": "$53,330",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 18,
+     "gold": "503",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 18,
+     "gold": "2,990",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 19,
+     "gold": "22,201",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 19,
+     "gold": "14,158",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 20,
+     "gold": "$963,947",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 20,
+     "gold": "$0.75",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 22,
+     "gold": "$1.1 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 22,
+     "gold": "65",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 22,
+     "gold": "$4,143",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 23,
+     "gold": "$29.3 million",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 23,
+     "gold": "$9.5 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 24,
+     "gold": "$1.1 billion",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 24,
+     "gold": "2.5 years",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 24,
+     "gold": "$131 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 25,
+     "gold": "$1,949",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 25,
+     "gold": "129,582",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 26,
+     "gold": "$213,654",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 26,
+     "gold": "$239,275",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 27,
+     "gold": "contract assets under ASC 606",
+     "value": false,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 28,
+     "gold": "25 days",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 28,
+     "gold": "$72.3 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 28,
+     "gold": "$54.5 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 29,
+     "gold": "\u2212298",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 30,
+     "gold": "decreased $352 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 31,
+     "gold": "19.0%",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 31,
+     "gold": "\u00a3(8.1m)",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 32,
+     "gold": "83.2",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 33,
+     "gold": "$2.5 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 33,
+     "gold": "$2.6 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 33,
+     "gold": "$2.5 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 34,
+     "gold": "$71.2",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 34,
+     "gold": "15.4",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 35,
+     "gold": "$7,144",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 35,
+     "gold": "2,330",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 36,
+     "gold": "$148.6 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 36,
+     "gold": "$53.1 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 37,
+     "gold": "93.8",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 37,
+     "gold": "120.5",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 38,
+     "gold": "approximately 13%",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 38,
+     "gold": "$8.0 million",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 38,
+     "gold": "8,000",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 39,
+     "gold": "$169",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 40,
+     "gold": "87,128",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 40,
+     "gold": "98,725",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 40,
+     "gold": "59,495",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 41,
+     "gold": "$183,297",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 41,
+     "gold": "7,111",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 41,
+     "gold": "81,731",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 42,
+     "gold": "$1,791,790",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 42,
+     "gold": "$1,562,474",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 42,
+     "gold": "1,289,962",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 43,
+     "gold": "US$261,518",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 43,
+     "gold": "121,041",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 43,
+     "gold": "228,144",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 44,
+     "gold": "1,762",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 44,
+     "gold": "255",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 45,
+     "gold": "$58.2 million",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 45,
+     "gold": "$ 100.1",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 46,
+     "gold": "9,447",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 46,
+     "gold": "12,129",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 46,
+     "gold": "23,363",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 47,
+     "gold": "88,495",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 47,
+     "gold": "93,669",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 47,
+     "gold": "41.5%",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 48,
+     "gold": "25",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 48,
+     "gold": "492",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 49,
+     "gold": "During 2019",
+     "value": false,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 50,
+     "gold": "1.40",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 50,
+     "gold": "3%",
+     "value": true,
+     "value_year_label": false
+    }
+   ]
+  },
+  {
+   "engine": "analystai-extract+second-look",
+   "repeat": 1,
+   "seconds": 170.6,
+   "calls": 116,
+   "input_tokens": 229384,
+   "output_tokens": 103991,
+   "of_which_reasoning": 67139,
+   "cost_usd_at_luna_prices": 0.07493,
+   "failures": 0,
+   "values_found": 107,
+   "values_total": 108,
+   "value_year_label_right": 64,
+   "value_year_label_total": 86,
+   "values_found_with_review": 107,
+   "figures_returned": 1378,
+   "distinct_figures": 1361,
+   "needs_review": 4,
+   "text_figures_total": 335,
+   "text_figures_missed": 8,
+   "text_figures_missed_with_review": 2,
+   "table_years": {
+    "right_year": 630,
+    "wrong_year": 0,
+    "no_year": 0
+   },
+   "table_signs": {
+    "negative_cells": 140,
+    "kept": 140,
+    "lost": 0,
+    "not_returned": 0
+   },
+   "answers": [
+    {
+     "in_review": false,
+     "case": 1,
+     "gold": "$1,496.5",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 2,
+     "gold": "$1,305",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 3,
+     "gold": "592",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 3,
+     "gold": "5,687",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 4,
+     "gold": "$(9.8) million",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 4,
+     "gold": "$85.1 million",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 4,
+     "gold": "36%",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 5,
+     "gold": "$1.2 billion",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 5,
+     "gold": "2.5 years",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 6,
+     "gold": "$480 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 6,
+     "gold": "1,758",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 6,
+     "gold": "26,276",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 7,
+     "gold": "22,626",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 7,
+     "gold": "22,094",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 7,
+     "gold": "24,264",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 8,
+     "gold": "27.0",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 8,
+     "gold": "$513.3",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 8,
+     "gold": "45.1",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 9,
+     "gold": "13.0%",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 9,
+     "gold": "18.3%",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 10,
+     "gold": "288,764",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 10,
+     "gold": "259,105",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 11,
+     "gold": "$788,948",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 11,
+     "gold": "365,607",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 12,
+     "gold": "3.45 cents per Ordinary share",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 12,
+     "gold": "13.2",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 13,
+     "gold": "547,000",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 13,
+     "gold": "253,203",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 13,
+     "gold": "375,000",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 14,
+     "gold": "1,296,660",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 14,
+     "gold": "294,954",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 15,
+     "gold": "1.6%",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 15,
+     "gold": "2,493",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 15,
+     "gold": "3.6%",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 16,
+     "gold": "$2.0 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 16,
+     "gold": "2,806,364",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 17,
+     "gold": "$140,964",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 17,
+     "gold": "64,858",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 18,
+     "gold": "$53,330",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 18,
+     "gold": "503",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 18,
+     "gold": "2,990",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 19,
+     "gold": "22,201",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 19,
+     "gold": "14,158",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 20,
+     "gold": "$963,947",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 20,
+     "gold": "$0.75",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 22,
+     "gold": "$1.1 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 22,
+     "gold": "65",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 22,
+     "gold": "$4,143",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 23,
+     "gold": "$29.3 million",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 23,
+     "gold": "$9.5 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 24,
+     "gold": "$1.1 billion",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 24,
+     "gold": "2.5 years",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 24,
+     "gold": "$131 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 25,
+     "gold": "$1,949",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 25,
+     "gold": "129,582",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 26,
+     "gold": "$213,654",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 26,
+     "gold": "$239,275",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 27,
+     "gold": "contract assets under ASC 606",
+     "value": false,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 28,
+     "gold": "25 days",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 28,
+     "gold": "$72.3 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 28,
+     "gold": "$54.5 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 29,
+     "gold": "\u2212298",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 30,
+     "gold": "decreased $352 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": true,
+     "case": 31,
+     "gold": "19.0%",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 31,
+     "gold": "\u00a3(8.1m)",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 32,
+     "gold": "83.2",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 33,
+     "gold": "$2.5 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 33,
+     "gold": "$2.6 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 33,
+     "gold": "$2.5 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 34,
+     "gold": "$71.2",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 34,
+     "gold": "15.4",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 35,
+     "gold": "$7,144",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 35,
+     "gold": "2,330",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 36,
+     "gold": "$148.6 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 36,
+     "gold": "$53.1 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 37,
+     "gold": "93.8",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 37,
+     "gold": "120.5",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 38,
+     "gold": "approximately 13%",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 38,
+     "gold": "$8.0 million",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 38,
+     "gold": "8,000",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 39,
+     "gold": "$169",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 40,
+     "gold": "87,128",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 40,
+     "gold": "98,725",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 40,
+     "gold": "59,495",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 41,
+     "gold": "$183,297",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 41,
+     "gold": "7,111",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 41,
+     "gold": "81,731",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 42,
+     "gold": "$1,791,790",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 42,
+     "gold": "$1,562,474",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 42,
+     "gold": "1,289,962",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 43,
+     "gold": "US$261,518",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 43,
+     "gold": "121,041",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 43,
+     "gold": "228,144",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 44,
+     "gold": "1,762",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 44,
+     "gold": "255",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 45,
+     "gold": "$58.2 million",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 45,
+     "gold": "$ 100.1",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 46,
+     "gold": "9,447",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 46,
+     "gold": "12,129",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 46,
+     "gold": "23,363",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 47,
+     "gold": "88,495",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 47,
+     "gold": "93,669",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 47,
+     "gold": "41.5%",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 48,
+     "gold": "25",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 48,
+     "gold": "492",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 49,
+     "gold": "During 2019",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 50,
+     "gold": "1.40",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 50,
+     "gold": "3%",
+     "value": true,
+     "value_year_label": false
+    }
+   ]
+  },
+  {
+   "engine": "analystai-extract+second-look",
+   "repeat": 2,
+   "seconds": 168.0,
+   "calls": 115,
+   "input_tokens": 226359,
+   "output_tokens": 103578,
+   "of_which_reasoning": 67005,
+   "cost_usd_at_luna_prices": 0.07442,
+   "failures": 0,
+   "values_found": 107,
+   "values_total": 108,
+   "value_year_label_right": 66,
+   "value_year_label_total": 86,
+   "values_found_with_review": 107,
+   "figures_returned": 1376,
+   "distinct_figures": 1359,
+   "needs_review": 6,
+   "text_figures_total": 335,
+   "text_figures_missed": 10,
+   "text_figures_missed_with_review": 1,
+   "table_years": {
+    "right_year": 630,
+    "wrong_year": 0,
+    "no_year": 0
+   },
+   "table_signs": {
+    "negative_cells": 140,
+    "kept": 140,
+    "lost": 0,
+    "not_returned": 0
+   },
+   "answers": [
+    {
+     "in_review": false,
+     "case": 1,
+     "gold": "$1,496.5",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 2,
+     "gold": "$1,305",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 3,
+     "gold": "592",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 3,
+     "gold": "5,687",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 4,
+     "gold": "$(9.8) million",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 4,
+     "gold": "$85.1 million",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 4,
+     "gold": "36%",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 5,
+     "gold": "$1.2 billion",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 5,
+     "gold": "2.5 years",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 6,
+     "gold": "$480 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 6,
+     "gold": "1,758",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 6,
+     "gold": "26,276",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 7,
+     "gold": "22,626",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 7,
+     "gold": "22,094",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 7,
+     "gold": "24,264",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 8,
+     "gold": "27.0",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 8,
+     "gold": "$513.3",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 8,
+     "gold": "45.1",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 9,
+     "gold": "13.0%",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 9,
+     "gold": "18.3%",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 10,
+     "gold": "288,764",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 10,
+     "gold": "259,105",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 11,
+     "gold": "$788,948",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 11,
+     "gold": "365,607",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 12,
+     "gold": "3.45 cents per Ordinary share",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 12,
+     "gold": "13.2",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 13,
+     "gold": "547,000",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 13,
+     "gold": "253,203",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 13,
+     "gold": "375,000",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 14,
+     "gold": "1,296,660",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 14,
+     "gold": "294,954",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 15,
+     "gold": "1.6%",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 15,
+     "gold": "2,493",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 15,
+     "gold": "3.6%",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 16,
+     "gold": "$2.0 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 16,
+     "gold": "2,806,364",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 17,
+     "gold": "$140,964",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 17,
+     "gold": "64,858",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 18,
+     "gold": "$53,330",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 18,
+     "gold": "503",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 18,
+     "gold": "2,990",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 19,
+     "gold": "22,201",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 19,
+     "gold": "14,158",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 20,
+     "gold": "$963,947",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 20,
+     "gold": "$0.75",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 22,
+     "gold": "$1.1 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 22,
+     "gold": "65",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 22,
+     "gold": "$4,143",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 23,
+     "gold": "$29.3 million",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 23,
+     "gold": "$9.5 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 24,
+     "gold": "$1.1 billion",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 24,
+     "gold": "2.5 years",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 24,
+     "gold": "$131 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 25,
+     "gold": "$1,949",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 25,
+     "gold": "129,582",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 26,
+     "gold": "$213,654",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 26,
+     "gold": "$239,275",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 27,
+     "gold": "contract assets under ASC 606",
+     "value": false,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 28,
+     "gold": "25 days",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 28,
+     "gold": "$72.3 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 28,
+     "gold": "$54.5 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 29,
+     "gold": "\u2212298",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 30,
+     "gold": "decreased $352 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 31,
+     "gold": "19.0%",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 31,
+     "gold": "\u00a3(8.1m)",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 32,
+     "gold": "83.2",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 33,
+     "gold": "$2.5 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 33,
+     "gold": "$2.6 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 33,
+     "gold": "$2.5 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 34,
+     "gold": "$71.2",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 34,
+     "gold": "15.4",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 35,
+     "gold": "$7,144",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 35,
+     "gold": "2,330",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 36,
+     "gold": "$148.6 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 36,
+     "gold": "$53.1 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 37,
+     "gold": "93.8",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 37,
+     "gold": "120.5",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 38,
+     "gold": "approximately 13%",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 38,
+     "gold": "$8.0 million",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 38,
+     "gold": "8,000",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 39,
+     "gold": "$169",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 40,
+     "gold": "87,128",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 40,
+     "gold": "98,725",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 40,
+     "gold": "59,495",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 41,
+     "gold": "$183,297",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 41,
+     "gold": "7,111",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 41,
+     "gold": "81,731",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 42,
+     "gold": "$1,791,790",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 42,
+     "gold": "$1,562,474",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 42,
+     "gold": "1,289,962",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 43,
+     "gold": "US$261,518",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 43,
+     "gold": "121,041",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 43,
+     "gold": "228,144",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 44,
+     "gold": "1,762",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 44,
+     "gold": "255",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 45,
+     "gold": "$58.2 million",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 45,
+     "gold": "$ 100.1",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 46,
+     "gold": "9,447",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 46,
+     "gold": "12,129",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 46,
+     "gold": "23,363",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 47,
+     "gold": "88,495",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 47,
+     "gold": "93,669",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 47,
+     "gold": "41.5%",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 48,
+     "gold": "25",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 48,
+     "gold": "492",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 49,
+     "gold": "During 2019",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 50,
+     "gold": "1.40",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 50,
+     "gold": "3%",
+     "value": true,
+     "value_year_label": false
+    }
+   ]
+  },
+  {
+   "engine": "langextract",
+   "repeat": 2,
+   "seconds": 162.8,
+   "calls": 68,
+   "input_tokens": 118765,
+   "output_tokens": 155354,
+   "of_which_reasoning": 65137,
+   "cost_usd_at_luna_prices": 0.08955,
+   "failures": 0,
+   "values_found": 106,
+   "values_total": 108,
+   "value_year_label_right": 57,
+   "value_year_label_total": 86,
+   "values_found_with_review": 106,
+   "figures_returned": 1906,
+   "distinct_figures": 1743,
+   "needs_review": 0,
+   "text_figures_total": 335,
+   "text_figures_missed": 4,
+   "text_figures_missed_with_review": 4,
+   "table_years": {
+    "right_year": 427,
+    "wrong_year": 7,
+    "no_year": 271
+   },
+   "table_signs": {
+    "negative_cells": 140,
+    "kept": 226,
+    "lost": 0,
+    "not_returned": 0
+   },
+   "answers": [
+    {
+     "in_review": false,
+     "case": 1,
+     "gold": "$1,496.5",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 2,
+     "gold": "$1,305",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 3,
+     "gold": "592",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 3,
+     "gold": "5,687",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 4,
+     "gold": "$(9.8) million",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 4,
+     "gold": "$85.1 million",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 4,
+     "gold": "36%",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 5,
+     "gold": "$1.2 billion",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 5,
+     "gold": "2.5 years",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 6,
+     "gold": "$480 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 6,
+     "gold": "1,758",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 6,
+     "gold": "26,276",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 7,
+     "gold": "22,626",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 7,
+     "gold": "22,094",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 7,
+     "gold": "24,264",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 8,
+     "gold": "27.0",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 8,
+     "gold": "$513.3",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 8,
+     "gold": "45.1",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 9,
+     "gold": "13.0%",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 9,
+     "gold": "18.3%",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 10,
+     "gold": "288,764",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 10,
+     "gold": "259,105",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 11,
+     "gold": "$788,948",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 11,
+     "gold": "365,607",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 12,
+     "gold": "3.45 cents per Ordinary share",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 12,
+     "gold": "13.2",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 13,
+     "gold": "547,000",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 13,
+     "gold": "253,203",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 13,
+     "gold": "375,000",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 14,
+     "gold": "1,296,660",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 14,
+     "gold": "294,954",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 15,
+     "gold": "1.6%",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 15,
+     "gold": "2,493",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 15,
+     "gold": "3.6%",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 16,
+     "gold": "$2.0 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 16,
+     "gold": "2,806,364",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 17,
+     "gold": "$140,964",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 17,
+     "gold": "64,858",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 18,
+     "gold": "$53,330",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 18,
+     "gold": "503",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 18,
+     "gold": "2,990",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 19,
+     "gold": "22,201",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 19,
+     "gold": "14,158",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 20,
+     "gold": "$963,947",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 20,
+     "gold": "$0.75",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 22,
+     "gold": "$1.1 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 22,
+     "gold": "65",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 22,
+     "gold": "$4,143",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 23,
+     "gold": "$29.3 million",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 23,
+     "gold": "$9.5 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 24,
+     "gold": "$1.1 billion",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 24,
+     "gold": "2.5 years",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 24,
+     "gold": "$131 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 25,
+     "gold": "$1,949",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 25,
+     "gold": "129,582",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 26,
+     "gold": "$213,654",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 26,
+     "gold": "$239,275",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 27,
+     "gold": "contract assets under ASC 606",
+     "value": false,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 28,
+     "gold": "25 days",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 28,
+     "gold": "$72.3 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 28,
+     "gold": "$54.5 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 29,
+     "gold": "\u2212298",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 30,
+     "gold": "decreased $352 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 31,
+     "gold": "19.0%",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 31,
+     "gold": "\u00a3(8.1m)",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 32,
+     "gold": "83.2",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 33,
+     "gold": "$2.5 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 33,
+     "gold": "$2.6 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 33,
+     "gold": "$2.5 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 34,
+     "gold": "$71.2",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 34,
+     "gold": "15.4",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 35,
+     "gold": "$7,144",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 35,
+     "gold": "2,330",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 36,
+     "gold": "$148.6 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 36,
+     "gold": "$53.1 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 37,
+     "gold": "93.8",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 37,
+     "gold": "120.5",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 38,
+     "gold": "approximately 13%",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 38,
+     "gold": "$8.0 million",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 38,
+     "gold": "8,000",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 39,
+     "gold": "$169",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 40,
+     "gold": "87,128",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 40,
+     "gold": "98,725",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 40,
+     "gold": "59,495",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 41,
+     "gold": "$183,297",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 41,
+     "gold": "7,111",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 41,
+     "gold": "81,731",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 42,
+     "gold": "$1,791,790",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 42,
+     "gold": "$1,562,474",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 42,
+     "gold": "1,289,962",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 43,
+     "gold": "US$261,518",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 43,
+     "gold": "121,041",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 43,
+     "gold": "228,144",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 44,
+     "gold": "1,762",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 44,
+     "gold": "255",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 45,
+     "gold": "$58.2 million",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 45,
+     "gold": "$ 100.1",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 46,
+     "gold": "9,447",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 46,
+     "gold": "12,129",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 46,
+     "gold": "23,363",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 47,
+     "gold": "88,495",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 47,
+     "gold": "93,669",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 47,
+     "gold": "41.5%",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 48,
+     "gold": "25",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 48,
+     "gold": "492",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 49,
+     "gold": "During 2019",
+     "value": false,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 50,
+     "gold": "1.40",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 50,
+     "gold": "3%",
+     "value": true,
+     "value_year_label": true
+    }
+   ]
+  },
+  {
+   "engine": "analystai-extract",
+   "repeat": 2,
+   "seconds": 161.6,
+   "calls": 113,
+   "input_tokens": 221026,
+   "output_tokens": 101813,
+   "of_which_reasoning": 64623,
+   "cost_usd_at_luna_prices": 0.07301,
+   "failures": 0,
+   "values_found": 107,
+   "values_total": 108,
+   "value_year_label_right": 65,
+   "value_year_label_total": 86,
+   "values_found_with_review": 107,
+   "figures_returned": 1367,
+   "distinct_figures": 1350,
+   "needs_review": 8,
+   "text_figures_total": 335,
+   "text_figures_missed": 21,
+   "text_figures_missed_with_review": 11,
+   "table_years": {
+    "right_year": 630,
+    "wrong_year": 0,
+    "no_year": 0
+   },
+   "table_signs": {
+    "negative_cells": 140,
+    "kept": 140,
+    "lost": 0,
+    "not_returned": 0
+   },
+   "answers": [
+    {
+     "in_review": false,
+     "case": 1,
+     "gold": "$1,496.5",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 2,
+     "gold": "$1,305",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 3,
+     "gold": "592",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 3,
+     "gold": "5,687",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 4,
+     "gold": "$(9.8) million",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 4,
+     "gold": "$85.1 million",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 4,
+     "gold": "36%",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 5,
+     "gold": "$1.2 billion",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 5,
+     "gold": "2.5 years",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 6,
+     "gold": "$480 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 6,
+     "gold": "1,758",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 6,
+     "gold": "26,276",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 7,
+     "gold": "22,626",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 7,
+     "gold": "22,094",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 7,
+     "gold": "24,264",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 8,
+     "gold": "27.0",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 8,
+     "gold": "$513.3",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 8,
+     "gold": "45.1",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 9,
+     "gold": "13.0%",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 9,
+     "gold": "18.3%",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 10,
+     "gold": "288,764",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 10,
+     "gold": "259,105",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 11,
+     "gold": "$788,948",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 11,
+     "gold": "365,607",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 12,
+     "gold": "3.45 cents per Ordinary share",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 12,
+     "gold": "13.2",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 13,
+     "gold": "547,000",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 13,
+     "gold": "253,203",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 13,
+     "gold": "375,000",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 14,
+     "gold": "1,296,660",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 14,
+     "gold": "294,954",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 15,
+     "gold": "1.6%",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 15,
+     "gold": "2,493",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 15,
+     "gold": "3.6%",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 16,
+     "gold": "$2.0 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 16,
+     "gold": "2,806,364",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 17,
+     "gold": "$140,964",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 17,
+     "gold": "64,858",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 18,
+     "gold": "$53,330",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 18,
+     "gold": "503",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 18,
+     "gold": "2,990",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 19,
+     "gold": "22,201",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 19,
+     "gold": "14,158",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 20,
+     "gold": "$963,947",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 20,
+     "gold": "$0.75",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 22,
+     "gold": "$1.1 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 22,
+     "gold": "65",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 22,
+     "gold": "$4,143",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 23,
+     "gold": "$29.3 million",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 23,
+     "gold": "$9.5 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 24,
+     "gold": "$1.1 billion",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 24,
+     "gold": "2.5 years",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 24,
+     "gold": "$131 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 25,
+     "gold": "$1,949",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 25,
+     "gold": "129,582",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 26,
+     "gold": "$213,654",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 26,
+     "gold": "$239,275",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 27,
+     "gold": "contract assets under ASC 606",
+     "value": false,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 28,
+     "gold": "25 days",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 28,
+     "gold": "$72.3 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 28,
+     "gold": "$54.5 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 29,
+     "gold": "\u2212298",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 30,
+     "gold": "decreased $352 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": true,
+     "case": 31,
+     "gold": "19.0%",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 31,
+     "gold": "\u00a3(8.1m)",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 32,
+     "gold": "83.2",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 33,
+     "gold": "$2.5 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 33,
+     "gold": "$2.6 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 33,
+     "gold": "$2.5 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 34,
+     "gold": "$71.2",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 34,
+     "gold": "15.4",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 35,
+     "gold": "$7,144",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 35,
+     "gold": "2,330",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 36,
+     "gold": "$148.6 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 36,
+     "gold": "$53.1 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 37,
+     "gold": "93.8",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 37,
+     "gold": "120.5",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 38,
+     "gold": "approximately 13%",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 38,
+     "gold": "$8.0 million",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 38,
+     "gold": "8,000",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 39,
+     "gold": "$169",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 40,
+     "gold": "87,128",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 40,
+     "gold": "98,725",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 40,
+     "gold": "59,495",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 41,
+     "gold": "$183,297",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 41,
+     "gold": "7,111",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 41,
+     "gold": "81,731",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 42,
+     "gold": "$1,791,790",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 42,
+     "gold": "$1,562,474",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 42,
+     "gold": "1,289,962",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 43,
+     "gold": "US$261,518",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 43,
+     "gold": "121,041",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 43,
+     "gold": "228,144",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 44,
+     "gold": "1,762",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 44,
+     "gold": "255",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 45,
+     "gold": "$58.2 million",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 45,
+     "gold": "$ 100.1",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 46,
+     "gold": "9,447",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 46,
+     "gold": "12,129",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 46,
+     "gold": "23,363",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 47,
+     "gold": "88,495",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 47,
+     "gold": "93,669",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 47,
+     "gold": "41.5%",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 48,
+     "gold": "25",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 48,
+     "gold": "492",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 49,
+     "gold": "During 2019",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 50,
+     "gold": "1.40",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 50,
+     "gold": "3%",
+     "value": true,
+     "value_year_label": false
+    }
+   ]
+  },
+  {
+   "engine": "analystai-extract",
+   "repeat": 3,
+   "seconds": 154.0,
+   "calls": 112,
+   "input_tokens": 218768,
+   "output_tokens": 100548,
+   "of_which_reasoning": 64043,
+   "cost_usd_at_luna_prices": 0.07215,
+   "failures": 0,
+   "values_found": 106,
+   "values_total": 108,
+   "value_year_label_right": 64,
+   "value_year_label_total": 86,
+   "values_found_with_review": 106,
+   "figures_returned": 1367,
+   "distinct_figures": 1350,
+   "needs_review": 7,
+   "text_figures_total": 335,
+   "text_figures_missed": 15,
+   "text_figures_missed_with_review": 6,
+   "table_years": {
+    "right_year": 630,
+    "wrong_year": 0,
+    "no_year": 0
+   },
+   "table_signs": {
+    "negative_cells": 140,
+    "kept": 140,
+    "lost": 0,
+    "not_returned": 0
+   },
+   "answers": [
+    {
+     "in_review": false,
+     "case": 1,
+     "gold": "$1,496.5",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 2,
+     "gold": "$1,305",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 3,
+     "gold": "592",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 3,
+     "gold": "5,687",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 4,
+     "gold": "$(9.8) million",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 4,
+     "gold": "$85.1 million",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 4,
+     "gold": "36%",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 5,
+     "gold": "$1.2 billion",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 5,
+     "gold": "2.5 years",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 6,
+     "gold": "$480 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 6,
+     "gold": "1,758",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 6,
+     "gold": "26,276",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 7,
+     "gold": "22,626",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 7,
+     "gold": "22,094",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 7,
+     "gold": "24,264",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 8,
+     "gold": "27.0",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 8,
+     "gold": "$513.3",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 8,
+     "gold": "45.1",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 9,
+     "gold": "13.0%",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 9,
+     "gold": "18.3%",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 10,
+     "gold": "288,764",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 10,
+     "gold": "259,105",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 11,
+     "gold": "$788,948",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 11,
+     "gold": "365,607",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 12,
+     "gold": "3.45 cents per Ordinary share",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 12,
+     "gold": "13.2",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 13,
+     "gold": "547,000",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 13,
+     "gold": "253,203",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 13,
+     "gold": "375,000",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 14,
+     "gold": "1,296,660",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 14,
+     "gold": "294,954",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 15,
+     "gold": "1.6%",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 15,
+     "gold": "2,493",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 15,
+     "gold": "3.6%",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 16,
+     "gold": "$2.0 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 16,
+     "gold": "2,806,364",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 17,
+     "gold": "$140,964",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 17,
+     "gold": "64,858",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 18,
+     "gold": "$53,330",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 18,
+     "gold": "503",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 18,
+     "gold": "2,990",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 19,
+     "gold": "22,201",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 19,
+     "gold": "14,158",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 20,
+     "gold": "$963,947",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 20,
+     "gold": "$0.75",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 22,
+     "gold": "$1.1 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 22,
+     "gold": "65",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 22,
+     "gold": "$4,143",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 23,
+     "gold": "$29.3 million",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 23,
+     "gold": "$9.5 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 24,
+     "gold": "$1.1 billion",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 24,
+     "gold": "2.5 years",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 24,
+     "gold": "$131 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 25,
+     "gold": "$1,949",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 25,
+     "gold": "129,582",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 26,
+     "gold": "$213,654",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 26,
+     "gold": "$239,275",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 27,
+     "gold": "contract assets under ASC 606",
+     "value": false,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 28,
+     "gold": "25 days",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 28,
+     "gold": "$72.3 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 28,
+     "gold": "$54.5 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 29,
+     "gold": "\u2212298",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 30,
+     "gold": "decreased $352 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 31,
+     "gold": "19.0%",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 31,
+     "gold": "\u00a3(8.1m)",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 32,
+     "gold": "83.2",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 33,
+     "gold": "$2.5 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 33,
+     "gold": "$2.6 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 33,
+     "gold": "$2.5 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 34,
+     "gold": "$71.2",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 34,
+     "gold": "15.4",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 35,
+     "gold": "$7,144",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 35,
+     "gold": "2,330",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 36,
+     "gold": "$148.6 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 36,
+     "gold": "$53.1 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 37,
+     "gold": "93.8",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 37,
+     "gold": "120.5",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 38,
+     "gold": "approximately 13%",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 38,
+     "gold": "$8.0 million",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 38,
+     "gold": "8,000",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 39,
+     "gold": "$169",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 40,
+     "gold": "87,128",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 40,
+     "gold": "98,725",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 40,
+     "gold": "59,495",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 41,
+     "gold": "$183,297",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 41,
+     "gold": "7,111",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 41,
+     "gold": "81,731",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 42,
+     "gold": "$1,791,790",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 42,
+     "gold": "$1,562,474",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 42,
+     "gold": "1,289,962",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 43,
+     "gold": "US$261,518",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 43,
+     "gold": "121,041",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 43,
+     "gold": "228,144",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 44,
+     "gold": "1,762",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 44,
+     "gold": "255",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 45,
+     "gold": "$58.2 million",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 45,
+     "gold": "$ 100.1",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 46,
+     "gold": "9,447",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 46,
+     "gold": "12,129",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 46,
+     "gold": "23,363",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 47,
+     "gold": "88,495",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 47,
+     "gold": "93,669",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 47,
+     "gold": "41.5%",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 48,
+     "gold": "25",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 48,
+     "gold": "492",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 49,
+     "gold": "During 2019",
+     "value": false,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 50,
+     "gold": "1.40",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 50,
+     "gold": "3%",
+     "value": true,
+     "value_year_label": false
+    }
+   ]
+  },
+  {
+   "engine": "langextract",
+   "repeat": 3,
+   "seconds": 134.9,
+   "calls": 68,
+   "input_tokens": 118765,
+   "output_tokens": 150023,
+   "of_which_reasoning": 62890,
+   "cost_usd_at_luna_prices": 0.08689,
+   "failures": 0,
+   "values_found": 106,
+   "values_total": 108,
+   "value_year_label_right": 46,
+   "value_year_label_total": 86,
+   "values_found_with_review": 106,
+   "figures_returned": 1574,
+   "distinct_figures": 1485,
+   "needs_review": 0,
+   "text_figures_total": 335,
+   "text_figures_missed": 6,
+   "text_figures_missed_with_review": 6,
+   "table_years": {
+    "right_year": 397,
+    "wrong_year": 7,
+    "no_year": 263
+   },
+   "table_signs": {
+    "negative_cells": 140,
+    "kept": 143,
+    "lost": 0,
+    "not_returned": 0
+   },
+   "answers": [
+    {
+     "in_review": false,
+     "case": 1,
+     "gold": "$1,496.5",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 2,
+     "gold": "$1,305",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 3,
+     "gold": "592",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 3,
+     "gold": "5,687",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 4,
+     "gold": "$(9.8) million",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 4,
+     "gold": "$85.1 million",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 4,
+     "gold": "36%",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 5,
+     "gold": "$1.2 billion",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 5,
+     "gold": "2.5 years",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 6,
+     "gold": "$480 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 6,
+     "gold": "1,758",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 6,
+     "gold": "26,276",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 7,
+     "gold": "22,626",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 7,
+     "gold": "22,094",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 7,
+     "gold": "24,264",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 8,
+     "gold": "27.0",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 8,
+     "gold": "$513.3",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 8,
+     "gold": "45.1",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 9,
+     "gold": "13.0%",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 9,
+     "gold": "18.3%",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 10,
+     "gold": "288,764",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 10,
+     "gold": "259,105",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 11,
+     "gold": "$788,948",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 11,
+     "gold": "365,607",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 12,
+     "gold": "3.45 cents per Ordinary share",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 12,
+     "gold": "13.2",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 13,
+     "gold": "547,000",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 13,
+     "gold": "253,203",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 13,
+     "gold": "375,000",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 14,
+     "gold": "1,296,660",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 14,
+     "gold": "294,954",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 15,
+     "gold": "1.6%",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 15,
+     "gold": "2,493",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 15,
+     "gold": "3.6%",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 16,
+     "gold": "$2.0 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 16,
+     "gold": "2,806,364",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 17,
+     "gold": "$140,964",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 17,
+     "gold": "64,858",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 18,
+     "gold": "$53,330",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 18,
+     "gold": "503",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 18,
+     "gold": "2,990",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 19,
+     "gold": "22,201",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 19,
+     "gold": "14,158",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 20,
+     "gold": "$963,947",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 20,
+     "gold": "$0.75",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 22,
+     "gold": "$1.1 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 22,
+     "gold": "65",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 22,
+     "gold": "$4,143",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 23,
+     "gold": "$29.3 million",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 23,
+     "gold": "$9.5 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 24,
+     "gold": "$1.1 billion",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 24,
+     "gold": "2.5 years",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 24,
+     "gold": "$131 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 25,
+     "gold": "$1,949",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 25,
+     "gold": "129,582",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 26,
+     "gold": "$213,654",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 26,
+     "gold": "$239,275",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 27,
+     "gold": "contract assets under ASC 606",
+     "value": false,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 28,
+     "gold": "25 days",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 28,
+     "gold": "$72.3 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 28,
+     "gold": "$54.5 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 29,
+     "gold": "\u2212298",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 30,
+     "gold": "decreased $352 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 31,
+     "gold": "19.0%",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 31,
+     "gold": "\u00a3(8.1m)",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 32,
+     "gold": "83.2",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 33,
+     "gold": "$2.5 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 33,
+     "gold": "$2.6 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 33,
+     "gold": "$2.5 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 34,
+     "gold": "$71.2",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 34,
+     "gold": "15.4",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 35,
+     "gold": "$7,144",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 35,
+     "gold": "2,330",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 36,
+     "gold": "$148.6 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 36,
+     "gold": "$53.1 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 37,
+     "gold": "93.8",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 37,
+     "gold": "120.5",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 38,
+     "gold": "approximately 13%",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 38,
+     "gold": "$8.0 million",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 38,
+     "gold": "8,000",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 39,
+     "gold": "$169",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 40,
+     "gold": "87,128",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 40,
+     "gold": "98,725",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 40,
+     "gold": "59,495",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 41,
+     "gold": "$183,297",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 41,
+     "gold": "7,111",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 41,
+     "gold": "81,731",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 42,
+     "gold": "$1,791,790",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 42,
+     "gold": "$1,562,474",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 42,
+     "gold": "1,289,962",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 43,
+     "gold": "US$261,518",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 43,
+     "gold": "121,041",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 43,
+     "gold": "228,144",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 44,
+     "gold": "1,762",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 44,
+     "gold": "255",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 45,
+     "gold": "$58.2 million",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 45,
+     "gold": "$ 100.1",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 46,
+     "gold": "9,447",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 46,
+     "gold": "12,129",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 46,
+     "gold": "23,363",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 47,
+     "gold": "88,495",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 47,
+     "gold": "93,669",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 47,
+     "gold": "41.5%",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 48,
+     "gold": "25",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 48,
+     "gold": "492",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 49,
+     "gold": "During 2019",
+     "value": false,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 50,
+     "gold": "1.40",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 50,
+     "gold": "3%",
+     "value": true,
+     "value_year_label": false
+    }
+   ]
+  },
+  {
+   "engine": "analystai-extract+second-look",
+   "repeat": 3,
+   "seconds": 152.3,
+   "calls": 115,
+   "input_tokens": 226837,
+   "output_tokens": 99730,
+   "of_which_reasoning": 63657,
+   "cost_usd_at_luna_prices": 0.07255,
+   "failures": 0,
+   "values_found": 107,
+   "values_total": 108,
+   "value_year_label_right": 63,
+   "value_year_label_total": 86,
+   "values_found_with_review": 107,
+   "figures_returned": 1369,
+   "distinct_figures": 1352,
+   "needs_review": 8,
+   "text_figures_total": 335,
+   "text_figures_missed": 11,
+   "text_figures_missed_with_review": 1,
+   "table_years": {
+    "right_year": 630,
+    "wrong_year": 0,
+    "no_year": 0
+   },
+   "table_signs": {
+    "negative_cells": 140,
+    "kept": 140,
+    "lost": 0,
+    "not_returned": 0
+   },
+   "answers": [
+    {
+     "in_review": false,
+     "case": 1,
+     "gold": "$1,496.5",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 2,
+     "gold": "$1,305",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 3,
+     "gold": "592",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 3,
+     "gold": "5,687",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 4,
+     "gold": "$(9.8) million",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 4,
+     "gold": "$85.1 million",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 4,
+     "gold": "36%",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 5,
+     "gold": "$1.2 billion",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 5,
+     "gold": "2.5 years",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 6,
+     "gold": "$480 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 6,
+     "gold": "1,758",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 6,
+     "gold": "26,276",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 7,
+     "gold": "22,626",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 7,
+     "gold": "22,094",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 7,
+     "gold": "24,264",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 8,
+     "gold": "27.0",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 8,
+     "gold": "$513.3",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 8,
+     "gold": "45.1",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 9,
+     "gold": "13.0%",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 9,
+     "gold": "18.3%",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 10,
+     "gold": "288,764",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 10,
+     "gold": "259,105",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 11,
+     "gold": "$788,948",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 11,
+     "gold": "365,607",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 12,
+     "gold": "3.45 cents per Ordinary share",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 12,
+     "gold": "13.2",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 13,
+     "gold": "547,000",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 13,
+     "gold": "253,203",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 13,
+     "gold": "375,000",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 14,
+     "gold": "1,296,660",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 14,
+     "gold": "294,954",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 15,
+     "gold": "1.6%",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 15,
+     "gold": "2,493",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 15,
+     "gold": "3.6%",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 16,
+     "gold": "$2.0 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 16,
+     "gold": "2,806,364",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 17,
+     "gold": "$140,964",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 17,
+     "gold": "64,858",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 18,
+     "gold": "$53,330",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 18,
+     "gold": "503",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 18,
+     "gold": "2,990",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 19,
+     "gold": "22,201",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 19,
+     "gold": "14,158",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 20,
+     "gold": "$963,947",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 20,
+     "gold": "$0.75",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 22,
+     "gold": "$1.1 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 22,
+     "gold": "65",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 22,
+     "gold": "$4,143",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 23,
+     "gold": "$29.3 million",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 23,
+     "gold": "$9.5 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 24,
+     "gold": "$1.1 billion",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 24,
+     "gold": "2.5 years",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 24,
+     "gold": "$131 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 25,
+     "gold": "$1,949",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 25,
+     "gold": "129,582",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 26,
+     "gold": "$213,654",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 26,
+     "gold": "$239,275",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 27,
+     "gold": "contract assets under ASC 606",
+     "value": false,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 28,
+     "gold": "25 days",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 28,
+     "gold": "$72.3 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 28,
+     "gold": "$54.5 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 29,
+     "gold": "\u2212298",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 30,
+     "gold": "decreased $352 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": true,
+     "case": 31,
+     "gold": "19.0%",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 31,
+     "gold": "\u00a3(8.1m)",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 32,
+     "gold": "83.2",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 33,
+     "gold": "$2.5 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 33,
+     "gold": "$2.6 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 33,
+     "gold": "$2.5 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 34,
+     "gold": "$71.2",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 34,
+     "gold": "15.4",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 35,
+     "gold": "$7,144",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 35,
+     "gold": "2,330",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 36,
+     "gold": "$148.6 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 36,
+     "gold": "$53.1 million",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 37,
+     "gold": "93.8",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 37,
+     "gold": "120.5",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 38,
+     "gold": "approximately 13%",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 38,
+     "gold": "$8.0 million",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 38,
+     "gold": "8,000",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 39,
+     "gold": "$169",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 40,
+     "gold": "87,128",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 40,
+     "gold": "98,725",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 40,
+     "gold": "59,495",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 41,
+     "gold": "$183,297",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 41,
+     "gold": "7,111",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 41,
+     "gold": "81,731",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 42,
+     "gold": "$1,791,790",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 42,
+     "gold": "$1,562,474",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 42,
+     "gold": "1,289,962",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 43,
+     "gold": "US$261,518",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 43,
+     "gold": "121,041",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 43,
+     "gold": "228,144",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 44,
+     "gold": "1,762",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 44,
+     "gold": "255",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 45,
+     "gold": "$58.2 million",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 45,
+     "gold": "$ 100.1",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 46,
+     "gold": "9,447",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 46,
+     "gold": "12,129",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 46,
+     "gold": "23,363",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 47,
+     "gold": "88,495",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 47,
+     "gold": "93,669",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 47,
+     "gold": "41.5%",
+     "value": true,
+     "value_year_label": false
+    },
+    {
+     "in_review": false,
+     "case": 48,
+     "gold": "25",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 48,
+     "gold": "492",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 49,
+     "gold": "During 2019",
+     "value": true,
+     "value_year_label": null
+    },
+    {
+     "in_review": false,
+     "case": 50,
+     "gold": "1.40",
+     "value": true,
+     "value_year_label": true
+    },
+    {
+     "in_review": false,
+     "case": 50,
+     "gold": "3%",
+     "value": true,
+     "value_year_label": false
+    }
+   ]
+  }
+ ],
+ "library_note": "analystai-extract was the unreleased code at commit 58ecc53, after 0.3.0. The text and mixed jobs ran at the same time."
+}
