@@ -55,6 +55,19 @@ def _render_highlighted_page(page_text: str, facts: list[GroundedFact]) -> str:
     return "".join(out)
 
 
+def _render_review(run: ExtractionRun) -> str:
+    """List the figures that are on the page but need a person, each with every place it could be."""
+    if not run.needs_review:
+        return ""
+    rows = "".join(
+        f"<li><b>{html.escape(item.fact.source.verbatim_quote)}</b> {html.escape(item.fact.metric_or_field)}"
+        f"{html.escape(', ' + item.fact.period) if item.fact.period else ''}<br>{html.escape(item.detail)} "
+        f"Characters {', '.join(f'{s.char_start} to {s.char_end}' for s in item.possible_sources)}.</li>"
+        for item in run.needs_review
+    )
+    return f"<section class='page'><h3>Needs review ({len(run.needs_review)})</h3><ul>{rows}</ul></section>"
+
+
 def render_audit_html(run: ExtractionRun, pages: list[PageInput]) -> str:
     """Render a clean, self-contained HTML report showing every grounded fact on its source page."""
     facts_by_page: dict[int, list[GroundedFact]] = defaultdict(list)
@@ -83,7 +96,8 @@ def render_audit_html(run: ExtractionRun, pages: list[PageInput]) -> str:
         ".text{white-space:pre-wrap;font-family:ui-monospace,SFMono-Regular,monospace;font-size:13px;line-height:1.6;margin:0;}"
         "</style></head><body>"
         f"<h1>{doc_title}</h1>"
-        f"<div class='meta'>Domains: {domains} | Grounded: {len(run.facts)} | Rejected: {len(run.rejected)} | Chunk failures: {len(run.chunk_failures)}</div>"
+        f"<div class='meta'>Domains: {domains} | Grounded: {len(run.facts)} | Needs review: {len(run.needs_review)} | Rejected: {len(run.rejected)} | Chunk failures: {len(run.chunk_failures)}</div>"
+        + _render_review(run)
         + "".join(page_blocks)
         + "</body></html>"
     )

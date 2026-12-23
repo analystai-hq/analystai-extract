@@ -11,7 +11,7 @@
 General-purpose extraction libraries (such as `google/langextract`) work well on narrative text, but break down on institutional financial documents:
 
 1. **Tables lose column alignment when flattened into prose.** `analystai-extract` splits extraction into two explicit paths: `extract_pages()` for narrative prose and `extract_tables()` for parsed 2D table grids (`Surya`, `pdfplumber`, `Docling`, or SEC HTML). In table mode, the LLM reads only the title, unit banner, headers, and first 3 sample rows to emit a typed `TableSemanticSpec`; pure Python deterministically copies every row (10 or 500 rows) at `$0` per-row LLM cost.
-2. **Loose location matching and unverified fields.** Every prose fact in `analystai-extract` must pass exact substring offset grounding (`page_text[char_start:char_end] == verbatim_quote`, with token/sign boundary checks and no fuzzy fallback) AND a quote-to-value consistency check that catches common contradictions in signed numeric value, explicit currency, and scale against `verbatim_quote`. Ambiguous duplicates without a unique `context_snippet` are rejected explicitly into `run.rejected`.
+2. **Loose location matching and unverified fields.** Every prose fact in `analystai-extract` must pass exact substring offset grounding (`page_text[char_start:char_end] == verbatim_quote`, with token/sign boundary checks and no fuzzy fallback) AND a quote-to-value consistency check that catches common contradictions in signed numeric value, explicit currency, and scale against `verbatim_quote`. A figure that is printed on the page but whose place or sign is unclear goes to `run.needs_review`, never into `run.facts`. Wrong or unverifiable answers go to `run.rejected`.
 3. **Incomplete runs that look complete.** Provider truncation (`finish_reason="length"` / `stop_reason="max_tokens"` / `finishReason="MAX_TOKENS"`), schema errors, and network failures are never swallowed: failed chunks are recorded in `run.chunk_failures` (`run.is_partial == True`), and unparseable numeric table cells are recorded in `table_run.rejected_cells`.
 
 > **Important distinction:** Character-exact span grounding proves *where* a quote appears in the source text and checks that structured numeric/sign/currency/scale fields do not contradict that quote. It does not by itself guarantee full domain-level semantic accuracy (such as whether an LLM mapped a line item to the right accounting concept), which still depends on the model and prompt.
@@ -242,6 +242,26 @@ If the model answers with a value outside the lists, `extract_pages` asks once m
 A pack that declares no lists gets every built-in field and value.
 
 **Missing a role, a qualifier or a whole sector?** [Suggest it](https://github.com/analystai-hq/analystai-extract/issues/new?template=suggest-a-value.yml), or see [`CONTRIBUTING.md`](CONTRIBUTING.md).
+
+
+## Three lists: facts, needs review, rejected
+
+| List | Meaning |
+|---|---|
+| `run.facts` | Checked. The exact place on the page is known. |
+| `run.needs_review` | The figure is on the page, but one thing is unclear. |
+| `run.rejected` | The answer is wrong or cannot be verified. |
+
+```python
+for item in run.needs_review:
+    print(item.reason, item.fact.value_numeric, item.detail)
+    print([(s.char_start, s.char_end) for s in item.possible_sources])
+```
+
+- `location_unclear`: the same figure is printed more than once and the answer does not say which one. Every possible place is listed.
+- `sign_unclear`: the figure sits in brackets with words, such as `3.0 million Euro ($3.4 million)`. Brackets can mean a negative figure, so the printed value is kept and flagged. A bare `(3.4)` read as positive is still rejected.
+
+`run.facts` stays strict, so you can ignore `needs_review` if you only want figures with an exact place.
 
 ## Interactive Demo
 

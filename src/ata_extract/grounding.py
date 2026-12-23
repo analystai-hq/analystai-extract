@@ -16,6 +16,8 @@ from .contracts import (
     RawExtractionCandidate,
     RejectedCandidate,
     RejectionReason,
+    ReviewItem,
+    ReviewReason,
     SourceSpan,
 )
 
@@ -65,7 +67,12 @@ _NON_NEGATIVE_METRICS = frozenset(
 )
 
 
-def _is_valid_match_boundary(haystack: str, needle: str, start: int, end: int) -> bool:
+_CURRENCY_CODES = "USD|EUR|GBP|SGD|VND|AUD|CAD|CHF|JPY|CNY|HKD"
+_CODE_FIRST_RE = re.compile(rf"(?:{_CURRENCY_CODES})\b")
+_CODE_LAST_RE = re.compile(rf"\b(?:{_CURRENCY_CODES})\s*$")
+
+
+def _is_valid_match_boundary(haystack: str, needle: str, start: int, end: int, *, allow_brackets: bool = False) -> bool:
     """Reject partial-token, partial-number, and dropped-sign/paren matches (e.g. '14.2' in '($14.2)', '$15' in '-$15', '15' in '(15%)')."""
     first_ch = needle[0]
     last_ch = needle[-1]
@@ -81,14 +88,15 @@ def _is_valid_match_boundary(haystack: str, needle: str, start: int, end: int) -
             return False
 
         # Walk back over immediate currency symbols / spaces to catch '($14.2)' -> '14.2' or '-$15 million' -> '$15 million'
-        if not needle_has_sign_or_paren and (first_ch.isdigit() or first_ch in "$€£¥₫"):
-            scan = start - 1
+        if not needle_has_sign_or_paren and (first_ch.isdigit() or first_ch in "$€£¥₫" or _CODE_FIRST_RE.match(needle)):
+            code = _CODE_LAST_RE.search(haystack, max(0, start - 8), start)
+            scan = (code.start() if code else start) - 1
             while scan >= 0 and haystack[scan] in "$€£¥₫ \t":
                 scan -= 1
             if scan >= 0 and haystack[scan] in {"-", "\u2212"} and (scan == 0 or not haystack[scan - 1].isalnum()):
                 # Reject dropped unary minus (but allow range separator like '$450M-$475M' where a digit/unit precedes '-')
                 return False
-            if scan >= 0 and haystack[scan] == "(":
+            if scan >= 0 and haystack[scan] == "(" and not allow_brackets:
                 # Check if a matching ')' closes right after this number/unit (e.g. '($14.2)' or '(15%)')
                 rscan = end
                 while rscan < len(haystack) and haystack[rscan] in "%x \t":
@@ -501,6 +509,39 @@ def _locate_in_collapsed(
     )
 
 
+_WORD_IN_BRACKETS_RE = re.compile(rf"(?!(?:{_CURRENCY_CODES})\b)[a-z]{{3,}}", re.IGNORECASE)
+
+
+def _without_worded_brackets(candidate: RawExtractionCandidate) -> RawExtractionCandidate:
+    """Read '($3.4 million)' answered as +3.4 without its brackets. The sign is then reported as unclear."""
+    quote, value = candidate.verbatim_quote.strip(), candidate.value_numeric
+    if value is None or value <= 0 or not (quote.startswith("(") and quote.endswith(")")) or not _WORD_IN_BRACKETS_RE.search(quote):
+        return candidate
+    return candidate.model_copy(update={"verbatim_quote": quote[1:-1].strip()})
+
+
+def _unclear_spots(
+    candidate: RawExtractionCandidate, *, page_text: str, chunk: TextChunk | None, in_brackets: bool
+) -> list[tuple[int, int]]:
+    """Every place on the page this quote could mean, narrowed by the context snippet when that helps."""
+    page, origin = _collapse_spaces(page_text)
+    quote = _collapse_spaces(candidate.verbatim_quote)[0].strip()
+    snippet = _collapse_spaces(candidate.context_snippet or "")[0].strip()
+    first, last = (0, len(page)) if chunk is None else (bisect_left(origin, chunk.char_start), bisect_left(origin, chunk.char_end))
+    spots = [
+        m.start()
+        for m in re.finditer(f"(?={re.escape(quote)})", page)
+        if first <= m.start() and m.start() + len(quote) <= last and _is_valid_match_boundary(page, quote, m.start(), m.start() + len(quote), allow_brackets=in_brackets)
+    ]
+    if in_brackets:
+        spots = [s for s in spots if page[s - 1 : s] == "(" and _WORD_IN_BRACKETS_RE.search(quote)]
+    if snippet:
+        areas = [m.start() for m in re.finditer(f"(?={re.escape(snippet)})", page)]
+        near = [s for s in spots if any(a <= s and s + len(quote) <= a + len(snippet) for a in areas)]
+        spots = near or spots
+    return [(origin[s], origin[s + len(quote) - 1] + 1) for s in spots]
+
+
 def ground_candidates(
     candidates: list[RawExtractionCandidate],
     *,
@@ -511,12 +552,46 @@ def ground_candidates(
     document_id: str | None = None,
     source_label: str | None = None,
 ) -> tuple[list[GroundedFact], list[RejectedCandidate]]:
-    """Validate and strictly ground raw LLM candidates against `page_text`."""
+    """Strict two-way split. Anything unclear counts as rejected; use `ground_candidates_detailed` to keep it apart."""
+    grounded, review, rejected = ground_candidates_detailed(
+        candidates,
+        domain=domain,
+        page_text=page_text,
+        page_number=page_number,
+        chunk=chunk,
+        document_id=document_id,
+        source_label=source_label,
+    )
+    rejected.extend(
+        RejectedCandidate(
+            page_number=page_number,
+            metric_or_field=item.fact.metric_or_field,
+            verbatim_quote=item.fact.source.verbatim_quote,
+            reason=RejectionReason.AMBIGUOUS_DUPLICATE_QUOTE if item.reason == ReviewReason.LOCATION_UNCLEAR else RejectionReason.QUOTE_NOT_FOUND,
+            detail=item.detail,
+        )
+        for item in review
+    )
+    return grounded, rejected
+
+
+def ground_candidates_detailed(
+    candidates: list[RawExtractionCandidate],
+    *,
+    domain: ExtractionDomain | str,
+    page_text: str,
+    page_number: int,
+    chunk: TextChunk | None = None,
+    document_id: str | None = None,
+    source_label: str | None = None,
+) -> tuple[list[GroundedFact], list[ReviewItem], list[RejectedCandidate]]:
+    """Split raw answers into facts, figures that need review, and rejections."""
     grounded: list[GroundedFact] = []
+    review: list[ReviewItem] = []
     rejected: list[RejectedCandidate] = []
 
     for raw in candidates:
-        candidate = _change_as_printed(raw)
+        candidate = _without_worded_brackets(_change_as_printed(raw))
         sanity_error = _sanity_check_candidate(candidate)
         if sanity_error is not None:
             reason, detail = sanity_error
@@ -553,7 +628,25 @@ def ground_candidates(
             document_id=document_id,
             source_label=source_label,
         )
-        if span is None or locate_reason is not None:
+        possible: tuple[SourceSpan, ...] = ()
+        if span is None:
+            repeated = locate_reason == RejectionReason.AMBIGUOUS_DUPLICATE_QUOTE
+            possible = tuple(
+                SourceSpan(
+                    page_number=page_number,
+                    char_start=start,
+                    char_end=end,
+                    verbatim_quote=page_text[start:end],
+                    grounding_method=GroundingMethod.UNRESOLVED,
+                    document_id=document_id,
+                    source_label=source_label,
+                )
+                for start, end in _unclear_spots(candidate, page_text=page_text, chunk=chunk, in_brackets=not repeated)
+            )
+            span = possible[0] if possible else None
+            if span and repeated and len(possible) == 1:  # The context leaves one place, so nothing is unclear
+                span, possible = span.model_copy(update={"grounding_method": GroundingMethod.CONTEXT_DISAMBIGUATED}), ()
+        if span is None:
             rejected.append(
                 RejectedCandidate(
                     page_number=page_number,
@@ -570,33 +663,39 @@ def ground_candidates(
             if isinstance(domain, ExtractionDomain) and domain != ExtractionDomain.INSTITUTIONAL_LP
             else domain
         )
-        grounded.append(
-            GroundedFact(
-                domain=resolved_domain,
-                category=candidate.category,
-                metric_or_field=candidate.metric_or_field,
-                source=span,
-                subject=candidate.subject,
-                value_numeric=candidate.value_numeric,
-                value_min=candidate.value_min,
-                value_max=candidate.value_max,
-                unit=candidate.unit,
-                currency=candidate.currency,
-                period=candidate.period,
-                qualifier=candidate.qualifier,
-                precision=candidate.precision,
-                change=candidate.change,
-                geography=candidate.geography,
-                party_name=candidate.party_name,
-                party_role=candidate.party_role,
-                role_as_published=candidate.role_as_published,
-                stand_in=candidate.stand_in,
-                stand_in_definition_quote=candidate.stand_in_definition_quote,
-                attributes=dict(candidate.attributes),
-            )
+        fact = GroundedFact(
+            domain=resolved_domain,
+            category=candidate.category,
+            metric_or_field=candidate.metric_or_field,
+            source=span,
+            subject=candidate.subject,
+            value_numeric=candidate.value_numeric,
+            value_min=candidate.value_min,
+            value_max=candidate.value_max,
+            unit=candidate.unit,
+            currency=candidate.currency,
+            period=candidate.period,
+            qualifier=candidate.qualifier,
+            precision=candidate.precision,
+            change=candidate.change,
+            geography=candidate.geography,
+            party_name=candidate.party_name,
+            party_role=candidate.party_role,
+            role_as_published=candidate.role_as_published,
+            stand_in=candidate.stand_in,
+            stand_in_definition_quote=candidate.stand_in_definition_quote,
+            attributes=dict(candidate.attributes),
         )
+        if not possible:
+            grounded.append(fact)
+        elif repeated:
+            detail = f"{span.verbatim_quote!r} is printed in {len(possible)} places on page {page_number} and the answer does not say which one."
+            review.append(ReviewItem(fact=fact, reason=ReviewReason.LOCATION_UNCLEAR, detail=detail, possible_sources=possible))
+        else:
+            detail = f"({span.verbatim_quote}) is in brackets on page {page_number}, which can mean a negative figure."
+            review.append(ReviewItem(fact=fact, reason=ReviewReason.SIGN_UNCLEAR, detail=detail, possible_sources=possible))
 
-    return grounded, rejected
+    return grounded, review, rejected
 
 
 def merge_grounded_facts(passes: list[list[GroundedFact]]) -> list[GroundedFact]:
@@ -619,3 +718,15 @@ def merge_grounded_facts(passes: list[list[GroundedFact]]) -> list[GroundedFact]
             merged.append(fact)
     merged.sort(key=lambda f: (f.source.page_number, f.source.char_start, f.source.char_end))
     return merged
+
+
+def merge_review_items(items: list[ReviewItem], facts: list[GroundedFact]) -> list[ReviewItem]:
+    """Drop repeats, and items another pass has already placed exactly."""
+    placed = {(f.metric_or_field.lower(), f.period, f.source.page_number, f.source.char_start) for f in facts}
+    kept: dict[str, ReviewItem] = {}
+    for item in items:
+        f = item.fact
+        if any((f.metric_or_field.lower(), f.period, s.page_number, s.char_start) in placed for s in item.possible_sources):
+            continue
+        kept.setdefault(item.model_dump_json(), item)
+    return sorted(kept.values(), key=lambda i: (i.fact.source.page_number, i.fact.source.char_start))

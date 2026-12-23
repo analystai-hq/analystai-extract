@@ -19,8 +19,13 @@ from .contracts import (
     RawExtractionBatch,
     RejectedCandidate,
     RejectionReason,
+    ReviewItem,
 )
-from .grounding import ground_candidates, merge_grounded_facts
+from .grounding import (
+    ground_candidates_detailed,
+    merge_grounded_facts,
+    merge_review_items,
+)
 from .schema import PackForm, build_extraction_schema, pack_form
 
 T = TypeVar("T", bound=BaseModel)
@@ -203,6 +208,7 @@ async def extract_pages(
         active_pages.append((page, chunks))
 
     all_pass_facts: list[list[GroundedFact]] = []
+    all_review: list[ReviewItem] = []
     all_rejected: list[RejectedCandidate] = []
     all_failures: list[ChunkFailure] = []
     chunks_processed = 0
@@ -213,7 +219,7 @@ async def extract_pages(
 
         async def _process_one(
             page: PageInput, chunk: TextChunk, current_pass: int
-        ) -> tuple[list[GroundedFact], list[RejectedCandidate], ChunkFailure | None, int]:
+        ) -> tuple[list[GroundedFact], list[ReviewItem], list[RejectedCandidate], ChunkFailure | None, int]:
             user_prompt = build_chunk_user_prompt(chunk, pass_number=current_pass)
             async with sem:
                 try:
@@ -229,6 +235,7 @@ async def extract_pages(
                     return (
                         [],
                         [],
+                        [],
                         ChunkFailure(
                             page_number=page.page_number,
                             chunk_index=chunk.chunk_index,
@@ -239,7 +246,7 @@ async def extract_pages(
                     )
 
             outside = [(item, problem) for item in batch.extractions if (problem := form.out_of_list(item))]
-            grounded, rejected = ground_candidates(
+            grounded, review, rejected = ground_candidates_detailed(
                 [item for item in batch.extractions if form.out_of_list(item) is None],
                 domain=primary_domain,
                 page_text=page.text,
@@ -258,7 +265,7 @@ async def extract_pages(
                 )
                 for item, problem in outside
             )
-            return grounded, rejected, None, retries
+            return grounded, review, rejected, None, retries
 
         tasks = [
             _process_one(page, chunk, pass_num)
@@ -266,10 +273,11 @@ async def extract_pages(
             for chunk in chunks
         ]
         results = await asyncio.gather(*tasks)
-        for grounded, rejected, failure, retries in results:
+        for grounded, review, rejected, failure, retries in results:
             chunks_processed += 1
             retries_used += retries
             pass_facts.extend(grounded)
+            all_review.extend(review)
             all_rejected.extend(rejected)
             if failure is not None:
                 all_failures.append(failure)
@@ -284,6 +292,7 @@ async def extract_pages(
         document_id=document_id,
         domains=tuple(p.domain for p in packs),
         facts=tuple(merged_facts),
+        needs_review=tuple(merge_review_items(all_review, merged_facts)),
         rejected=tuple(all_rejected),
         chunk_failures=tuple(all_failures),
         pages_total=len(pages),

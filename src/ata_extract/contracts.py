@@ -131,6 +131,7 @@ class GroundingMethod(StrEnum):
     UNIQUE_EXACT = "unique_exact"
     CONTEXT_DISAMBIGUATED = "context_disambiguated"
     CHUNK_EXACT = "chunk_exact"
+    UNRESOLVED = "unresolved"
 
 
 class RejectionReason(StrEnum):
@@ -145,6 +146,13 @@ class RejectionReason(StrEnum):
     MISSING_STAND_IN_DEFINITION = "missing_stand_in_definition"
     INVALID_CHAR_INTERVAL = "invalid_char_interval"
     VALUE_NOT_IN_PACK = "value_not_in_pack"
+
+
+class ReviewReason(StrEnum):
+    """Why a figure that is on the page still needs a person to look at it."""
+
+    LOCATION_UNCLEAR = "location_unclear"
+    SIGN_UNCLEAR = "sign_unclear"
 
 
 class RawExtractionCandidate(BaseModel):
@@ -241,6 +249,20 @@ class GroundedFact(BaseModel):
     stand_in: str | None = None
     stand_in_definition_quote: str | None = None
     attributes: dict[str, str] = Field(default_factory=dict)
+
+
+class ReviewItem(BaseModel):
+    """A figure that is printed on the page, but where or with which sign is unclear. Never mixed into `run.facts`.
+
+    `fact.source` is the first of `possible_sources` and is marked `grounding_method="unresolved"`.
+    """
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    fact: GroundedFact
+    reason: ReviewReason
+    detail: str
+    possible_sources: tuple[SourceSpan, ...] = Field(min_length=1)
 
 
 class RejectedCandidate(BaseModel):
@@ -430,6 +452,7 @@ class ExtractionRun(BaseModel):
     document_id: str | None = None
     domains: tuple[ExtractionDomain | str, ...]
     facts: tuple[GroundedFact, ...] = ()
+    needs_review: tuple[ReviewItem, ...] = ()
     rejected: tuple[RejectedCandidate, ...] = ()
     chunk_failures: tuple[ChunkFailure, ...] = ()
     pages_total: int = 0

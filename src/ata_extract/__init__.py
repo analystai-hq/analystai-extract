@@ -26,6 +26,8 @@ from .contracts import (
     RawExtractionCandidate,
     RejectedCandidate,
     RejectionReason,
+    ReviewItem,
+    ReviewReason,
     SourceSpan,
     ValueQualifier,
 )
@@ -40,7 +42,12 @@ from .domains import (
     get_domain_packs,
     list_domains,
 )
-from .grounding import ground_candidates, locate_verbatim_span, merge_grounded_facts
+from .grounding import (
+    ground_candidates,
+    ground_candidates_detailed,
+    locate_verbatim_span,
+    merge_grounded_facts,
+)
 from .packs import load_pack, save_pack
 from .providers import create_client
 from .runner import (
@@ -95,6 +102,8 @@ __all__ = [
     "RawExtractionCandidate",
     "RejectedCandidate",
     "RejectionReason",
+    "ReviewItem",
+    "ReviewReason",
     "SourceSpan",
     "StructuredModelClient",
     "TableCellRef",
@@ -120,6 +129,7 @@ __all__ = [
     "get_domain_pack",
     "get_domain_packs",
     "ground_candidates",
+    "ground_candidates_detailed",
     "list_domains",
     "load_pack",
     "locate_verbatim_span",
