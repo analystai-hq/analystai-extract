@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import math
 import re
+from bisect import bisect_left
 
 from .chunking import TextChunk
 from .contracts import (
@@ -183,6 +184,21 @@ def _replace_range_hyphen(match: re.Match[str]) -> str:
     return f"{lhs} to {match.group('rhs')}"
 
 
+_NUMBER_WORDS = {
+    word: value
+    for value, words in enumerate(
+        ["zero nil", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty"]
+    )
+    for word in words.split()
+} | {word: 10 * tens for tens, word in enumerate(["thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"], start=3)}
+_NUMBER_WORDS |= {
+    f"{ten}-{unit}": _NUMBER_WORDS[ten] + _NUMBER_WORDS[unit]
+    for ten in ["twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"]
+    for unit in ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine"]
+}
+_NUMBER_WORD_RE = re.compile(rf"(?<![a-z])(?:{'|'.join(sorted(_NUMBER_WORDS, key=len, reverse=True))})(?![a-z])", re.IGNORECASE)
+
+
 def _extract_quote_numbers(quote: str) -> tuple[list[float], bool]:
     """Return signed numbers printed in `quote` plus whether a negative cue word is present."""
     # Collapse whitespace runs in O(n) to guarantee linear-time regex evaluation on arbitrary inputs
@@ -198,6 +214,8 @@ def _extract_quote_numbers(quote: str) -> tuple[list[float], bool]:
         if is_paren_neg or is_sign_neg:
             val = -abs(val)
         numbers.append(val)
+    if not numbers:  # 'three to four weeks', '£nil': only when no digits are printed
+        numbers = [float(_NUMBER_WORDS[w.lower()]) for w in _NUMBER_WORD_RE.findall(normalized)]
     return numbers, has_negative_cue
 
 
@@ -312,6 +330,12 @@ def _sanity_check_candidate(candidate: RawExtractionCandidate) -> tuple[Rejectio
     return _validate_value_against_quote(candidate)
 
 
+def _collapse_spaces(text: str) -> tuple[str, list[int]]:
+    """Turn every run of white space into one space, and keep where each remaining character came from."""
+    kept = [i for i, ch in enumerate(text) if not ch.isspace() or i == 0 or not text[i - 1].isspace()]
+    return "".join(" " if text[i].isspace() else text[i] for i in kept), kept
+
+
 def locate_verbatim_span(
     candidate: RawExtractionCandidate,
     *,
@@ -329,7 +353,46 @@ def locate_verbatim_span(
     2. If `chunk` is provided and `verbatim_quote` appears exactly once inside the chunk, anchor there.
     3. If `verbatim_quote` appears exactly once on the full page, anchor there.
     4. Otherwise reject explicitly as QUOTE_NOT_FOUND or AMBIGUOUS_DUPLICATE_QUOTE.
+
+    Any run of white space counts as one space, because PDFs and web filings put line breaks and non-breaking spaces
+    inside figures ('$794\\u00a0million') and models answer with a plain space. The span returned is always the
+    page's own characters: `page_text[char_start:char_end] == verbatim_quote`.
     """
+    page, origin = _collapse_spaces(page_text)
+    if chunk is not None:
+        first = bisect_left(origin, chunk.char_start)
+        last = bisect_left(origin, chunk.char_end)
+        chunk = chunk.model_copy(update={"text": page[first:last], "char_start": first, "char_end": last})
+    snippet = candidate.context_snippet
+    span, reason, detail = _locate_in_collapsed(
+        candidate.model_copy(
+            update={
+                "verbatim_quote": _collapse_spaces(candidate.verbatim_quote)[0].strip(),
+                "context_snippet": _collapse_spaces(snippet)[0].strip() if snippet else None,
+            }
+        ),
+        page_text=page,
+        page_number=page_number,
+        chunk=chunk,
+        document_id=document_id,
+        source_label=source_label,
+    )
+    if span is None:
+        return None, reason, detail
+    start, end = origin[span.char_start], origin[span.char_end - 1] + 1
+    return span.model_copy(update={"char_start": start, "char_end": end, "verbatim_quote": page_text[start:end]}), None, None
+
+
+def _locate_in_collapsed(
+    candidate: RawExtractionCandidate,
+    *,
+    page_text: str,
+    page_number: int,
+    chunk: TextChunk | None = None,
+    document_id: str | None = None,
+    source_label: str | None = None,
+) -> tuple[SourceSpan | None, RejectionReason | None, str | None]:
+    """The resolution steps of `locate_verbatim_span`, on text whose white space is already collapsed."""
     quote = candidate.verbatim_quote
     if not quote or not quote.strip():
         return None, RejectionReason.EMPTY_QUOTE, "verbatim_quote is empty."
@@ -469,7 +532,8 @@ def ground_candidates(
             continue
 
         # Also verify stand_in_definition_quote exists verbatim on the page if provided
-        if candidate.stand_in_definition_quote and candidate.stand_in_definition_quote not in page_text:
+        definition = candidate.stand_in_definition_quote
+        if definition and _collapse_spaces(definition)[0].strip() not in _collapse_spaces(page_text)[0]:
             rejected.append(
                 RejectedCandidate(
                     page_number=page_number,

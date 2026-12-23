@@ -66,7 +66,7 @@ def build_system_prompt(packs: list[DomainPack], *, extra_instructions: str | No
     fields = pack_form(packs).fields
     if {"precision", "change"} & fields:
         sections.append(
-            "7. Copy the words that change a number's meaning into verbatim_quote: 'approximately 13%', 'over $1 billion', 'decreased $352 million', 'net loss of $5 million'. "
+            "7. Copy the words that change a number's meaning into verbatim_quote: 'approximately 13%', 'over $1 billion', 'decreased $352 million', 'net loss of $5 million'. Do this only when those words stand next to the number. If they are further away, quote the number alone and still set the field. "
             "For a change, value_numeric is the number as printed and change gives the direction."
         )
     if {"stand_in", "stand_in_definition_quote"} <= fields:
