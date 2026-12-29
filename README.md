@@ -188,6 +188,8 @@ async def main() -> None:
 asyncio.run(main())
 ```
 
+Have a web page instead of a grid? See [Tables in web pages](#tables-in-web-pages).
+
 ### 3. Use any model provider
 
 No provider SDKs are needed. `create_client(provider, model)` reads the key from the environment:
@@ -345,6 +347,45 @@ run = await extract_pages(pages, client=client, packs=packs, rebuild_tables=Fals
 - Checked without a model on 89 filing pages: code placed 4,816 of 4,963 numbers, all with the right sign and year. We also printed 576 tables from TAT-QA and FinQA as plain text in two layouts. No cell was given a wrong year.
 
 Copied tables do not follow `extra_instructions`, so when you pass any, the model reads the tables too. Set `rebuild_tables=True` to copy them anyway. `find_text_tables(text)` returns the rebuilt tables on their own.
+
+## Tables in web pages
+
+`read_html_tables` turns the tables of an HTML page, such as an SEC filing, into `TableInput` for `extract_tables`. It makes no model call and no network call.
+
+This step is optional. It runs [Tablextract](https://github.com/context-dot-dev/tablextract) by Context.dev (MIT), so it needs Node 22 or newer and one install. Only version 0.1.1 is accepted.
+
+```bash
+npm install --save-exact @context-dot-dev/tablextract@0.1.1
+```
+
+```python
+from analystai_extract import read_html_tables
+
+page = read_html_tables(html, source_label="10-K", node_folder=".")  # the folder where you ran npm install
+run = await extract_tables(page.tables, client=client, packs=packs)
+for table in page.doubtful:
+    print(table.table_index, table.reasons, table.detail)
+```
+
+Tablextract does not say when it is unsure, so plain code compares each table with its source. Always look at the other lists too:
+
+- `page.doubtful`: a figure is gone, a column of figures has no heading, or a year heading looks lost. Each entry has the reasons, the table as read, and its text for `extract_pages`.
+- `page.layout_table_indexes`: tables used only to arrange the page.
+- `page.left_out_lines`: printed lines without a value, such as `Commitments and contingencies (Note 8)`.
+
+Missing Node, a missing install or another version raises `HtmlReaderError` with the command to run.
+
+We checked it on 1,037 tables from annual and quarterly filings, using the hidden tags in each filing as the answer key:
+
+| | Tables | Tagged amounts | Right amount, sign and year |
+|---|---:|---:|---:|
+| Passed | 1,019 | 25,296 | 25,202, 99.6% |
+| Doubtful | 18 | 398 | 338, 84.9% |
+
+- We looked at all 16 passed tables with a miss. Each was copied as printed: the page shows no year for those numbers, or another date than the tag.
+- All 4 tables we know were read with wrong headings landed in `doubtful`. So did 12 with every scored amount right.
+- Row names and segments were not scored. The checks were written while looking at the annual filings; the 203 quarterly tables came after.
+- PDFs are not covered. Use `extract_pages` for those.
 
 ## Cheaper and faster runs
 

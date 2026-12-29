@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- `read_html_tables` reads the tables of a web page into `TableInput`, with no model call. Optional: it needs Node 22 and `@context-dot-dev/tablextract` 0.1.1, and nothing changes if you do not use it. Tables that fail a check go to `doubtful` with the reasons.
+
 ## 0.4.0
 
 **Faster and cheaper on filing pages**
