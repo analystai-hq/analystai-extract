@@ -44,13 +44,14 @@ from .domains import (
     get_domain_packs,
     list_domains,
 )
-from .errors import ExtractionClientError
+from .errors import ExtractionClientError, HtmlReaderError
 from .grounding import (
     ground_candidates,
     ground_candidates_detailed,
     locate_verbatim_span,
     merge_grounded_facts,
 )
+from .html_tables import DoubtfulTable, HtmlTablesRun, read_html_tables
 from .packs import load_pack, save_pack
 from .providers import create_client
 from .runner import (
@@ -90,6 +91,7 @@ __all__ = [
     "Change",
     "ChunkFailure",
     "DomainPack",
+    "DoubtfulTable",
     "ExtractionClientError",
     "ExtractionDomain",
     "ExtractionRun",
@@ -98,6 +100,8 @@ __all__ = [
     "GeminiStructuredClient",
     "GroundedFact",
     "GroundingMethod",
+    "HtmlReaderError",
+    "HtmlTablesRun",
     "OpenAICompatibleStructuredClient",
     "PageInput",
     "PartyRole",
@@ -145,6 +149,7 @@ __all__ = [
     "locate_verbatim_span",
     "merge_grounded_facts",
     "parse_table_cell_number",
+    "read_html_tables",
     "render_audit_html",
     "save_pack",
     "strip_json_fence",
