@@ -10,6 +10,7 @@ import sys
 import time
 from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 
 from ata_extract import TableInput, read_html_tables
 from benchmarks.score_filing_tables import RANKS, YEAR, ranks
@@ -28,7 +29,7 @@ def items(table: TableInput) -> list[list[str]]:
 
 def main() -> None:
     pages: dict[str, list[dict]] = defaultdict(list)
-    for t in json.load(open(sys.argv[1], encoding="utf-8")):
+    for t in json.loads(Path(sys.argv[1]).read_text(encoding="utf-8")):
         pages[t["id"].rsplit("-", 1)[0]].append(t)
     start = time.perf_counter()
     with ThreadPoolExecutor(4) as pool:
