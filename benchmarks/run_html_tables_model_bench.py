@@ -19,8 +19,15 @@ from pathlib import Path
 from typing import Any
 from unittest.mock import patch
 
-import ata_extract.clients as clients
-from ata_extract import AnthropicStructuredClient, ExtractionDomain, TableInput, extract_tables, get_domain_packs, read_html_tables
+from ata_extract import (
+    AnthropicStructuredClient,
+    ExtractionDomain,
+    TableInput,
+    clients,
+    extract_tables,
+    get_domain_packs,
+    read_html_tables,
+)
 from benchmarks.score_filing_tables import RANKS, YEAR, ranks, summary
 
 MODEL = "claude-haiku-5-5"
