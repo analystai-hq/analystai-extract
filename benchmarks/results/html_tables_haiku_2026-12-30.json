@@ -1,0 +1,35 @@
+{
+  "test": "read_html_tables, then extract_tables, on 40 tables from annual filings",
+  "date": "2026-12-30",
+  "model": "claude-haiku-5-5",
+  "tables": 40,
+  "numbers": 1219,
+  "right": 1210,
+  "no_year": 0,
+  "wrong_year": 0,
+  "sign_lost": 0,
+  "not_returned": 9,
+  "right_pct": 99.3,
+  "perfect_tables": 39,
+  "empty_tables": 0,
+  "facts": 1376,
+  "rejected_cells": 17,
+  "failures": 0,
+  "retries": 0,
+  "seconds": 8.7,
+  "calls": 40,
+  "cost_usd": 0.0135,
+  "misses": {
+    "pfe-116": {
+      "341": "not_returned",
+      "213": "not_returned",
+      "618": "not_returned",
+      "111": "not_returned",
+      "261": "not_returned",
+      "502": "not_returned",
+      "84": "not_returned",
+      "157": "not_returned",
+      "166": "not_returned"
+    }
+  }
+}
